@@ -1,6 +1,6 @@
-// Workout PWA Service Worker v2.9
-const APP_VERSION = '2.9';
-const CACHE_NAME = 'workout-pwa-v2.9';
+// Workout PWA Service Worker v2.10
+const APP_VERSION = '2.10';
+const CACHE_NAME = 'workout-pwa-v2.10';
 const ASSETS = [
   './',
   './index.html',
