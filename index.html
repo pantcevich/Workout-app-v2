@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Тренировка сегодня — v42</title>
+  <title>Тренировка сегодня — v2.3</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -291,7 +291,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Тренировка сегодня</h1>
-        <span class="badge">PWA v42</span>
+        <span class="badge">v2.3</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -302,15 +302,11 @@
     </header>
 
     <section id="authCard" class="card">
-      <h2>Подключение к аккаунту и Google Таблице</h2>
+      <h2>Вход в аккаунт</h2>
       <div class="grid-2" style="margin-bottom: 10px;">
         <label>
-          URL Web App (Google Apps Script)
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        </label>
-        <label>
           Имя пользователя
-          <input id="usernameInput" type="text" placeholder="например: sasha" autocomplete="username" />
+          <input id="usernameInput" type="text" placeholder="например: Папа" autocomplete="username" />
         </label>
         <label>
           Пароль
@@ -320,7 +316,6 @@
       <div class="row">
         <button id="btnLogin" type="button" class="primary">Войти</button>
         <button id="btnCreateUser" type="button" class="success">Создать профиль и таблицу</button>
-        <button id="btnSaveApiOnly" type="button">Сохранить URL API</button>
       </div>
     </section>
 
@@ -407,22 +402,25 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.3 готово к работе.</div>
         </section>
       </aside>
     </div>
   </div>
 
   <script>
+    const APP_VERSION = '2.3';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
+
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v42',
-      draft: 'workout_pwa_draft_v42',
-      nextWorkout: 'workout_pwa_next_v42',
-      analytics: 'workout_pwa_analytics_v42'
+      session: 'workout_pwa_session_v2_3',
+      draft: 'workout_pwa_draft_v2_3',
+      nextWorkout: 'workout_pwa_next_v2_3',
+      analytics: 'workout_pwa_analytics_v2_3'
     };
 
     const state = {
-      apiUrl: '',
+      apiUrl: WEB_APP_URL,
       username: '',
       password: '',
       token: '',
@@ -434,8 +432,7 @@
     function logMsg(msg) {
       const box = document.getElementById('logBox');
       const now = new Date().toLocaleTimeString('ru-RU');
-      box.textContent = `[${now}] ${msg}
-` + box.textContent;
+      box.textContent = `[${now}] ${msg}\n` + box.textContent;
     }
 
     function setSyncStatus(text, type = '') {
@@ -450,7 +447,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed);
-        document.getElementById('apiUrlInput').value = state.apiUrl || '';
+        state.apiUrl = WEB_APP_URL;
         document.getElementById('usernameInput').value = state.username || '';
         updateAuthUi();
       } catch (e) {
@@ -460,7 +457,7 @@
 
     function saveSession() {
       localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({
-        apiUrl: state.apiUrl,
+        apiUrl: WEB_APP_URL,
         username: state.username,
         password: state.password,
         token: state.token,
@@ -483,11 +480,10 @@
     }
 
     async function callApi(action, payload = {}) {
-      const apiUrl = document.getElementById('apiUrlInput').value.trim() || state.apiUrl;
+      const apiUrl = WEB_APP_URL;
       if (!apiUrl) {
-        throw new Error('Не указан URL Web App (Google Apps Script)');
+        throw new Error('Не задан URL Web App');
       }
-      state.apiUrl = apiUrl;
 
       const body = Object.assign({
         action,
@@ -746,15 +742,9 @@
       });
     });
 
-    document.getElementById('btnSaveApiOnly').addEventListener('click', () => {
-      state.apiUrl = document.getElementById('apiUrlInput').value.trim();
-      saveSession();
-      logMsg('URL Web App сохранён.');
-    });
-
     document.getElementById('btnLogin').addEventListener('click', async () => {
       try {
-        state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+        state.apiUrl = WEB_APP_URL;
         state.username = document.getElementById('usernameInput').value.trim();
         state.password = document.getElementById('passwordInput').value.trim();
         state.token = '';
@@ -773,7 +763,7 @@
 
     document.getElementById('btnCreateUser').addEventListener('click', async () => {
       try {
-        state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+        state.apiUrl = WEB_APP_URL;
         state.username = document.getElementById('usernameInput').value.trim();
         state.password = document.getElementById('passwordInput').value.trim();
         state.token = '';
@@ -821,14 +811,14 @@
       setSyncStatus('Загружен кэш', 'ok');
     }
 
-    if (state.token && state.apiUrl) {
+    if (state.token && WEB_APP_URL) {
       loadNextWorkout();
     }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.3).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });

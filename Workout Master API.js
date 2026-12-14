@@ -1,3 +1,5 @@
+const APP_VERSION = '2.3';
+
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
   SERVICE_SHEET_NAME: 'Служебный',
@@ -35,12 +37,12 @@ function handleRequest(e, method) {
     const action = String(params.action || '').trim();
 
     if (!action) {
-      return jsonResponse({ ok: false, error: 'Не указан параметр action' });
+      return jsonResponse({ ok: false, version: APP_VERSION, error: 'Не указан параметр action' });
     }
 
     if (action === 'createUser') {
       const result = createUserProfile(params);
-      return jsonResponse({ ok: true, ...result });
+      return jsonResponse({ ok: true, version: APP_VERSION, ...result });
     }
 
     if (action === 'login') {
@@ -48,6 +50,7 @@ function handleRequest(e, method) {
       updateLastSeen(auth.rowIndex);
       return jsonResponse({
         ok: true,
+        version: APP_VERSION,
         user: {
           username: auth.username,
           token: auth.token,
@@ -61,7 +64,7 @@ function handleRequest(e, method) {
     updateLastSeen(auth.rowIndex);
 
     if (!auth.spreadsheetId) {
-      return jsonResponse({ ok: false, error: 'У пользователя не привязана таблица' });
+      return jsonResponse({ ok: false, version: APP_VERSION, error: 'У пользователя не привязана таблица' });
     }
 
     const userSpreadsheet = SpreadsheetApp.openById(auth.spreadsheetId);
@@ -69,34 +72,35 @@ function handleRequest(e, method) {
     switch (action) {
       case 'getProfile': {
         const profile = readUserProfileSheet(userSpreadsheet);
-        return jsonResponse({ ok: true, user: auth.username, profile });
+        return jsonResponse({ ok: true, version: APP_VERSION, user: auth.username, profile });
       }
       case 'updateProfile': {
         const profile = updateUserProfileSheet(userSpreadsheet, params.profile || params);
-        return jsonResponse({ ok: true, user: auth.username, profile });
+        return jsonResponse({ ok: true, version: APP_VERSION, user: auth.username, profile });
       }
       case 'saveStrategy': {
         const data = handleSaveStrategy(userSpreadsheet, params, auth);
-        return jsonResponse({ ok: true, ...data });
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'nextWorkout': {
         const data = handleNextWorkout(userSpreadsheet, params, auth);
-        return jsonResponse({ ok: true, ...data });
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'analytics': {
         const data = handleAnalytics(userSpreadsheet, params, auth);
-        return jsonResponse({ ok: true, ...data });
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'saveWorkout': {
         const data = handleSaveWorkout(userSpreadsheet, params, auth);
-        return jsonResponse({ ok: true, ...data });
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       default:
-        return jsonResponse({ ok: false, error: 'Неизвестное действие: ' + action });
+        return jsonResponse({ ok: false, version: APP_VERSION, error: 'Неизвестное действие: ' + action });
     }
   } catch (err) {
     return jsonResponse({
       ok: false,
+      version: APP_VERSION,
       error: err && err.message ? err.message : String(err)
     });
   } finally {

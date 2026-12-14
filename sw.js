@@ -1,4 +1,6 @@
-const CACHE_NAME = 'workout-pwa-v42';
+// Workout PWA Service Worker v2.3
+const APP_VERSION = '2.3';
+const CACHE_NAME = 'workout-pwa-v2.3';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +27,7 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
       .then((clients) => {
         for (const client of clients) {
-          client.postMessage({ type: 'SW_UPDATED', cacheName: CACHE_NAME });
+          client.postMessage({ type: 'SW_UPDATED', version: APP_VERSION, cacheName: CACHE_NAME });
         }
       })
   );
