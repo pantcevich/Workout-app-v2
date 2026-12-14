@@ -1,4 +1,4 @@
-const APP_VERSION = '2.12';
+const APP_VERSION = '2.13';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -48,6 +48,8 @@ function handleRequest(e, method) {
     if (action === 'login') {
       const auth = authenticateUser(params, false);
       updateLastSeen(auth.rowIndex);
+      const userSpreadsheet = auth.spreadsheetId ? SpreadsheetApp.openById(auth.spreadsheetId) : null;
+      const strategy = userSpreadsheet ? readStrategyFromSpreadsheet(userSpreadsheet) : null;
       return jsonResponse({
         ok: true,
         version: APP_VERSION,
@@ -56,7 +58,8 @@ function handleRequest(e, method) {
           token: auth.token,
           spreadsheetId: auth.spreadsheetId,
           spreadsheetUrl: auth.spreadsheetUrl
-        }
+        },
+        strategy
       });
     }
 
@@ -72,7 +75,8 @@ function handleRequest(e, method) {
     switch (action) {
       case 'getProfile': {
         const profile = readUserProfileSheet(userSpreadsheet);
-        return jsonResponse({ ok: true, version: APP_VERSION, user: auth.username, profile });
+        const strategy = readStrategyFromSpreadsheet(userSpreadsheet);
+        return jsonResponse({ ok: true, version: APP_VERSION, user: auth.username, profile, strategy });
       }
       case 'updateProfile': {
         const profile = updateUserProfileSheet(userSpreadsheet, params.profile || params);
@@ -238,6 +242,7 @@ function createUserProfile(params) {
 
   const userSpreadsheet = SpreadsheetApp.openById(newSpreadsheetId);
   fillUserSheetInPersonalSpreadsheet(userSpreadsheet, userRecord);
+  resetStrategySheetForNewUser(userSpreadsheet);
 
   SpreadsheetApp.flush();
 
@@ -247,7 +252,108 @@ function createUserProfile(params) {
       token,
       spreadsheetId: newSpreadsheetId,
       spreadsheetUrl: newSpreadsheetUrl
+    },
+    strategy: {
+      isConfigured: false,
+      strategyStartDate: '',
+      splitSessions: [],
+      strategyItems: []
     }
+  };
+}
+
+function resetStrategySheetForNewUser(userSpreadsheet) {
+  const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
+  if (!strategySheet) return;
+  const lastRow = strategySheet.getLastRow();
+  const lastCol = Math.max(strategySheet.getLastColumn(), 1);
+  if (lastRow > 1) {
+    strategySheet.getRange(2, 1, lastRow - 1, lastCol).clearContent();
+  }
+}
+
+function readStrategyFromSpreadsheet(userSpreadsheet) {
+  const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
+  if (!strategySheet || strategySheet.getLastRow() < 2) {
+    return {
+      isConfigured: false,
+      strategyStartDate: '',
+      splitSessions: [],
+      strategyItems: []
+    };
+  }
+
+  const lastCol = Math.max(strategySheet.getLastColumn(), 1);
+  const { map } = buildHeaderIndexMap(strategySheet);
+  const rows = strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).getValues();
+
+  const colWorkout = findCol(map, ['тренировка']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colStartWeight = findCol(map, ['старт вес', 'вес старт']);
+  const colStartSets = findCol(map, ['старт подходов', 'подходы старт']);
+  const colStartReps = findCol(map, ['старт повторений', 'повторения старт']);
+  const colStartRir = findCol(map, ['старт rir', 'rir старт']);
+  const colTargetWeight = findCol(map, ['цель вес', 'вес цель']);
+  const colTargetSets = findCol(map, ['цель подходов', 'подходы цель']);
+  const colTargetReps = findCol(map, ['цель повторений', 'повторения цель']);
+  const colTargetRir = findCol(map, ['цель rir', 'rir цель']);
+  const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
+  const colStartDate = findCol(map, ['дата старта']);
+  const colRestDays = findCol(map, ['дней отдыха после']);
+  const colMonths = findCol(map, ['срок (мес.)', 'срок']);
+  const colEndDate = findCol(map, ['дата окончания']);
+
+  let strategyStartDate = '';
+  const sessionMap = {};
+  const strategyItems = [];
+
+  rows.forEach(r => {
+    const wTitle = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const exName = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const sDate = colStartDate ? formatDateRu(r[colStartDate - 1]) : '';
+    if (sDate && !strategyStartDate) strategyStartDate = sDate;
+
+    if (!wTitle && !exName) return;
+
+    const effectiveWorkout = wTitle || 'Тренировка А';
+    if (!sessionMap[effectiveWorkout]) {
+      const restVal = colRestDays ? r[colRestDays - 1] : '';
+      sessionMap[effectiveWorkout] = {
+        title: effectiveWorkout,
+        days: [],
+        restDays: restVal !== '' && restVal !== null && restVal !== undefined ? String(restVal).trim() : ''
+      };
+    }
+
+    if (exName) {
+      const monthsVal = colMonths ? r[colMonths - 1] : '';
+      const endDateVal = colEndDate ? formatDateRu(r[colEndDate - 1]) : '';
+      strategyItems.push({
+        workout: effectiveWorkout,
+        exercise: exName,
+        startWeight: parseNumberOrNull(colStartWeight ? r[colStartWeight - 1] : null) ?? 0,
+        startSets: parseNumberOrNull(colStartSets ? r[colStartSets - 1] : null) ?? 0,
+        startReps: parseNumberOrNull(colStartReps ? r[colStartReps - 1] : null) ?? 0,
+        startRir: parseNumberOrNull(colStartRir ? r[colStartRir - 1] : null) ?? 0,
+        targetWeight: parseNumberOrNull(colTargetWeight ? r[colTargetWeight - 1] : null) ?? 0,
+        targetSets: parseNumberOrNull(colTargetSets ? r[colTargetSets - 1] : null) ?? 0,
+        targetReps: parseNumberOrNull(colTargetReps ? r[colTargetReps - 1] : null) ?? 0,
+        targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null) ?? 0,
+        stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) ?? 2.5,
+        months: monthsVal !== '' && monthsVal !== null && monthsVal !== undefined ? String(monthsVal).trim() : '',
+        calculatedEndDate: endDateVal
+      });
+    }
+  });
+
+  const splitSessions = Object.keys(sessionMap).map(k => sessionMap[k]);
+  const isConfigured = splitSessions.length > 0 || strategyItems.length > 0 || Boolean(strategyStartDate);
+
+  return {
+    isConfigured,
+    strategyStartDate,
+    splitSessions,
+    strategyItems
   };
 }
 
