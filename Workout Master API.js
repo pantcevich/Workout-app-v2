@@ -1,4 +1,4 @@
-const APP_VERSION = '2.16';
+const APP_VERSION = '2.17';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -256,6 +256,8 @@ function createUserProfile(params) {
     strategy: {
       isConfigured: false,
       strategyStartDate: '',
+      deloadPeriod: '',
+      deloadDepth: '',
       splitSessions: [],
       strategyItems: []
     }
@@ -309,6 +311,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     return {
       isConfigured: false,
       strategyStartDate: '',
+      deloadPeriod: '',
+      deloadDepth: '',
       splitSessions: [],
       strategyItems: []
     };
@@ -329,6 +333,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colTargetReps = findCol(map, ['цель повторений', 'повторения цель']);
   const colTargetRir = findCol(map, ['цель rir', 'rir цель']);
   const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
+  const colDeloadPeriod = findCol(map, ['период разгрузки']);
+  const colDeloadDepth = findCol(map, ['глубина разгрузки']);
   const colStartDate = findCol(map, ['дата старта']);
   const colWeekdays = findCol(map, ['дни недели', 'день недели']);
   const colRestDays = findCol(map, ['дней отдыха после']);
@@ -336,6 +342,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colEndDate = findCol(map, ['дата окончания']);
 
   let strategyStartDate = '';
+  let deloadPeriod = '';
+  let deloadDepth = '';
   const sessionMap = {};
   const strategyItems = [];
 
@@ -344,6 +352,25 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     const exName = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     const sDate = colStartDate ? formatDateRu(r[colStartDate - 1]) : '';
     if (sDate && !strategyStartDate) strategyStartDate = sDate;
+
+    const dPeriodNum = colDeloadPeriod ? parseNumberOrNull(r[colDeloadPeriod - 1]) : null;
+    if (dPeriodNum !== null && deloadPeriod === '') {
+      deloadPeriod = String(dPeriodNum);
+    }
+
+    if (colDeloadDepth && deloadDepth === '') {
+      const rawDepth = r[colDeloadDepth - 1];
+      if (rawDepth !== '' && rawDepth !== null && rawDepth !== undefined) {
+        if (typeof rawDepth === 'number') {
+          const normalizedPct = (rawDepth > 0 && rawDepth < 1) ? Math.round(rawDepth * 100) : rawDepth;
+          deloadDepth = String(normalizedPct);
+        } else {
+          const cleaned = String(rawDepth).replace('%', '').replace(',', '.').trim();
+          const parsed = Number(cleaned);
+          deloadDepth = !isNaN(parsed) && cleaned !== '' ? String(parsed) : cleaned;
+        }
+      }
+    }
 
     const restVal = colRestDays ? r[colRestDays - 1] : '';
     const restStr = stringifyCellValue(restVal);
@@ -354,7 +381,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
       colTargetWeight, colTargetSets, colTargetReps, colTargetRir
     ].some(c => c && parseNumberOrNull(r[c - 1]) !== null);
 
-    if (!wTitle && !exName && !restStr && daysIds.length === 0 && !hasNumericParams) return;
+    if (!wTitle && !exName && !restStr && daysIds.length === 0 && !hasNumericParams && deloadPeriod === '' && deloadDepth === '') return;
 
     const effectiveWorkout = wTitle || 'Тренировка А';
     if (!sessionMap[effectiveWorkout]) {
@@ -394,11 +421,18 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   });
 
   const splitSessions = Object.keys(sessionMap).map(k => sessionMap[k]);
-  const isConfigured = splitSessions.length > 0 || strategyItems.length > 0 || Boolean(strategyStartDate);
+  const isConfigured =
+    splitSessions.length > 0 ||
+    strategyItems.length > 0 ||
+    Boolean(strategyStartDate) ||
+    deloadPeriod !== '' ||
+    deloadDepth !== '';
 
   return {
     isConfigured,
     strategyStartDate,
+    deloadPeriod,
+    deloadDepth,
     splitSessions,
     strategyItems
   };
@@ -667,7 +701,7 @@ function formatDateRu(val) {
 
 function parseNumberOrNull(val) {
   if (val === '' || val === null || val === undefined) return null;
-  const num = Number(String(val).replace(',', '.').trim());
+  const num = Number(String(val).replace('%', '').replace(',', '.').trim());
   return isNaN(num) ? null : num;
 }
 
@@ -723,7 +757,7 @@ function loadStrategyLookup(userSpreadsheet) {
       targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null),
       stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) || 2.5,
       deloadPeriod: parseNumberOrNull(colDeloadPeriod ? r[colDeloadPeriod - 1] : null),
-      deloadDepth: stringifyCellValue(colDeloadDepth ? r[colDeloadDepth - 1] : '')
+      deloadDepth: parseNumberOrNull(colDeloadDepth ? r[colDeloadDepth - 1] : null)
     };
 
     allRows.push(entry);
