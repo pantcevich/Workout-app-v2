@@ -1,4 +1,4 @@
-const APP_VERSION = '2.19';
+const APP_VERSION = '2.20';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -327,6 +327,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const rows = strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).getValues();
 
   const colStartDate = findCol(map, ['дата старта']);
+  const colEndDate = findCol(map, ['дата завершения', 'дата окончания', 'окончание', 'дата до']);
   const colWorkout = findCol(map, ['тренировка']);
   const colExercise = findCol(map, ['упражнение']);
   const colStartWeight = findCol(map, ['старт вес', 'вес старт']);
@@ -342,8 +343,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colDeloadDepth = findCol(map, ['глубина разгрузки']);
   const colWeekdays = findCol(map, ['дни недели', 'день недели']);
   const colRestDays = findCol(map, ['дней отдыха после']);
-  const colMonths = findCol(map, ['срок (мес.)', 'срок']);
-  const colEndDate = findCol(map, ['дата окончания']);
+  const colMonths = findCol(map, ['срок (мес.)', 'срок', 'длительность (мес.)', 'месяцев']);
 
   let strategyStartDate = '';
   let splitDurationMonths = '';
@@ -556,6 +556,24 @@ function syncFactSetColumns(userSpreadsheet, targetSetsCount) {
   return neededSets;
 }
 
+function resolveHeaderValue(item, headerTitle, normHeaderMap) {
+  if (Object.prototype.hasOwnProperty.call(item, headerTitle)) return item[headerTitle];
+  const normH = normalizeHeader(headerTitle);
+  const matchedKey = Object.keys(item).find(k => normalizeHeader(k) === normH);
+  if (matchedKey !== undefined) return item[matchedKey];
+
+  if (normH === 'дата завершения' || normH === 'дата окончания' || normH === 'окончание') {
+    const aliases = ['дата завершения', 'дата окончания', 'окончание', 'дата до'];
+    for (let i = 0; i < aliases.length; i++) {
+      const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
+      if (found !== undefined) return item[found];
+    }
+  }
+
+  if (normHeaderMap && normHeaderMap[normH]) return item[headerTitle];
+  return '';
+}
+
 function handleSaveStrategy(userSpreadsheet, params, auth) {
   const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
   if (!strategySheet) {
@@ -566,6 +584,10 @@ function handleSaveStrategy(userSpreadsheet, params, auth) {
   let maxSetsInStrategy = 1;
   const lastCol = Math.max(strategySheet.getLastColumn(), 1);
   const headers = strategySheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  const normHeaderMap = {};
+  headers.forEach(h => {
+    if (h) normHeaderMap[normalizeHeader(h)] = true;
+  });
 
   if (strategySheet.getLastRow() > 1) {
     strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).clearContent();
@@ -579,10 +601,7 @@ function handleSaveStrategy(userSpreadsheet, params, auth) {
 
       return headers.map(h => {
         if (!h) return '';
-        if (Object.prototype.hasOwnProperty.call(item, h)) return item[h];
-        const normH = normalizeHeader(h);
-        const matchedKey = Object.keys(item).find(k => normalizeHeader(k) === normH);
-        return matchedKey !== undefined ? item[matchedKey] : '';
+        return resolveHeaderValue(item, h, normHeaderMap);
       });
     });
 

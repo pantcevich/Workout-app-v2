@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.19</title>
+  <title>Дневник тренировок — v2.20</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -200,12 +200,35 @@
       align-items: center;
     }
 
+    .split-count-deload-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 640px) {
+      .split-count-deload-row {
+        grid-template-columns: 210px 1fr;
+      }
+    }
+
+    .split-count-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
     .deload-settings-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 12px;
     }
 
     .deload-settings-header {
@@ -338,8 +361,23 @@
       margin-right: 4px;
     }
 
+    .duration-date-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 175px;
+      max-width: 220px;
+    }
+
+    .duration-through-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
     .duration-months-input {
-      width: 82px;
+      width: 84px;
       padding: 8px 10px;
       text-align: center;
     }
@@ -348,21 +386,6 @@
       font-size: 0.88rem;
       color: var(--muted);
       font-weight: 500;
-    }
-
-    .duration-until-label {
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-left: 6px;
-    }
-
-    .duration-date-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      flex: 1 1 175px;
-      max-width: 230px;
     }
 
     .date-input-wrap {
@@ -736,6 +759,12 @@
       font-size: 1.05rem;
     }
 
+    .modal-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .step-indicator {
       font-size: 0.78rem;
       color: var(--accent);
@@ -767,7 +796,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.19</span>
+        <span class="badge">v2.20</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -902,7 +931,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.19 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.20 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -944,14 +973,34 @@
         <button type="button" class="small" data-close-modal="strategyHelpModal">Закрыть</button>
       </div>
       <div class="hint-box" style="margin-bottom: 10px;">
-        <strong>Стратегия и цели</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте, с какой даты стартуете и какова длительность сплита.
+        <strong>Стратегия и цели</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте, с какой даты стартуете и до какой даты длится сплит.
       </div>
       <p class="meta-line" style="font-size: 0.88rem; color: var(--text);">
-        Нажмите <strong>«Настроить сплит»</strong>, чтобы настроить дату старта, длительность сплита, разгрузку, сплит и тренировки. Упражнения добавляются отдельно внутри каждой тренировки.
+        Нажмите <strong>«Настроить сплит»</strong>, чтобы настроить дату старта, дату завершения / длительность в месяцах, разгрузку, сплит и тренировки. Упражнения добавляются отдельно внутри каждой тренировки.
       </p>
       <div class="modal-footer">
         <div></div>
         <button type="button" class="primary" data-close-modal="strategyHelpModal">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: подсказка в шапке окна «Настроить сплит» -->
+  <div id="configureSplitInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="configureSplitInfoTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="configureSplitInfoTitle">Как настроить сплит</h3>
+        <button type="button" class="small" data-close-modal="configureSplitInfoModal">Закрыть</button>
+      </div>
+      <div class="hint-box" style="margin-bottom: 10px;">
+        Укажите дату старта и дату завершения сплита (либо кол-во месяцев «через» — второе поле пересчитается автоматически). Дата завершения попадает в таблицу для расчёта плана тренировок.
+      </div>
+      <div class="hint-box" style="margin-bottom: 0;">
+        Задайте количество тренировок в сплите и при необходимости параметры разгрузки. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (удобно для циклов не равных 7 дням).
+      </div>
+      <div class="modal-footer">
+        <div></div>
+        <button type="button" class="primary" data-close-modal="configureSplitInfoModal">Понятно</button>
       </div>
     </div>
   </div>
@@ -964,7 +1013,7 @@
         <button type="button" class="small" data-close-modal="splitHelpModal">Закрыть</button>
       </div>
       <div class="hint-box" style="margin-bottom: 10px;">
-        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Настроить сплит»</strong>, чтобы задать дату старта, длительность сплита (в месяцах или до конкретной даты), количество тренировок, параметры разгрузки, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
+        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Настроить сплит»</strong>, чтобы задать дату старта, дату завершения / длительность в месяцах, количество тренировок, параметры разгрузки, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
       </div>
       <div class="modal-footer">
         <div></div>
@@ -1017,7 +1066,16 @@
   <div id="newStrategyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newStrategyModalTitle">
     <div class="modal-window">
       <div class="modal-header">
-        <h3 id="newStrategyModalTitle">Настроить сплит</h3>
+        <div class="modal-title-group">
+          <h3 id="newStrategyModalTitle">Настроить сплит</h3>
+          <button
+            id="btnConfigureSplitHeaderHelp"
+            type="button"
+            class="help-btn"
+            title="Подсказка по настройке сплита"
+            aria-label="Подсказка по настройке сплита"
+          >?</button>
+        </div>
         <button type="button" class="small" data-close-modal="newStrategyModal">Закрыть</button>
       </div>
 
@@ -1038,8 +1096,8 @@
               id="btnOpenStartDatePicker"
               type="button"
               class="calendar-trigger-btn"
-              title="Выбрать дату в календаре"
-              aria-label="Выбрать дату в календаре"
+              title="Выбрать дату старта в календаре"
+              aria-label="Выбрать дату старта в календаре"
             >📅</button>
             <input id="strategyStartDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
           </div>
@@ -1049,18 +1107,7 @@
 
       <div class="duration-bar">
         <div class="duration-inline">
-          <span class="duration-label">Длительность сплита</span>
-          <input
-            id="splitDurationMonthsInput"
-            type="number"
-            min="0.1"
-            step="0.5"
-            class="duration-months-input"
-            placeholder="мес."
-            aria-label="Длительность сплита в месяцах"
-          />
-          <span class="duration-unit">мес.</span>
-          <span class="duration-until-label">до</span>
+          <span class="duration-label">Заканчиваем</span>
           <div class="duration-date-wrap">
             <input
               id="splitEndDateText"
@@ -1080,40 +1127,51 @@
             >📅</button>
             <input id="splitEndDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
           </div>
+          <span class="duration-through-label">через</span>
+          <input
+            id="splitDurationMonthsInput"
+            type="number"
+            min="0.1"
+            step="0.5"
+            class="duration-months-input"
+            placeholder="мес."
+            aria-label="Длительность сплита в месяцах"
+          />
+          <span class="duration-unit">мес.</span>
         </div>
       </div>
 
-      <div class="hint-box">
-        Укажите дату старта, длительность сплита (достаточно ввести кол-во месяцев или выбрать дату «до» — второе поле пересчитается автоматически), количество тренировок в сплите и при необходимости параметры разгрузки. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (удобно для циклов не равных 7 дням).
-      </div>
+      <div class="split-count-deload-row">
+        <div class="split-count-box">
+          <label>
+            Количество тренировок в сплите
+            <input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" />
+          </label>
+        </div>
 
-      <label style="margin-bottom: 12px;">
-        Количество тренировок в сплите
-        <input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" />
-      </label>
-
-      <div class="deload-settings-box">
-        <div class="deload-settings-header">
-          <div class="deload-settings-title">
-            <span>Разгрузка (Deload)</span>
-            <button
-              id="btnDeloadHelp"
-              type="button"
-              class="help-btn"
-              title="Пояснение по периоду и глубине разгрузки"
-              aria-label="Пояснение по периоду и глубине разгрузки"
-            >?</button>
+        <div class="deload-settings-box">
+          <div class="deload-settings-header">
+            <div class="deload-settings-title">
+              <span>Разгрузка (Deload)</span>
+              <button
+                id="btnDeloadHelp"
+                type="button"
+                class="help-btn"
+                title="Пояснение по периоду и глубине разгрузки"
+                aria-label="Пояснение по периоду и глубине разгрузки"
+              >?</button>
+            </div>
           </div>
-        </div>
-        <div class="grid-2">
-          <label>
-            Период разгрузки (тренировок)
-            <input id="splitDeloadPeriodInput" type="number" min="1" max="100" step="1" placeholder="например: 6" />
-          </label>
-          <label>
-            Глубина разгрузки (%)
-            <input id="splitDeloadDepthInput" type="number" min="1" max="90" step="1" placeholder="например: 20" />
-          </label>
+          <div class="grid-2">
+            <label>
+              Период разгрузки (тренировок)
+              <input id="splitDeloadPeriodInput" type="number" min="1" max="100" step="1" placeholder="например: 6" />
+            </label>
+            <label>
+              Глубина разгрузки (%)
+              <input id="splitDeloadDepthInput" type="number" min="1" max="90" step="1" placeholder="например: 20" />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -1203,7 +1261,7 @@
         </div>
 
         <div class="hint-box" style="margin-bottom: 0;">
-          Задайте целевые показатели для упражнения. Длительность сплита (количество месяцев и дата завершения) настраивается в окне <strong>«Настроить сплит»</strong>.
+          Задайте целевые показатели для упражнения. Дата завершения и длительность сплита настраиваются в окне <strong>«Настроить сплит»</strong>.
         </div>
       </div>
 
@@ -1221,7 +1279,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.19';
+    const APP_VERSION = '2.20';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -1237,11 +1295,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_19',
-      draft: 'workout_pwa_draft_v2_19',
-      nextWorkout: 'workout_pwa_next_v2_19',
-      analytics: 'workout_pwa_analytics_v2_19',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_19'
+      session: 'workout_pwa_session_v2_20',
+      draft: 'workout_pwa_draft_v2_20',
+      nextWorkout: 'workout_pwa_next_v2_20',
+      analytics: 'workout_pwa_analytics_v2_20',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_20'
     };
 
     const state = {
@@ -1700,11 +1758,11 @@
 
       const parts = [`Начинаем с: ${label}`];
       const computedEnd = state.splitEndDate || calculateEndDateFromMonths(state.splitDurationMonths, state.strategyStartDate);
-      if (state.splitDurationMonths || computedEnd) {
-        const durParts = [];
-        if (state.splitDurationMonths) durParts.push(`${state.splitDurationMonths} мес.`);
-        if (computedEnd) durParts.push(`до ${computedEnd}`);
-        parts.push(`Длительность: ${durParts.join(' • ')}`);
+      if (computedEnd || state.splitDurationMonths) {
+        const endParts = [];
+        if (computedEnd) endParts.push(`заканчиваем ${computedEnd}`);
+        if (state.splitDurationMonths) endParts.push(`через ${state.splitDurationMonths} мес.`);
+        parts.push(endParts.join(' '));
       }
       if (state.deloadPeriod !== '' || state.deloadDepth !== '') {
         const pTxt = state.deloadPeriod !== '' ? `каждые ${state.deloadPeriod} тр.` : '';
@@ -1888,6 +1946,8 @@
           const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
           const row = {
             'Дата старта': resolvedStart,
+            'Дата завершения': computedEndDate,
+            'Дата окончания': computedEndDate,
             'Тренировка': item.workout || 'Тренировка А',
             'Упражнение': item.exercise || '',
             'Старт вес': Number(item.startWeight ?? 0),
@@ -1910,9 +1970,6 @@
           if (hasMonths) {
             row['Срок (мес.)'] = monthsNum;
           }
-          if (computedEndDate) {
-            row['Дата окончания'] = computedEndDate;
-          }
           return row;
         });
       }
@@ -1921,6 +1978,8 @@
         const daysStr = session.days && session.days.length ? getDaysLabel(session.days) : '';
         const row = {
           'Дата старта': resolvedStart,
+          'Дата завершения': computedEndDate,
+          'Дата окончания': computedEndDate,
           'Тренировка': session.title || 'Тренировка А',
           'Упражнение': '',
           'Период разгрузки': deloadPeriodVal,
@@ -1933,9 +1992,6 @@
         }
         if (hasMonths) {
           row['Срок (мес.)'] = monthsNum;
-        }
-        if (computedEndDate) {
-          row['Дата окончания'] = computedEndDate;
         }
         return row;
       });
@@ -2128,13 +2184,13 @@
       saveStrategyBuilderState();
       closeModal('newStrategyModal');
       const effectiveStart = getEffectiveStartDateRu(state.strategyStartDate);
-      const durNote = (state.splitDurationMonths || state.splitEndDate)
-        ? `, длительность: ${state.splitDurationMonths || '—'} мес. до ${state.splitEndDate || '—'}`
-        : '';
+      const endNote = state.splitEndDate
+        ? `, заканчиваем ${state.splitEndDate}${state.splitDurationMonths ? ` (через ${state.splitDurationMonths} мес.)` : ''}`
+        : (state.splitDurationMonths ? `, через ${state.splitDurationMonths} мес.` : '');
       const deloadNote = (state.deloadPeriod || state.deloadDepth)
         ? `, разгрузка: каждые ${state.deloadPeriod || '—'} тр. (${state.deloadDepth || '0'}%)`
         : '';
-      logMsg(`Сплит применён: дата старта ${effectiveStart}${durNote}, тренировок в сплите: ${count}${deloadNote}.`);
+      logMsg(`Сплит применён: дата старта ${effectiveStart}${endNote}, тренировок в сплите: ${count}${deloadNote}.`);
     }
 
     function setWizardStep(step) {
@@ -2841,6 +2897,7 @@
     });
 
     document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
+    document.getElementById('btnConfigureSplitHeaderHelp').addEventListener('click', () => openModal('configureSplitInfoModal'));
     document.getElementById('btnSplitHelp').addEventListener('click', () => openModal('splitHelpModal'));
     document.getElementById('btnDeloadHelp').addEventListener('click', () => openModal('deloadHelpModal'));
     document.getElementById('btnSaveStrategyHelp').addEventListener('click', () => openModal('saveStrategyHelpModal'));
@@ -3069,7 +3126,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.19).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.20).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
