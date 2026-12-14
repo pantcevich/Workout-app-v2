@@ -1,4 +1,4 @@
-const APP_VERSION = '2.18';
+const APP_VERSION = '2.19';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -256,6 +256,8 @@ function createUserProfile(params) {
     strategy: {
       isConfigured: false,
       strategyStartDate: '',
+      splitDurationMonths: '',
+      splitEndDate: '',
       deloadPeriod: '',
       deloadDepth: '',
       splitSessions: [],
@@ -311,6 +313,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     return {
       isConfigured: false,
       strategyStartDate: '',
+      splitDurationMonths: '',
+      splitEndDate: '',
       deloadPeriod: '',
       deloadDepth: '',
       splitSessions: [],
@@ -342,6 +346,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colEndDate = findCol(map, ['дата окончания']);
 
   let strategyStartDate = '';
+  let splitDurationMonths = '';
+  let splitEndDate = '';
   let deloadPeriod = '';
   let deloadDepth = '';
   const sessionMap = {};
@@ -352,6 +358,14 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     const exName = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     const sDate = colStartDate ? formatDateRu(r[colStartDate - 1]) : '';
     if (sDate && !strategyStartDate) strategyStartDate = sDate;
+
+    const monthsNum = colMonths ? parseNumberOrNull(r[colMonths - 1]) : null;
+    if (monthsNum !== null && monthsNum > 0 && splitDurationMonths === '') {
+      splitDurationMonths = String(monthsNum);
+    }
+
+    const eDate = colEndDate ? formatDateRu(r[colEndDate - 1]) : '';
+    if (eDate && !splitEndDate) splitEndDate = eDate;
 
     const dPeriodNum = colDeloadPeriod ? parseNumberOrNull(r[colDeloadPeriod - 1]) : null;
     if (dPeriodNum !== null && deloadPeriod === '') {
@@ -400,8 +414,6 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     }
 
     if (exName || hasNumericParams) {
-      const monthsVal = colMonths ? r[colMonths - 1] : '';
-      const endDateVal = colEndDate ? formatDateRu(r[colEndDate - 1]) : '';
       strategyItems.push({
         workout: effectiveWorkout,
         exercise: exName || 'Упражнение',
@@ -413,9 +425,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
         targetSets: parseNumberOrNull(colTargetSets ? r[colTargetSets - 1] : null) ?? 0,
         targetReps: parseNumberOrNull(colTargetReps ? r[colTargetReps - 1] : null) ?? 0,
         targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null) ?? 0,
-        stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) ?? 2.5,
-        months: stringifyCellValue(monthsVal),
-        calculatedEndDate: endDateVal
+        stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) ?? 2.5
       });
     }
   });
@@ -425,12 +435,16 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     splitSessions.length > 0 ||
     strategyItems.length > 0 ||
     Boolean(strategyStartDate) ||
+    Boolean(splitDurationMonths) ||
+    Boolean(splitEndDate) ||
     deloadPeriod !== '' ||
     deloadDepth !== '';
 
   return {
     isConfigured,
     strategyStartDate,
+    splitDurationMonths,
+    splitEndDate,
     deloadPeriod,
     deloadDepth,
     splitSessions,

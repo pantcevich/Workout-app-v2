@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.18</title>
+  <title>Дневник тренировок — v2.19</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -193,16 +193,6 @@
       font-weight: 500;
     }
 
-    .calc-box {
-      background: rgba(34, 197, 94, 0.09);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      color: #dcfce7;
-      margin-bottom: 12px;
-    }
-
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -302,7 +292,7 @@
       border-radius: 12px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .start-date-label {
@@ -318,6 +308,61 @@
       gap: 8px;
       flex: 1 1 280px;
       justify-content: flex-end;
+    }
+
+    .duration-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .duration-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .duration-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    .duration-months-input {
+      width: 82px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .duration-unit {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .duration-until-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-left: 6px;
+    }
+
+    .duration-date-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 1 1 175px;
+      max-width: 230px;
     }
 
     .date-input-wrap {
@@ -722,7 +767,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.18</span>
+        <span class="badge">v2.19</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -857,7 +902,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.18 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.19 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -899,10 +944,10 @@
         <button type="button" class="small" data-close-modal="strategyHelpModal">Закрыть</button>
       </div>
       <div class="hint-box" style="margin-bottom: 10px;">
-        <strong>Стратегия и цели</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте, с какой даты стартуете и за какой срок планируете прийти к цели.
+        <strong>Стратегия и цели</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте, с какой даты стартуете и какова длительность сплита.
       </div>
       <p class="meta-line" style="font-size: 0.88rem; color: var(--text);">
-        Нажмите <strong>«Настроить сплит»</strong>, чтобы настроить дату старта, разгрузку, сплит и тренировки. Упражнения добавляются отдельно внутри каждой тренировки.
+        Нажмите <strong>«Настроить сплит»</strong>, чтобы настроить дату старта, длительность сплита, разгрузку, сплит и тренировки. Упражнения добавляются отдельно внутри каждой тренировки.
       </p>
       <div class="modal-footer">
         <div></div>
@@ -919,7 +964,7 @@
         <button type="button" class="small" data-close-modal="splitHelpModal">Закрыть</button>
       </div>
       <div class="hint-box" style="margin-bottom: 10px;">
-        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Настроить сплит»</strong>, чтобы задать количество тренировок, параметры разгрузки, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
+        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Настроить сплит»</strong>, чтобы задать дату старта, длительность сплита (в месяцах или до конкретной даты), количество тренировок, параметры разгрузки, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
       </div>
       <div class="modal-footer">
         <div></div>
@@ -1002,8 +1047,44 @@
         </div>
       </div>
 
+      <div class="duration-bar">
+        <div class="duration-inline">
+          <span class="duration-label">Длительность сплита</span>
+          <input
+            id="splitDurationMonthsInput"
+            type="number"
+            min="0.1"
+            step="0.5"
+            class="duration-months-input"
+            placeholder="мес."
+            aria-label="Длительность сплита в месяцах"
+          />
+          <span class="duration-unit">мес.</span>
+          <span class="duration-until-label">до</span>
+          <div class="duration-date-wrap">
+            <input
+              id="splitEndDateText"
+              type="text"
+              class="date-text-input"
+              placeholder="DD.MM.YYYY"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-label="Дата завершения сплита в формате DD.MM.YYYY"
+            />
+            <button
+              id="btnOpenEndDatePicker"
+              type="button"
+              class="calendar-trigger-btn"
+              title="Выбрать дату завершения в календаре"
+              aria-label="Выбрать дату завершения в календаре"
+            >📅</button>
+            <input id="splitEndDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+
       <div class="hint-box">
-        Укажите количество тренировок в сплите и при необходимости параметры разгрузки. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (удобно для циклов не равных 7 дням).
+        Укажите дату старта, длительность сплита (достаточно ввести кол-во месяцев или выбрать дату «до» — второе поле пересчитается автоматически), количество тренировок в сплите и при необходимости параметры разгрузки. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (удобно для циклов не равных 7 дням).
       </div>
 
       <label style="margin-bottom: 12px;">
@@ -1100,7 +1181,7 @@
         </label>
       </div>
 
-      <!-- Шаг 3: Цель, срок в месяцах и расчётная дата окончания -->
+      <!-- Шаг 3: Цель -->
       <div id="wizardStep3" class="hidden">
         <div class="grid-4" style="margin-bottom: 12px;">
           <label>
@@ -1121,19 +1202,8 @@
           </label>
         </div>
 
-        <div class="grid-2" style="margin-bottom: 12px;">
-          <label>
-            Срок достижения цели (месяцев)
-            <input id="wizMonths" type="number" step="0.5" min="0" placeholder="например: 3" />
-          </label>
-          <div>
-            <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 4px;">Расчётная дата окончания</div>
-            <div id="wizCalculatedEndDate" class="calc-box" style="margin-bottom: 0; padding: 8px 11px; font-weight: 700;">—</div>
-          </div>
-        </div>
-
         <div class="hint-box" style="margin-bottom: 0;">
-          <strong>Подсказка по сроку:</strong> Продолжительность достижения цели (в месяцах) нужно рассчитать самому, с помощью тренера или вашего ИИ-помощника — дата окончания рассчитается автоматически от выбранной даты старта.
+          Задайте целевые показатели для упражнения. Длительность сплита (количество месяцев и дата завершения) настраивается в окне <strong>«Настроить сплит»</strong>.
         </div>
       </div>
 
@@ -1151,9 +1221,10 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.18';
+    const APP_VERSION = '2.19';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
+    const AVG_DAYS_PER_MONTH = 30.4375;
 
     const WEEKDAYS = [
       { id: 1, short: 'Пн', label: 'Понедельник' },
@@ -1166,11 +1237,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_18',
-      draft: 'workout_pwa_draft_v2_18',
-      nextWorkout: 'workout_pwa_next_v2_18',
-      analytics: 'workout_pwa_analytics_v2_18',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_18'
+      session: 'workout_pwa_session_v2_19',
+      draft: 'workout_pwa_draft_v2_19',
+      nextWorkout: 'workout_pwa_next_v2_19',
+      analytics: 'workout_pwa_analytics_v2_19',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_19'
     };
 
     const state = {
@@ -1183,6 +1254,8 @@
       spreadsheetUrl: '',
       workoutData: null,
       strategyStartDate: '',
+      splitDurationMonths: '',
+      splitEndDate: '',
       deloadPeriod: '',
       deloadDepth: '',
       splitSessions: [],
@@ -1303,14 +1376,23 @@
       return formatDateRuLocal(resolveStartDateObject(rawValue));
     }
 
-    function calculateTargetEndDate(monthsVal, sessionObj = null, startDateRaw = null) {
-      const months = Number(monthsVal);
+    function getModalStartDateRaw() {
+      const modalStartInput = document.getElementById('strategyStartDateText');
+      const modalEl = document.getElementById('newStrategyModal');
+      if (modalStartInput && modalEl && !modalEl.classList.contains('hidden')) {
+        return modalStartInput.value.trim();
+      }
+      return state.strategyStartDate;
+    }
+
+    function calculateEndDateFromMonths(monthsVal, startDateRaw = null) {
+      const months = Number(String(monthsVal ?? '').replace(',', '.').trim());
       if (!months || months <= 0 || isNaN(months)) return '';
 
       const baseStart = resolveStartDateObject(startDateRaw);
       const target = new Date(baseStart.getFullYear(), baseStart.getMonth(), baseStart.getDate());
       const wholeMonths = Math.floor(months);
-      const fracDays = Math.round((months - wholeMonths) * 30.4375);
+      const fracDays = Math.round((months - wholeMonths) * AVG_DAYS_PER_MONTH);
 
       if (wholeMonths > 0) {
         target.setMonth(target.getMonth() + wholeMonths);
@@ -1319,37 +1401,28 @@
         target.setDate(target.getDate() + fracDays);
       }
 
-      const assignedDays = sessionObj && Array.isArray(sessionObj.days) ? sessionObj.days : [];
-      const restDaysNum = sessionObj && sessionObj.restDays !== '' && sessionObj.restDays !== undefined
-        ? Number(sessionObj.restDays)
-        : NaN;
-
-      if (assignedDays.length > 0) {
-        let bestDate = null;
-        let minDiff = Infinity;
-        for (let offset = -3; offset <= 3; offset++) {
-          const candidate = new Date(target.getFullYear(), target.getMonth(), target.getDate() + offset);
-          if (assignedDays.includes(candidate.getDay())) {
-            const diff = Math.abs(offset);
-            if (diff < minDiff) {
-              minDiff = diff;
-              bestDate = candidate;
-            }
-          }
-        }
-        if (bestDate) {
-          return formatDateRuLocal(bestDate);
-        }
-      } else if (!isNaN(restDaysNum) && restDaysNum > 0) {
-        const cycleLen = Math.max(1, restDaysNum + 1);
-        const totalDays = Math.max(1, Math.round(months * 30.4375));
-        const remainder = totalDays % cycleLen;
-        if (remainder > 0) {
-          target.setDate(target.getDate() - remainder);
-        }
-      }
-
       return formatDateRuLocal(target);
+    }
+
+    function calculateMonthsFromEndDate(endDateVal, startDateRaw = null) {
+      const endDate = parseDdMmYyyyToDate(endDateVal);
+      if (!endDate) return '';
+
+      const baseStart = resolveStartDateObject(startDateRaw);
+      const startMidnight = new Date(baseStart.getFullYear(), baseStart.getMonth(), baseStart.getDate());
+      const endMidnight = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+
+      if (endMidnight <= startMidnight) return '';
+
+      const diffMs = endMidnight.getTime() - startMidnight.getTime();
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      const rawMonths = diffDays / AVG_DAYS_PER_MONTH;
+
+      const nearestHalf = Math.round(rawMonths * 2) / 2;
+      if (nearestHalf >= 0.5 && Math.abs(rawMonths - nearestHalf) <= 0.12) {
+        return String(nearestHalf);
+      }
+      return String(Number(rawMonths.toFixed(1)));
     }
 
     function getDaysLabel(days) {
@@ -1370,6 +1443,32 @@
       return parts.join(' • ');
     }
 
+    function syncDurationInputsInModal() {
+      const monthsInp = document.getElementById('splitDurationMonthsInput');
+      const endDateTextInp = document.getElementById('splitEndDateText');
+      const endDatePickerInp = document.getElementById('splitEndDatePicker');
+      if (!monthsInp || !endDateTextInp || !endDatePickerInp) return;
+
+      const mStr = state.splitDurationMonths ? String(state.splitDurationMonths).trim() : '';
+      let eStr = state.splitEndDate ? String(state.splitEndDate).trim() : '';
+
+      if (!eStr && mStr) {
+        eStr = calculateEndDateFromMonths(mStr, getModalStartDateRaw());
+      }
+
+      monthsInp.value = mStr;
+      endDateTextInp.value = eStr;
+
+      const parsedEnd = parseDdMmYyyyToDate(eStr);
+      if (parsedEnd) {
+        endDatePickerInp.value = formatDateIsoLocal(parsedEnd);
+      } else {
+        const startObj = resolveStartDateObject(getModalStartDateRaw());
+        const defaultEnd = new Date(startObj.getFullYear(), startObj.getMonth() + 2, startObj.getDate());
+        endDatePickerInp.value = formatDateIsoLocal(defaultEnd);
+      }
+    }
+
     function syncStartDateInputsFromState() {
       const textInp = document.getElementById('strategyStartDateText');
       const pickerInp = document.getElementById('strategyStartDatePicker');
@@ -1384,19 +1483,6 @@
       } else {
         textInp.value = state.strategyStartDate;
       }
-    }
-
-    function updateWizardCalculatedDate() {
-      const monthsVal = document.getElementById('wizMonths').value;
-      const wTitle = document.getElementById('wizWorkoutSelect').value;
-      const session = state.splitSessions.find(s => s.title === wTitle);
-      const modalStartInput = document.getElementById('strategyStartDateText');
-      const activeStartRaw = modalStartInput && !document.getElementById('newStrategyModal').classList.contains('hidden')
-        ? modalStartInput.value
-        : state.strategyStartDate;
-      const calculated = calculateTargetEndDate(monthsVal, session || null, activeStartRaw);
-      document.getElementById('wizCalculatedEndDate').textContent = calculated || '—';
-      return calculated;
     }
 
     function getStrategyUserKey(username = null) {
@@ -1429,12 +1515,15 @@
       const hasSessions = Array.isArray(obj.splitSessions) && obj.splitSessions.length > 0;
       const hasItems = Array.isArray(obj.strategyItems) && obj.strategyItems.length > 0;
       const hasStart = Boolean(String(obj.strategyStartDate || '').trim());
+      const hasDuration = Boolean(String(obj.splitDurationMonths || '').trim()) || Boolean(String(obj.splitEndDate || '').trim());
       const hasDeload = String(obj.deloadPeriod || '').trim() !== '' || String(obj.deloadDepth || '').trim() !== '';
-      return hasSessions || hasItems || hasStart || hasDeload;
+      return hasSessions || hasItems || hasStart || hasDuration || hasDeload;
     }
 
     function resetStrategyStateToEmpty(persistForCurrentUser = true) {
       state.strategyStartDate = '';
+      state.splitDurationMonths = '';
+      state.splitEndDate = '';
       state.deloadPeriod = '';
       state.deloadDepth = '';
       state.splitSessions = [];
@@ -1443,6 +1532,8 @@
       if (persistForCurrentUser) {
         writeStrategyForUser(state.username, {
           strategyStartDate: '',
+          splitDurationMonths: '',
+          splitEndDate: '',
           deloadPeriod: '',
           deloadDepth: '',
           splitSessions: [],
@@ -1451,6 +1542,7 @@
         });
       }
       syncStartDateInputsFromState();
+      syncDurationInputsInModal();
       renderStrategySummaryMeta();
       renderSplitBadge();
       renderSplitWorkoutsAccordion();
@@ -1472,6 +1564,19 @@
         : [];
 
       const startDate = String(rawStrategy.strategyStartDate || '');
+      let durationMonths = rawStrategy.splitDurationMonths !== undefined && rawStrategy.splitDurationMonths !== null
+        ? String(rawStrategy.splitDurationMonths).trim()
+        : '';
+      let endDate = rawStrategy.splitEndDate !== undefined && rawStrategy.splitEndDate !== null
+        ? String(rawStrategy.splitEndDate).trim()
+        : '';
+
+      if (!endDate && durationMonths) {
+        endDate = calculateEndDateFromMonths(durationMonths, startDate);
+      } else if (!durationMonths && endDate) {
+        durationMonths = calculateMonthsFromEndDate(endDate, startDate);
+      }
+
       const deloadPeriod = rawStrategy.deloadPeriod !== undefined && rawStrategy.deloadPeriod !== null
         ? String(rawStrategy.deloadPeriod).trim()
         : '';
@@ -1485,13 +1590,19 @@
             const wTitle = wRaw
               ? (wRaw.toLowerCase().startsWith('тренировка') ? wRaw : `Тренировка ${wRaw}`)
               : ((sessions[0] && sessions[0].title) || 'Тренировка А');
-            const session = sessions.find(s => s.title === wTitle);
-            const computedEnd = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, startDate);
-            return Object.assign({}, item, {
+            return {
               workout: wTitle,
               exercise: item.exercise !== undefined && item.exercise !== null ? String(item.exercise) : 'Упражнение',
-              calculatedEndDate: computedEnd
-            });
+              startWeight: item.startWeight ?? 0,
+              startSets: item.startSets ?? 0,
+              startReps: item.startReps ?? 0,
+              startRir: item.startRir ?? 0,
+              stepWeight: item.stepWeight ?? 2.5,
+              targetWeight: item.targetWeight ?? 0,
+              targetSets: item.targetSets ?? 0,
+              targetReps: item.targetReps ?? 0,
+              targetRir: item.targetRir ?? 0
+            };
           })
         : [];
 
@@ -1501,6 +1612,8 @@
 
       return {
         strategyStartDate: startDate,
+        splitDurationMonths: durationMonths,
+        splitEndDate: endDate,
         deloadPeriod,
         deloadDepth,
         splitSessions: sessions,
@@ -1517,6 +1630,8 @@
       if (serverConfigured) {
         const normalized = normalizeStrategyPayload(serverStrategy, localSaved && localSaved.expandedWorkoutTitle);
         state.strategyStartDate = normalized.strategyStartDate;
+        state.splitDurationMonths = normalized.splitDurationMonths;
+        state.splitEndDate = normalized.splitEndDate;
         state.deloadPeriod = normalized.deloadPeriod;
         state.deloadDepth = normalized.deloadDepth;
         state.splitSessions = normalized.splitSessions;
@@ -1526,6 +1641,8 @@
       } else if (localSaved && hasActiveStrategyData(localSaved)) {
         const normalized = normalizeStrategyPayload(localSaved, localSaved.expandedWorkoutTitle);
         state.strategyStartDate = normalized.strategyStartDate;
+        state.splitDurationMonths = normalized.splitDurationMonths;
+        state.splitEndDate = normalized.splitEndDate;
         state.deloadPeriod = normalized.deloadPeriod;
         state.deloadDepth = normalized.deloadDepth;
         state.splitSessions = normalized.splitSessions;
@@ -1536,6 +1653,7 @@
       }
 
       syncStartDateInputsFromState();
+      syncDurationInputsInModal();
       renderStrategySummaryMeta();
       renderSplitBadge();
       renderSplitWorkoutsAccordion();
@@ -1544,6 +1662,8 @@
     function saveStrategyBuilderState() {
       const payload = {
         strategyStartDate: state.strategyStartDate,
+        splitDurationMonths: state.splitDurationMonths,
+        splitEndDate: state.splitEndDate,
         deloadPeriod: state.deloadPeriod,
         deloadDepth: state.deloadDepth,
         splitSessions: state.splitSessions,
@@ -1563,6 +1683,8 @@
         state.splitSessions.length > 0 ||
         state.strategyItems.length > 0 ||
         Boolean(state.strategyStartDate) ||
+        Boolean(state.splitDurationMonths) ||
+        Boolean(state.splitEndDate) ||
         state.deloadPeriod !== '' ||
         state.deloadDepth !== '';
 
@@ -1577,6 +1699,13 @@
         : state.strategyStartDate;
 
       const parts = [`Начинаем с: ${label}`];
+      const computedEnd = state.splitEndDate || calculateEndDateFromMonths(state.splitDurationMonths, state.strategyStartDate);
+      if (state.splitDurationMonths || computedEnd) {
+        const durParts = [];
+        if (state.splitDurationMonths) durParts.push(`${state.splitDurationMonths} мес.`);
+        if (computedEnd) durParts.push(`до ${computedEnd}`);
+        parts.push(`Длительность: ${durParts.join(' • ')}`);
+      }
       if (state.deloadPeriod !== '' || state.deloadDepth !== '') {
         const pTxt = state.deloadPeriod !== '' ? `каждые ${state.deloadPeriod} тр.` : '';
         const dTxt = state.deloadDepth !== '' ? `глубина ${state.deloadDepth}%` : '';
@@ -1595,6 +1724,8 @@
       if (saved && hasActiveStrategyData(saved)) {
         const normalized = normalizeStrategyPayload(saved, saved.expandedWorkoutTitle);
         state.strategyStartDate = normalized.strategyStartDate;
+        state.splitDurationMonths = normalized.splitDurationMonths;
+        state.splitEndDate = normalized.splitEndDate;
         state.deloadPeriod = normalized.deloadPeriod;
         state.deloadDepth = normalized.deloadDepth;
         state.splitSessions = normalized.splitSessions;
@@ -1602,6 +1733,8 @@
         state.strategyItems = normalized.strategyItems;
       } else {
         state.strategyStartDate = '';
+        state.splitDurationMonths = '';
+        state.splitEndDate = '';
         state.deloadPeriod = '';
         state.deloadDepth = '';
         state.splitSessions = [];
@@ -1610,6 +1743,7 @@
       }
 
       syncStartDateInputsFromState();
+      syncDurationInputsInModal();
       renderStrategySummaryMeta();
       renderSplitBadge();
       renderSplitWorkoutsAccordion();
@@ -1680,12 +1814,6 @@
             body.appendChild(empty);
           } else {
             exForWorkout.forEach(({ item, globalIdx }, idx) => {
-              const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session, state.strategyStartDate);
-              const termParts = [];
-              if (item.months) termParts.push(`${item.months} мес.`);
-              if (endDate) termParts.push(`окончание: ${endDate}`);
-              const termText = termParts.length ? ` • Срок: ${termParts.join(', ')}` : '';
-
               const card = document.createElement('div');
               card.className = 'strategy-card';
               card.innerHTML = `
@@ -1699,7 +1827,7 @@
                 <div class="strategy-summary">
                   <strong>Старт:</strong> ${item.startWeight ?? 0} кг • ${item.startSets ?? 0}×${item.startReps ?? 0} @ RIR ${item.startRir ?? 0}
                   &nbsp;|&nbsp;
-                  <strong>Цель:</strong> ${item.targetWeight ?? 0} кг • ${item.targetSets ?? 0}×${item.targetReps ?? 0} @ RIR ${item.targetRir ?? 0}${termText}
+                  <strong>Цель:</strong> ${item.targetWeight ?? 0} кг • ${item.targetSets ?? 0}×${item.targetReps ?? 0} @ RIR ${item.targetRir ?? 0}
                 </div>
               `;
               body.appendChild(card);
@@ -1744,6 +1872,9 @@
 
     function buildStrategyRowsForSheet() {
       const resolvedStart = getEffectiveStartDateRu(state.strategyStartDate);
+      const monthsNum = Number(String(state.splitDurationMonths || '').replace(',', '.').trim());
+      const hasMonths = Boolean(state.splitDurationMonths) && !isNaN(monthsNum) && monthsNum > 0;
+      const computedEndDate = state.splitEndDate || (hasMonths ? calculateEndDateFromMonths(monthsNum, state.strategyStartDate) : '');
       const deloadPeriodVal = state.deloadPeriod !== '' && !isNaN(Number(state.deloadPeriod))
         ? Number(state.deloadPeriod)
         : '';
@@ -1755,7 +1886,6 @@
         return state.strategyItems.map(item => {
           const session = state.splitSessions.find(s => s.title === item.workout);
           const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
-          const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
           const row = {
             'Дата старта': resolvedStart,
             'Тренировка': item.workout || 'Тренировка А',
@@ -1777,11 +1907,11 @@
             const r = Number(session.restDays);
             if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
           }
-          if (item.months !== '' && item.months !== undefined && item.months !== null) {
-            row['Срок (мес.)'] = Number(item.months);
+          if (hasMonths) {
+            row['Срок (мес.)'] = monthsNum;
           }
-          if (endDate) {
-            row['Дата окончания'] = endDate;
+          if (computedEndDate) {
+            row['Дата окончания'] = computedEndDate;
           }
           return row;
         });
@@ -1800,6 +1930,12 @@
         if (session.restDays !== '' && session.restDays !== undefined) {
           const r = Number(session.restDays);
           if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
+        }
+        if (hasMonths) {
+          row['Срок (мес.)'] = monthsNum;
+        }
+        if (computedEndDate) {
+          row['Дата окончания'] = computedEndDate;
         }
         return row;
       });
@@ -1886,6 +2022,7 @@
     function openConfigureSplitModal() {
       document.getElementById('newStrategyModalTitle').textContent = 'Настроить сплит';
       syncStartDateInputsFromState();
+      syncDurationInputsInModal();
       const count = state.splitSessions.length || 3;
       document.getElementById('splitSessionsCountInput').value = count;
       document.getElementById('splitDeloadPeriodInput').value = state.deloadPeriod || '';
@@ -1897,8 +2034,9 @@
 
     function saveStrategyFromModal() {
       const textVal = document.getElementById('strategyStartDateText').value.trim();
+      let nextStartDate = '';
       if (!textVal || textVal.toLowerCase().includes('следующий понедельник')) {
-        state.strategyStartDate = '';
+        nextStartDate = '';
       } else {
         const parsed = parseDdMmYyyyToDate(textVal);
         if (!parsed) {
@@ -1906,8 +2044,49 @@
           document.getElementById('strategyStartDateText').focus();
           return;
         }
-        state.strategyStartDate = formatDateRuLocal(parsed);
+        nextStartDate = formatDateRuLocal(parsed);
       }
+
+      const monthsInp = document.getElementById('splitDurationMonthsInput');
+      const endDateTextInp = document.getElementById('splitEndDateText');
+
+      let monthsRaw = monthsInp.value.replace(',', '.').trim();
+      let endDateRaw = endDateTextInp.value.trim();
+
+      let parsedEndDate = null;
+      if (endDateRaw) {
+        parsedEndDate = parseDdMmYyyyToDate(endDateRaw);
+        if (!parsedEndDate) {
+          logMsg('Введите дату завершения сплита в формате DD.MM.YYYY или выберите в календаре.');
+          endDateTextInp.focus();
+          return;
+        }
+        endDateRaw = formatDateRuLocal(parsedEndDate);
+        endDateTextInp.value = endDateRaw;
+      }
+
+      let parsedMonthsNum = monthsRaw !== '' ? Number(monthsRaw) : NaN;
+      if (monthsRaw !== '' && (isNaN(parsedMonthsNum) || parsedMonthsNum <= 0)) {
+        logMsg('Укажите корректное количество месяцев длительности сплита (больше 0).');
+        monthsInp.focus();
+        return;
+      }
+
+      if (!isNaN(parsedMonthsNum) && parsedMonthsNum > 0 && !endDateRaw) {
+        endDateRaw = calculateEndDateFromMonths(parsedMonthsNum, nextStartDate);
+        endDateTextInp.value = endDateRaw;
+      } else if (endDateRaw && (isNaN(parsedMonthsNum) || parsedMonthsNum <= 0)) {
+        const calcM = calculateMonthsFromEndDate(endDateRaw, nextStartDate);
+        if (calcM) {
+          monthsRaw = calcM;
+          parsedMonthsNum = Number(calcM);
+          monthsInp.value = calcM;
+        }
+      }
+
+      state.strategyStartDate = nextStartDate;
+      state.splitDurationMonths = (!isNaN(parsedMonthsNum) && parsedMonthsNum > 0) ? String(parsedMonthsNum) : '';
+      state.splitEndDate = endDateRaw || '';
 
       const deloadPeriodRaw = document.getElementById('splitDeloadPeriodInput').value.trim();
       const deloadDepthRaw = document.getElementById('splitDeloadDepthInput').value.trim();
@@ -1941,21 +2120,21 @@
         const targetWorkout = nextSessions.some(s => s.title === updatedWorkout)
           ? updatedWorkout
           : ((nextSessions[0] && nextSessions[0].title) || updatedWorkout);
-        const session = state.splitSessions.find(s => s.title === targetWorkout);
-        const calculatedEndDate = calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
         return Object.assign({}, item, {
-          workout: targetWorkout,
-          calculatedEndDate
+          workout: targetWorkout
         });
       });
 
       saveStrategyBuilderState();
       closeModal('newStrategyModal');
       const effectiveStart = getEffectiveStartDateRu(state.strategyStartDate);
+      const durNote = (state.splitDurationMonths || state.splitEndDate)
+        ? `, длительность: ${state.splitDurationMonths || '—'} мес. до ${state.splitEndDate || '—'}`
+        : '';
       const deloadNote = (state.deloadPeriod || state.deloadDepth)
         ? `, разгрузка: каждые ${state.deloadPeriod || '—'} тр. (${state.deloadDepth || '0'}%)`
         : '';
-      logMsg(`Сплит применён: дата старта ${effectiveStart}, тренировок в сплите: ${count}${deloadNote}.`);
+      logMsg(`Сплит применён: дата старта ${effectiveStart}${durNote}, тренировок в сплите: ${count}${deloadNote}.`);
     }
 
     function setWizardStep(step) {
@@ -1967,17 +2146,13 @@
       const stepTitles = {
         1: 'Шаг 1 из 3 • Название упражнения',
         2: 'Шаг 2 из 3 • Стартовые параметры',
-        3: 'Шаг 3 из 3 • Цель и срок достижения'
+        3: 'Шаг 3 из 3 • Цель'
       };
       document.getElementById('wizardStepBadge').textContent = stepTitles[step] || '';
 
       document.getElementById('btnWizardPrev').classList.toggle('hidden', step === 1);
       document.getElementById('btnWizardNext').classList.toggle('hidden', step === 3);
       document.getElementById('btnWizardFinish').classList.toggle('hidden', step !== 3);
-
-      if (step === 3) {
-        updateWizardCalculatedDate();
-      }
     }
 
     function populateWorkoutSelect(selectedWorkout) {
@@ -2015,9 +2190,7 @@
         targetSets: 3,
         targetReps: 10,
         targetRir: 2,
-        stepWeight: 2.5,
-        months: '',
-        calculatedEndDate: ''
+        stepWeight: 2.5
       };
 
       document.getElementById('exerciseWizardTitle').textContent = isEdit ? 'Редактировать упражнение' : 'Добавить упражнение';
@@ -2034,7 +2207,6 @@
       document.getElementById('wizTargetSets').value = item.targetSets ?? 3;
       document.getElementById('wizTargetReps').value = item.targetReps ?? 10;
       document.getElementById('wizTargetRir').value = item.targetRir ?? 2;
-      document.getElementById('wizMonths').value = item.months ?? '';
 
       setWizardStep(1);
       openModal('exerciseWizardModal');
@@ -2051,8 +2223,6 @@
       }
 
       const chosenWorkout = document.getElementById('wizWorkoutSelect').value || (state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А';
-      const monthsStr = document.getElementById('wizMonths').value.trim();
-      const calculatedEndDate = updateWizardCalculatedDate();
 
       const newItem = {
         workout: chosenWorkout,
@@ -2065,9 +2235,7 @@
         targetWeight: Number(document.getElementById('wizTargetWeight').value || 0),
         targetSets: Number(document.getElementById('wizTargetSets').value || 0),
         targetReps: Number(document.getElementById('wizTargetReps').value || 0),
-        targetRir: Number(document.getElementById('wizTargetRir').value || 0),
-        months: monthsStr,
-        calculatedEndDate
+        targetRir: Number(document.getElementById('wizTargetRir').value || 0)
       };
 
       state.expandedWorkoutTitle = chosenWorkout;
@@ -2077,7 +2245,7 @@
         logMsg(`Обновлено упражнение «${newItem.exercise}» (${newItem.workout}).`);
       } else {
         state.strategyItems.push(newItem);
-        logMsg(`Добавлено упражнение «${newItem.exercise}» в «${newItem.workout}»${calculatedEndDate ? ' (дата цели: ' + calculatedEndDate + ')' : ''}.`);
+        logMsg(`Добавлено упражнение «${newItem.exercise}» в «${newItem.workout}».`);
       }
 
       saveStrategyBuilderState();
@@ -2680,6 +2848,41 @@
 
     const startDateTextEl = document.getElementById('strategyStartDateText');
     const startDatePickerEl = document.getElementById('strategyStartDatePicker');
+    const durationMonthsEl = document.getElementById('splitDurationMonthsInput');
+    const endDateTextEl = document.getElementById('splitEndDateText');
+    const endDatePickerEl = document.getElementById('splitEndDatePicker');
+
+    function recalculateEndDateWhenMonthsChanged() {
+      const rawM = durationMonthsEl.value.replace(',', '.').trim();
+      if (!rawM) {
+        endDateTextEl.value = '';
+        return;
+      }
+      const mNum = Number(rawM);
+      if (!isNaN(mNum) && mNum > 0) {
+        const endRu = calculateEndDateFromMonths(mNum, startDateTextEl.value.trim());
+        endDateTextEl.value = endRu;
+        const parsedEnd = parseDdMmYyyyToDate(endRu);
+        if (parsedEnd) {
+          endDatePickerEl.value = formatDateIsoLocal(parsedEnd);
+        }
+      }
+    }
+
+    function recalculateMonthsWhenEndDateChanged(endRuStr) {
+      const cleanEnd = String(endRuStr || '').trim();
+      if (!cleanEnd) {
+        durationMonthsEl.value = '';
+        return;
+      }
+      const parsedEnd = parseDdMmYyyyToDate(cleanEnd);
+      if (!parsedEnd) return;
+      endDatePickerEl.value = formatDateIsoLocal(parsedEnd);
+      const calcMonths = calculateMonthsFromEndDate(cleanEnd, startDateTextEl.value.trim());
+      if (calcMonths) {
+        durationMonthsEl.value = calcMonths;
+      }
+    }
 
     startDateTextEl.addEventListener('input', () => {
       const val = startDateTextEl.value.trim();
@@ -2687,8 +2890,10 @@
       if (parsed) {
         startDatePickerEl.value = formatDateIsoLocal(parsed);
       }
-      if (!document.getElementById('exerciseWizardModal').classList.contains('hidden')) {
-        updateWizardCalculatedDate();
+      if (durationMonthsEl.value.trim()) {
+        recalculateEndDateWhenMonthsChanged();
+      } else if (parseDdMmYyyyToDate(endDateTextEl.value.trim())) {
+        recalculateMonthsWhenEndDateChanged(endDateTextEl.value.trim());
       }
     });
 
@@ -2720,8 +2925,10 @@
       if (!startDatePickerEl.value) return;
       const formattedRu = isoToDdMmYyyy(startDatePickerEl.value);
       startDateTextEl.value = formattedRu;
-      if (!document.getElementById('exerciseWizardModal').classList.contains('hidden')) {
-        updateWizardCalculatedDate();
+      if (durationMonthsEl.value.trim()) {
+        recalculateEndDateWhenMonthsChanged();
+      } else if (parseDdMmYyyyToDate(endDateTextEl.value.trim())) {
+        recalculateMonthsWhenEndDateChanged(endDateTextEl.value.trim());
       }
     });
 
@@ -2730,10 +2937,64 @@
       startDateTextEl.value = '';
       startDateTextEl.placeholder = 'Следующий понедельник!';
       startDatePickerEl.value = formatDateIsoLocal(nextMon);
-      logMsg('Выбрана дата старта: Следующий понедельник! (' + formatDateRuLocal(nextMon) + ').');
-      if (!document.getElementById('exerciseWizardModal').classList.contains('hidden')) {
-        updateWizardCalculatedDate();
+      if (durationMonthsEl.value.trim()) {
+        recalculateEndDateWhenMonthsChanged();
+      } else if (parseDdMmYyyyToDate(endDateTextEl.value.trim())) {
+        recalculateMonthsWhenEndDateChanged(endDateTextEl.value.trim());
       }
+      logMsg('Выбрана дата старта: Следующий понедельник! (' + formatDateRuLocal(nextMon) + ').');
+    });
+
+    durationMonthsEl.addEventListener('input', recalculateEndDateWhenMonthsChanged);
+
+    endDateTextEl.addEventListener('input', () => {
+      const val = endDateTextEl.value.trim();
+      if (!val) {
+        durationMonthsEl.value = '';
+        return;
+      }
+      recalculateMonthsWhenEndDateChanged(val);
+    });
+
+    endDateTextEl.addEventListener('blur', () => {
+      const val = endDateTextEl.value.trim();
+      if (!val) {
+        durationMonthsEl.value = '';
+        return;
+      }
+      const parsed = parseDdMmYyyyToDate(val);
+      if (parsed) {
+        const formattedRu = formatDateRuLocal(parsed);
+        endDateTextEl.value = formattedRu;
+        endDatePickerEl.value = formatDateIsoLocal(parsed);
+        recalculateMonthsWhenEndDateChanged(formattedRu);
+      }
+    });
+
+    document.getElementById('btnOpenEndDatePicker').addEventListener('click', () => {
+      const currentEnd = parseDdMmYyyyToDate(endDateTextEl.value.trim());
+      if (currentEnd) {
+        endDatePickerEl.value = formatDateIsoLocal(currentEnd);
+      } else {
+        const startObj = resolveStartDateObject(startDateTextEl.value.trim());
+        const mNum = Number(durationMonthsEl.value.replace(',', '.').trim());
+        const fallbackEnd = (!isNaN(mNum) && mNum > 0)
+          ? parseDdMmYyyyToDate(calculateEndDateFromMonths(mNum, startDateTextEl.value.trim()))
+          : new Date(startObj.getFullYear(), startObj.getMonth() + 2, startObj.getDate());
+        endDatePickerEl.value = formatDateIsoLocal(fallbackEnd);
+      }
+      if (typeof endDatePickerEl.showPicker === 'function') {
+        endDatePickerEl.showPicker();
+      } else {
+        endDatePickerEl.click();
+      }
+    });
+
+    endDatePickerEl.addEventListener('change', () => {
+      if (!endDatePickerEl.value) return;
+      const formattedRu = isoToDdMmYyyy(endDatePickerEl.value);
+      endDateTextEl.value = formattedRu;
+      recalculateMonthsWhenEndDateChanged(formattedRu);
     });
 
     document.getElementById('splitSessionsCountInput').addEventListener('input', (e) => {
@@ -2742,9 +3003,6 @@
       renderSplitDraftSessions(count, currentDraft.length ? currentDraft : state.splitSessions);
     });
     document.getElementById('btnSaveSplitModal').addEventListener('click', saveStrategyFromModal);
-
-    document.getElementById('wizMonths').addEventListener('input', updateWizardCalculatedDate);
-    document.getElementById('wizWorkoutSelect').addEventListener('change', updateWizardCalculatedDate);
 
     document.getElementById('btnWizardNext').addEventListener('click', () => {
       if (state.wizardStep === 1) {
@@ -2811,7 +3069,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.18).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.19).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
