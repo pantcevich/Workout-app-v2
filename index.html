@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Тренировка сегодня — v2.3</title>
+  <title>Дневник тренировок — v2.4</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -119,7 +119,15 @@
       margin-bottom: 14px;
     }
 
-    .card h2, .card h3 {
+    .sub-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card h2, .card h3, .sub-card h3 {
       margin: 0 0 12px;
       font-size: 1.02rem;
     }
@@ -153,6 +161,10 @@
       background: var(--surface-2);
       color: var(--text);
       font-size: 0.92rem;
+    }
+
+    .sub-card input, .sub-card select, .sub-card textarea {
+      background: var(--surface);
     }
 
     input:focus, select:focus, textarea:focus {
@@ -290,8 +302,8 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <h1>Тренировка сегодня</h1>
-        <span class="badge">v2.3</span>
+        <h1>Дневник тренировок</h1>
+        <span class="badge">v2.4</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -301,28 +313,10 @@
       </div>
     </header>
 
-    <section id="authCard" class="card">
-      <h2>Вход в аккаунт</h2>
-      <div class="grid-2" style="margin-bottom: 10px;">
-        <label>
-          Имя пользователя
-          <input id="usernameInput" type="text" placeholder="например: Папа" autocomplete="username" />
-        </label>
-        <label>
-          Пароль
-          <input id="passwordInput" type="password" placeholder="пароль" autocomplete="current-password" />
-        </label>
-      </div>
-      <div class="row">
-        <button id="btnLogin" type="button" class="primary">Войти</button>
-        <button id="btnCreateUser" type="button" class="success">Создать профиль и таблицу</button>
-      </div>
-    </section>
-
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
       <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
-      <button type="button" class="tab-btn" data-tab="profile">Профиль и стратегия</button>
+      <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
     </div>
 
     <div id="mainGrid" class="main-grid two-col">
@@ -368,7 +362,27 @@
         </section>
 
         <section id="tab-profile" class="card hidden">
-          <h2>Профиль и стратегия</h2>
+          <h2>Пользователь</h2>
+
+          <div id="authBlock" class="sub-card">
+            <h3>Вход в аккаунт</h3>
+            <div class="grid-2" style="margin-bottom: 10px;">
+              <label>
+                Имя пользователя
+                <input id="usernameInput" type="text" placeholder="например: Папа" autocomplete="username" />
+              </label>
+              <label>
+                Пароль
+                <input id="passwordInput" type="password" placeholder="пароль" autocomplete="current-password" />
+              </label>
+            </div>
+            <div class="row">
+              <button id="btnLogin" type="button" class="primary">Войти</button>
+              <button id="btnCreateUser" type="button" class="success">Новый пользователь</button>
+            </div>
+          </div>
+
+          <h3>Профиль и стратегия</h3>
           <div class="grid-2" style="margin-bottom: 12px;">
             <label>
               Рост (см)
@@ -402,21 +416,21 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.3 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.4 готово к работе.</div>
         </section>
       </aside>
     </div>
   </div>
 
   <script>
-    const APP_VERSION = '2.3';
+    const APP_VERSION = '2.4';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_3',
-      draft: 'workout_pwa_draft_v2_3',
-      nextWorkout: 'workout_pwa_next_v2_3',
-      analytics: 'workout_pwa_analytics_v2_3'
+      session: 'workout_pwa_session_v2_4',
+      draft: 'workout_pwa_draft_v2_4',
+      nextWorkout: 'workout_pwa_next_v2_4',
+      analytics: 'workout_pwa_analytics_v2_4'
     };
 
     const state = {
@@ -818,7 +832,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.3).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.4).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
