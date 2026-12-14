@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.10</title>
+  <title>Дневник тренировок — v2.11</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -209,6 +209,13 @@
     }
 
     .hold-save-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .split-action-group {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -668,7 +675,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.10</span>
+        <span class="badge">v2.11</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -782,11 +789,6 @@
               <span id="splitBadge" class="badge">Сплит: 3 тр. (А, Б, В)</span>
             </div>
 
-            <div class="row" style="margin-bottom: 12px;">
-              <button id="btnNewStrategy" type="button" class="primary">Новая стратегия</button>
-              <button id="btnSplitHelp" type="button" class="help-btn" title="Подсказка по сплиту" aria-label="Подсказка по сплиту">?</button>
-            </div>
-
             <div id="strategySummaryMeta" class="meta-line"></div>
 
             <!-- Список тренировок стратегии: по нажатию раскрывается блок с упражнениями -->
@@ -813,10 +815,10 @@
                 >?</button>
               </div>
 
-              <button id="btnConfigureSplitBottom" type="button" class="primary">Настроить сплит</button>
-            </div>
-            <div class="meta-line" style="margin-top: 8px; margin-bottom: 0;">
-              Для сохранения стратегии удерживайте зелёную кнопку 4 сек.
+              <div class="split-action-group">
+                <button id="btnConfigureSplitBottom" type="button" class="primary">Настроить сплит</button>
+                <button id="btnSplitHelp" type="button" class="help-btn" title="Подсказка по сплиту" aria-label="Подсказка по сплиту">?</button>
+              </div>
             </div>
           </div>
         </section>
@@ -825,7 +827,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.10 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.11 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -842,7 +844,7 @@
         <strong>Стратегия и цели</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте, с какой даты стартуете и за какой срок планируете прийти к цели.
       </div>
       <p class="meta-line" style="font-size: 0.88rem; color: var(--text);">
-        Нажмите <strong>«Новая стратегия»</strong>, чтобы настроить дату старта, сплит, тренировки и упражнения.
+        Нажмите <strong>«Настроить сплит»</strong>, чтобы настроить дату старта, сплит, тренировки и упражнения.
       </p>
       <div class="modal-footer">
         <div></div>
@@ -859,7 +861,7 @@
         <button type="button" class="small" data-close-modal="splitHelpModal">Закрыть</button>
       </div>
       <div class="hint-box" style="margin-bottom: 10px;">
-        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Новая стратегия»</strong> или <strong>«Настроить сплит»</strong>, чтобы задать количество тренировок, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
+        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Настроить сплит»</strong>, чтобы задать количество тренировок, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
       </div>
       <div class="modal-footer">
         <div></div>
@@ -885,11 +887,11 @@
     </div>
   </div>
 
-  <!-- Модальное окно: Новая стратегия / Настройка сплита -->
+  <!-- Модальное окно: Настройка сплита и стратегии -->
   <div id="newStrategyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="newStrategyModalTitle">
     <div class="modal-window">
       <div class="modal-header">
-        <h3 id="newStrategyModalTitle">Новая стратегия</h3>
+        <h3 id="newStrategyModalTitle">Настроить сплит</h3>
         <button type="button" class="small" data-close-modal="newStrategyModal">Закрыть</button>
       </div>
 
@@ -1051,7 +1053,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.10';
+    const APP_VERSION = '2.11';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
 
@@ -1066,11 +1068,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_10',
-      draft: 'workout_pwa_draft_v2_10',
-      nextWorkout: 'workout_pwa_next_v2_10',
-      analytics: 'workout_pwa_analytics_v2_10',
-      strategyBuilder: 'workout_pwa_strategy_builder_v2_10'
+      session: 'workout_pwa_session_v2_11',
+      draft: 'workout_pwa_draft_v2_11',
+      nextWorkout: 'workout_pwa_next_v2_11',
+      analytics: 'workout_pwa_analytics_v2_11',
+      strategyBuilder: 'workout_pwa_strategy_builder_v2_11'
     };
 
     const state = {
@@ -1303,6 +1305,7 @@
     function loadStrategyBuilderState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.strategyBuilder)
+          || localStorage.getItem('workout_pwa_strategy_builder_v2_10')
           || localStorage.getItem('workout_pwa_strategy_builder_v2_9')
           || localStorage.getItem('workout_pwa_strategy_builder_v2_8')
           || localStorage.getItem('workout_pwa_strategy_builder_v2_7');
@@ -1379,7 +1382,7 @@
       container.innerHTML = '';
 
       if (!state.splitSessions.length) {
-        container.innerHTML = '<div class="meta-line">Нажмите «Новая стратегия» или «Настроить сплит», чтобы создать тренировки.</div>';
+        container.innerHTML = '<div class="meta-line">Нажмите «Настроить сплит», чтобы создать тренировки.</div>';
         return;
       }
 
@@ -1617,16 +1620,15 @@
       });
     }
 
-    function openStrategyOrSplitModal(mode = 'strategy') {
-      const titleEl = document.getElementById('newStrategyModalTitle');
-      titleEl.textContent = mode === 'split' ? 'Настроить сплит' : 'Новая стратегия';
+    function openConfigureSplitModal() {
+      document.getElementById('newStrategyModalTitle').textContent = 'Настроить сплит';
       syncStartDateInputsFromState();
       const count = state.splitSessions.length || 3;
       document.getElementById('splitSessionsCountInput').value = count;
       renderSplitDraftSessions(count, state.splitSessions);
       renderModalExercisesPreview();
       openModal('newStrategyModal');
-      logMsg(mode === 'split' ? 'Открыто окно «Настроить сплит».' : 'Открыто окно «Новая стратегия».');
+      logMsg('Открыто окно «Настроить сплит».');
     }
 
     function saveStrategyFromModal() {
@@ -1816,6 +1818,7 @@
     function loadSession() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.session)
+          || localStorage.getItem('workout_pwa_session_v2_10')
           || localStorage.getItem('workout_pwa_session_v2_9')
           || localStorage.getItem('workout_pwa_session_v2_8')
           || localStorage.getItem('workout_pwa_session_v2_7');
@@ -2216,8 +2219,7 @@
     document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
     document.getElementById('btnSplitHelp').addEventListener('click', () => openModal('splitHelpModal'));
     document.getElementById('btnSaveStrategyHelp').addEventListener('click', () => openModal('saveStrategyHelpModal'));
-    document.getElementById('btnNewStrategy').addEventListener('click', () => openStrategyOrSplitModal('strategy'));
-    document.getElementById('btnConfigureSplitBottom').addEventListener('click', () => openStrategyOrSplitModal('split'));
+    document.getElementById('btnConfigureSplitBottom').addEventListener('click', openConfigureSplitModal);
 
     const startDateTextEl = document.getElementById('strategyStartDateText');
     const startDatePickerEl = document.getElementById('strategyStartDatePicker');
@@ -2387,6 +2389,7 @@
     loadStrategyBuilderState();
 
     const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout)
+      || localStorage.getItem('workout_pwa_next_v2_10')
       || localStorage.getItem('workout_pwa_next_v2_9')
       || localStorage.getItem('workout_pwa_next_v2_8')
       || localStorage.getItem('workout_pwa_next_v2_7');
@@ -2404,7 +2407,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.10).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.11).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
