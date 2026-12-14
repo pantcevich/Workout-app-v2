@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.4</title>
+  <title>Дневник тренировок — v2.5</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -132,6 +132,56 @@
       font-size: 1.02rem;
     }
 
+    .section-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 10px;
+    }
+
+    .section-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      flex-shrink: 0;
+    }
+
+    .help-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+    }
+
+    .hint-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .hint-box strong {
+      color: var(--text);
+    }
+
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -142,6 +192,12 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 10px;
     }
 
@@ -206,6 +262,11 @@
       border-color: rgba(239, 68, 68, 0.45);
     }
 
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
     .tabs {
       display: flex;
       gap: 8px;
@@ -254,6 +315,32 @@
       margin-bottom: 8px;
     }
 
+    .strategy-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .strategy-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .strategy-summary {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .strategy-summary strong {
+      color: var(--text);
+    }
+
     .log-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
@@ -293,6 +380,64 @@
       color: var(--muted);
     }
 
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-window {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .step-indicator {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -303,7 +448,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.4</span>
+        <span class="badge">v2.5</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -382,55 +527,243 @@
             </div>
           </div>
 
-          <h3>Профиль и стратегия</h3>
-          <div class="grid-2" style="margin-bottom: 12px;">
-            <label>
-              Рост (см)
-              <input id="profHeight" type="number" step="0.1" />
-            </label>
-            <label>
-              Вес (кг)
-              <input id="profWeight" type="number" step="0.1" />
-            </label>
-            <label>
-              Цель / фаза
-              <input id="profGoal" type="text" placeholder="например: набор / поддержание" />
-            </label>
-            <label>
-              Заметки
-              <input id="profNotes" type="text" />
-            </label>
+          <div class="sub-card">
+            <h3>Профиль</h3>
+            <div class="grid-2" style="margin-bottom: 12px;">
+              <label>
+                Рост (см)
+                <input id="profHeight" type="number" step="0.1" />
+              </label>
+              <label>
+                Вес (кг)
+                <input id="profWeight" type="number" step="0.1" />
+              </label>
+              <label>
+                Цель / фаза
+                <input id="profGoal" type="text" placeholder="например: набор / поддержание" />
+              </label>
+              <label>
+                Заметки
+                <input id="profNotes" type="text" />
+              </label>
+            </div>
+            <div class="row">
+              <button id="btnLoadProfile" type="button">Загрузить профиль</button>
+              <button id="btnSaveProfile" type="button" class="primary">Сохранить профиль</button>
+            </div>
           </div>
-          <div class="row" style="margin-bottom: 14px;">
-            <button id="btnLoadProfile" type="button">Загрузить профиль</button>
-            <button id="btnSaveProfile" type="button" class="primary">Сохранить профиль</button>
+
+          <div class="sub-card">
+            <div class="section-title-row" style="margin-top: 0;">
+              <div class="section-title-left">
+                <h3 style="margin: 0;">Стратегия</h3>
+                <button id="btnStrategyHelp" type="button" class="help-btn" title="Что такое стратегия" aria-label="Что такое стратегия">?</button>
+              </div>
+              <span id="splitBadge" class="badge">Сплит: 3 тренировки в неделю (А, Б, В)</span>
+            </div>
+
+            <div class="hint-box">
+              <strong>Подсказка по сплиту:</strong> Сплит — это распределение упражнений по тренировочным дням/блокам (например, <strong>3 тренировки в неделю</strong>: А, Б, В). Нажмите <strong>«Сплит»</strong>, чтобы настроить количество тренировок и их названия, затем нажмите <strong>«Добавить упражнение»</strong>.
+            </div>
+
+            <div class="row" style="margin-bottom: 14px;">
+              <button id="btnOpenSplitModal" type="button">Сплит</button>
+              <button id="btnOpenAddExerciseModal" type="button" class="primary">Добавить упражнение</button>
+              <button id="btnToggleAdvancedJson" type="button" class="small">JSON для таблицы</button>
+            </div>
+
+            <div id="strategyExercisesList"></div>
+
+            <div id="advancedJsonWrapper" class="hidden" style="margin-top: 12px;">
+              <label style="margin-bottom: 8px;">
+                Строки стратегии (JSON массив объектов для листа «стратегия»)
+                <textarea id="strategyJsonInput" rows="6"></textarea>
+              </label>
+              <button id="btnApplyJsonToBuilder" type="button" class="small">Применить JSON в список упражнений</button>
+            </div>
+
+            <div class="row" style="margin-top: 14px;">
+              <button id="btnSaveStrategy" type="button" class="success">Сохранить стратегию в таблицу</button>
+            </div>
           </div>
-          <label style="margin-bottom: 10px;">
-            Строки стратегии (JSON массив объектов для листа «стратегия»)
-            <textarea id="strategyJsonInput" rows="6" placeholder='[{"Тренировка":"А","Упражнение":"Жим лежа","Старт вес":50,"Старт подходов":3,"Старт повторений":8,"Шаг веса":2.5}]'></textarea>
-          </label>
-          <button id="btnSaveStrategy" type="button" class="success">Сохранить стратегию в таблицу</button>
         </section>
       </div>
 
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.4 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.5 готово к работе.</div>
         </section>
       </aside>
     </div>
   </div>
 
+  <!-- Модальное окно: пояснение что такое Стратегия -->
+  <div id="strategyHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="strategyHelpTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="strategyHelpTitle">Что такое стратегия?</h3>
+        <button type="button" class="small" data-close-modal="strategyHelpModal">Закрыть</button>
+      </div>
+      <div class="hint-box" style="margin-bottom: 10px;">
+        <strong>Стратегия</strong> — это ваш план прогрессии в упражнениях: от каких стартовых показателей вы начинаете, к каким целевым показателям идёте и за какой срок планируете прийти к цели.
+      </div>
+      <p class="meta-line" style="font-size: 0.88rem; color: var(--text);">
+        На основе стратегии и ваших фактических подходов / RIR дневник помогает вести тренировки и корректировать нагрузку без сложных таблиц и ручного написания JSON.
+      </p>
+      <div class="modal-footer">
+        <div></div>
+        <button type="button" class="primary" data-close-modal="strategyHelpModal">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: настройка Сплита -->
+  <div id="splitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="splitModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="splitModalTitle">Настройка сплита</h3>
+        <button type="button" class="small" data-close-modal="splitModal">Закрыть</button>
+      </div>
+      <div class="hint-box">
+        <strong>Что такое сплит?</strong> Сплит — это схема разделения тренировок на отдельные дни или блоки, например <strong>3 тренировки в неделю</strong> (Тренировка А, Тренировка Б, Тренировка В) или 2 / 4 тренировки в цикле.
+      </div>
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <label>
+          Тренировок в неделю
+          <input id="splitPerWeekInput" type="number" min="1" max="14" step="1" />
+        </label>
+        <label>
+          Количество тренировок в цикле (А, Б, В...)
+          <input id="splitSessionsCountInput" type="number" min="1" max="10" step="1" />
+        </label>
+      </div>
+      <label style="margin-bottom: 12px;">
+        Названия тренировок сплита (через запятую)
+        <input id="splitNamesInput" type="text" placeholder="например: А, Б, В" />
+      </label>
+      <div class="modal-footer">
+        <button type="button" data-close-modal="splitModal">Отмена</button>
+        <button id="btnSaveSplitModal" type="button" class="primary">Сохранить сплит</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: пошаговое добавление / редактирование упражнения -->
+  <div id="exerciseWizardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exerciseWizardTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="exerciseWizardTitle">Добавить упражнение</h3>
+        <button type="button" class="small" data-close-modal="exerciseWizardModal">Закрыть</button>
+      </div>
+      <div id="wizardStepBadge" class="step-indicator">Шаг 1 из 3 • Название упражнения</div>
+
+      <!-- Шаг 1: Название упражнения и тренировка сплита -->
+      <div id="wizardStep1">
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <label>
+            Тренировка (по сплиту)
+            <select id="wizWorkoutSelect"></select>
+          </label>
+          <label>
+            Название упражнения
+            <input id="wizExerciseName" type="text" placeholder='например: Жим штанги лежа' />
+          </label>
+        </div>
+        <div class="hint-box" style="margin-bottom: 0;">
+          Укажите название упражнения (например, <strong>«Жим штанги лежа»</strong>) и выберите тренировку из вашего сплита. На следующем шаге зададим стартовые показатели.
+        </div>
+      </div>
+
+      <!-- Шаг 2: Стартовые параметры -->
+      <div id="wizardStep2" class="hidden">
+        <div class="hint-box">
+          <strong>Подсказка по стартовым параметрам:</strong> Если вы ещё не знаете свои рабочие значения, можно везде вписать <strong>0</strong> — на следующей тренировке вы сможете испытать свои силы и вписать фактические показатели, которые и станут стартовыми.
+        </div>
+        <div class="grid-4" style="margin-bottom: 12px;">
+          <label>
+            Старт вес (кг)
+            <input id="wizStartWeight" type="number" step="0.5" min="0" />
+          </label>
+          <label>
+            Старт подходов
+            <input id="wizStartSets" type="number" step="1" min="0" />
+          </label>
+          <label>
+            Старт повторений
+            <input id="wizStartReps" type="number" step="1" min="0" />
+          </label>
+          <label>
+            Старт RIR
+            <input id="wizStartRir" type="number" step="0.5" min="0" max="10" />
+          </label>
+        </div>
+        <label style="max-width: 220px;">
+          Шаг веса (кг)
+          <input id="wizStepWeight" type="number" step="0.5" min="0" />
+        </label>
+      </div>
+
+      <!-- Шаг 3: Цель и срок достижения цели -->
+      <div id="wizardStep3" class="hidden">
+        <div class="grid-4" style="margin-bottom: 12px;">
+          <label>
+            Цель вес (кг)
+            <input id="wizTargetWeight" type="number" step="0.5" min="0" />
+          </label>
+          <label>
+            Цель подходов
+            <input id="wizTargetSets" type="number" step="1" min="0" />
+          </label>
+          <label>
+            Цель повторений
+            <input id="wizTargetReps" type="number" step="1" min="0" />
+          </label>
+          <label>
+            Цель RIR
+            <input id="wizTargetRir" type="number" step="0.5" min="0" max="10" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <label>
+            Срок достижения (месяцев)
+            <input id="wizMonths" type="number" step="0.5" min="0" placeholder="например: 3" />
+          </label>
+          <label>
+            Желаемая дата достижения цели
+            <input id="wizTargetDate" type="date" />
+          </label>
+        </div>
+
+        <div class="hint-box" style="margin-bottom: 0;">
+          <strong>Подсказка по сроку и дате:</strong> Продолжительность достижения цели и конечную дату нужно рассчитать самому, с помощью тренера или вашего ИИ-помощника — с учётом вашего опыта, восстановления и частоты тренировок.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div>
+          <button id="btnWizardPrev" type="button" class="hidden">Назад</button>
+        </div>
+        <div class="row">
+          <button type="button" data-close-modal="exerciseWizardModal">Отмена</button>
+          <button id="btnWizardNext" type="button" class="primary">Далее</button>
+          <button id="btnWizardFinish" type="button" class="success hidden">Добавить в стратегию</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.4';
+    const APP_VERSION = '2.5';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_4',
-      draft: 'workout_pwa_draft_v2_4',
-      nextWorkout: 'workout_pwa_next_v2_4',
-      analytics: 'workout_pwa_analytics_v2_4'
+      session: 'workout_pwa_session_v2_5',
+      draft: 'workout_pwa_draft_v2_5',
+      nextWorkout: 'workout_pwa_next_v2_5',
+      analytics: 'workout_pwa_analytics_v2_5',
+      strategyBuilder: 'workout_pwa_strategy_builder_v2_5'
     };
 
     const state = {
@@ -440,7 +773,14 @@
       token: '',
       spreadsheetId: '',
       spreadsheetUrl: '',
-      workoutData: null
+      workoutData: null,
+      splitConfig: {
+        workoutsPerWeek: 3,
+        workoutNames: ['А', 'Б', 'В']
+      },
+      strategyItems: [],
+      wizardStep: 1,
+      editingIndex: null
     };
 
     function logMsg(msg) {
@@ -453,6 +793,310 @@
       const el = document.getElementById('syncStatus');
       el.textContent = text;
       el.className = 'status-pill ' + type;
+    }
+
+    function defaultWorkoutNames(count) {
+      const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З'];
+      const n = Math.max(1, Math.min(10, parseInt(count, 10) || 3));
+      const res = [];
+      for (let i = 0; i < n; i++) {
+        res.push(letters[i] || `Тренировка ${i + 1}`);
+      }
+      return res;
+    }
+
+    function saveStrategyBuilderState() {
+      localStorage.setItem(STORAGE_KEYS.strategyBuilder, JSON.stringify({
+        splitConfig: state.splitConfig,
+        strategyItems: state.strategyItems
+      }));
+      syncJsonTextareaFromItems();
+      renderSplitBadge();
+      renderStrategyItems();
+    }
+
+    function loadStrategyBuilderState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.strategyBuilder);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.splitConfig && Array.isArray(parsed.splitConfig.workoutNames) && parsed.splitConfig.workoutNames.length > 0) {
+            state.splitConfig = {
+              workoutsPerWeek: Number(parsed.splitConfig.workoutsPerWeek) || parsed.splitConfig.workoutNames.length,
+              workoutNames: parsed.splitConfig.workoutNames.map(x => String(x).trim()).filter(Boolean)
+            };
+          }
+          if (Array.isArray(parsed.strategyItems)) {
+            state.strategyItems = parsed.strategyItems;
+          }
+        }
+      } catch (e) {
+        logMsg('Ошибка чтения локальной стратегии: ' + e.message);
+      }
+
+      if (!Array.isArray(state.strategyItems) || state.strategyItems.length === 0) {
+        state.strategyItems = [
+          {
+            workout: state.splitConfig.workoutNames[0] || 'А',
+            exercise: 'Жим штанги лежа',
+            startWeight: 50,
+            startSets: 3,
+            startReps: 8,
+            startRir: 2,
+            targetWeight: 70,
+            targetSets: 4,
+            targetReps: 10,
+            targetRir: 1,
+            stepWeight: 2.5,
+            months: 3,
+            targetDate: ''
+          }
+        ];
+      }
+
+      renderSplitBadge();
+      renderStrategyItems();
+      syncJsonTextareaFromItems();
+    }
+
+    function renderSplitBadge() {
+      const badge = document.getElementById('splitBadge');
+      const perWeek = state.splitConfig.workoutsPerWeek || state.splitConfig.workoutNames.length;
+      const namesStr = state.splitConfig.workoutNames.join(', ');
+      badge.textContent = `Сплит: ${perWeek} тр./нед. (${namesStr})`;
+    }
+
+    function buildStrategyRowsForSheet() {
+      return state.strategyItems.map(item => {
+        const row = {
+          'Тренировка': item.workout || 'А',
+          'Упражнение': item.exercise || '',
+          'Старт вес': Number(item.startWeight ?? 0),
+          'Старт подходов': Number(item.startSets ?? 0),
+          'Старт повторений': Number(item.startReps ?? 0),
+          'Старт RIR': Number(item.startRir ?? 0),
+          'Цель вес': Number(item.targetWeight ?? 0),
+          'Цель подходов': Number(item.targetSets ?? 0),
+          'Цель повторений': Number(item.targetReps ?? 0),
+          'Цель RIR': Number(item.targetRir ?? 0),
+          'Шаг веса': Number(item.stepWeight ?? 2.5)
+        };
+        if (item.months !== '' && item.months !== undefined && item.months !== null) {
+          row['Срок (мес.)'] = Number(item.months);
+        }
+        if (item.targetDate) {
+          row['Дата цели'] = item.targetDate;
+        }
+        return row;
+      });
+    }
+
+    function syncJsonTextareaFromItems() {
+      const ta = document.getElementById('strategyJsonInput');
+      if (ta) {
+        ta.value = JSON.stringify(buildStrategyRowsForSheet(), null, 2);
+      }
+    }
+
+    function renderStrategyItems() {
+      const container = document.getElementById('strategyExercisesList');
+      container.innerHTML = '';
+
+      if (!state.strategyItems.length) {
+        container.innerHTML = '<div class="meta-line">Упражнения пока не добавлены. Нажмите «Добавить упражнение».</div>';
+        return;
+      }
+
+      state.strategyItems.forEach((item, idx) => {
+        const termParts = [];
+        if (item.months) termParts.push(`${item.months} мес.`);
+        if (item.targetDate) termParts.push(`до ${item.targetDate}`);
+        const termText = termParts.length ? ` • Срок: ${termParts.join(', ')}` : '';
+
+        const card = document.createElement('div');
+        card.className = 'strategy-card';
+        card.innerHTML = `
+          <div class="strategy-card-top">
+            <div>
+              <span class="badge">Тренировка ${item.workout || 'А'}</span>
+              <strong style="margin-left: 6px;">${idx + 1}. ${item.exercise}</strong>
+            </div>
+            <div class="row">
+              <button type="button" class="small" data-edit-strategy="${idx}">Изменить</button>
+              <button type="button" class="small danger" data-del-strategy="${idx}">Удалить</button>
+            </div>
+          </div>
+          <div class="strategy-summary">
+            <strong>Старт:</strong> ${item.startWeight ?? 0} кг • ${item.startSets ?? 0}×${item.startReps ?? 0} @ RIR ${item.startRir ?? 0}
+            &nbsp;|&nbsp;
+            <strong>Цель:</strong> ${item.targetWeight ?? 0} кг • ${item.targetSets ?? 0}×${item.targetReps ?? 0} @ RIR ${item.targetRir ?? 0}${termText}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('[data-edit-strategy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = Number(btn.getAttribute('data-edit-strategy'));
+          openExerciseWizard(index);
+        });
+      });
+
+      container.querySelectorAll('[data-del-strategy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = Number(btn.getAttribute('data-del-strategy'));
+          const removed = state.strategyItems[index];
+          state.strategyItems.splice(index, 1);
+          saveStrategyBuilderState();
+          if (removed) {
+            logMsg(`Удалено упражнение из стратегии: ${removed.exercise}`);
+          }
+        });
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openSplitModal() {
+      document.getElementById('splitPerWeekInput').value = state.splitConfig.workoutsPerWeek || 3;
+      document.getElementById('splitSessionsCountInput').value = state.splitConfig.workoutNames.length || 3;
+      document.getElementById('splitNamesInput').value = state.splitConfig.workoutNames.join(', ');
+      openModal('splitModal');
+    }
+
+    function saveSplitFromModal() {
+      const perWeek = Math.max(1, Math.min(14, parseInt(document.getElementById('splitPerWeekInput').value, 10) || 3));
+      const count = Math.max(1, Math.min(10, parseInt(document.getElementById('splitSessionsCountInput').value, 10) || 3));
+      const rawNames = document.getElementById('splitNamesInput').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const finalNames = rawNames.length > 0 ? rawNames : defaultWorkoutNames(count);
+      state.splitConfig = {
+        workoutsPerWeek: perWeek,
+        workoutNames: finalNames
+      };
+      saveStrategyBuilderState();
+      closeModal('splitModal');
+      logMsg(`Сплит обновлён: ${perWeek} тр./нед. (${finalNames.join(', ')}).`);
+    }
+
+    function setWizardStep(step) {
+      state.wizardStep = step;
+      document.getElementById('wizardStep1').classList.toggle('hidden', step !== 1);
+      document.getElementById('wizardStep2').classList.toggle('hidden', step !== 2);
+      document.getElementById('wizardStep3').classList.toggle('hidden', step !== 3);
+
+      const stepTitles = {
+        1: 'Шаг 1 из 3 • Название упражнения',
+        2: 'Шаг 2 из 3 • Стартовые параметры',
+        3: 'Шаг 3 из 3 • Цель и срок достижения'
+      };
+      document.getElementById('wizardStepBadge').textContent = stepTitles[step] || '';
+
+      document.getElementById('btnWizardPrev').classList.toggle('hidden', step === 1);
+      document.getElementById('btnWizardNext').classList.toggle('hidden', step === 3);
+      document.getElementById('btnWizardFinish').classList.toggle('hidden', step !== 3);
+    }
+
+    function populateWorkoutSelect(selectedWorkout) {
+      const select = document.getElementById('wizWorkoutSelect');
+      const options = new Set(state.splitConfig.workoutNames);
+      if (selectedWorkout) options.add(selectedWorkout);
+
+      select.innerHTML = '';
+      Array.from(options).forEach(wName => {
+        const opt = document.createElement('option');
+        opt.value = wName;
+        opt.textContent = `Тренировка ${wName}`;
+        if (wName === selectedWorkout) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function openExerciseWizard(editIndex = null) {
+      state.editingIndex = editIndex;
+      const isEdit = editIndex !== null && state.strategyItems[editIndex];
+      const item = isEdit ? state.strategyItems[editIndex] : {
+        workout: state.splitConfig.workoutNames[0] || 'А',
+        exercise: '',
+        startWeight: 0,
+        startSets: 0,
+        startReps: 0,
+        startRir: 0,
+        targetWeight: 0,
+        targetSets: 3,
+        targetReps: 10,
+        targetRir: 2,
+        stepWeight: 2.5,
+        months: '',
+        targetDate: ''
+      };
+
+      document.getElementById('exerciseWizardTitle').textContent = isEdit ? 'Редактировать упражнение' : 'Добавить упражнение';
+      populateWorkoutSelect(item.workout);
+      document.getElementById('wizExerciseName').value = item.exercise || '';
+
+      document.getElementById('wizStartWeight').value = item.startWeight ?? 0;
+      document.getElementById('wizStartSets').value = item.startSets ?? 0;
+      document.getElementById('wizStartReps').value = item.startReps ?? 0;
+      document.getElementById('wizStartRir').value = item.startRir ?? 0;
+      document.getElementById('wizStepWeight').value = item.stepWeight ?? 2.5;
+
+      document.getElementById('wizTargetWeight').value = item.targetWeight ?? 0;
+      document.getElementById('wizTargetSets').value = item.targetSets ?? 3;
+      document.getElementById('wizTargetReps').value = item.targetReps ?? 10;
+      document.getElementById('wizTargetRir').value = item.targetRir ?? 2;
+      document.getElementById('wizMonths').value = item.months ?? '';
+      document.getElementById('wizTargetDate').value = item.targetDate ?? '';
+
+      setWizardStep(1);
+      openModal('exerciseWizardModal');
+      setTimeout(() => document.getElementById('wizExerciseName').focus(), 20);
+    }
+
+    function finishExerciseWizard() {
+      const name = document.getElementById('wizExerciseName').value.trim();
+      if (!name) {
+        setWizardStep(1);
+        document.getElementById('wizExerciseName').focus();
+        logMsg('Укажите название упражнения (например, «Жим штанги лежа»).');
+        return;
+      }
+
+      const newItem = {
+        workout: document.getElementById('wizWorkoutSelect').value || state.splitConfig.workoutNames[0] || 'А',
+        exercise: name,
+        startWeight: Number(document.getElementById('wizStartWeight').value || 0),
+        startSets: Number(document.getElementById('wizStartSets').value || 0),
+        startReps: Number(document.getElementById('wizStartReps').value || 0),
+        startRir: Number(document.getElementById('wizStartRir').value || 0),
+        stepWeight: Number(document.getElementById('wizStepWeight').value || 2.5),
+        targetWeight: Number(document.getElementById('wizTargetWeight').value || 0),
+        targetSets: Number(document.getElementById('wizTargetSets').value || 0),
+        targetReps: Number(document.getElementById('wizTargetReps').value || 0),
+        targetRir: Number(document.getElementById('wizTargetRir').value || 0),
+        months: document.getElementById('wizMonths').value.trim(),
+        targetDate: document.getElementById('wizTargetDate').value.trim()
+      };
+
+      if (state.editingIndex !== null && state.strategyItems[state.editingIndex]) {
+        state.strategyItems[state.editingIndex] = newItem;
+        logMsg(`Обновлено упражнение в стратегии: ${newItem.exercise} (тренировка ${newItem.workout}).`);
+      } else {
+        state.strategyItems.push(newItem);
+        logMsg(`Добавлено упражнение в стратегию: ${newItem.exercise} (тренировка ${newItem.workout}).`);
+      }
+
+      saveStrategyBuilderState();
+      closeModal('exerciseWizardModal');
     }
 
     function loadSession() {
@@ -733,17 +1377,100 @@
 
     async function saveStrategy() {
       try {
-        const raw = document.getElementById('strategyJsonInput').value.trim();
-        const rows = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(rows)) {
-          throw new Error('Стратегия должна быть JSON-массивом объектов');
+        const advancedVisible = !document.getElementById('advancedJsonWrapper').classList.contains('hidden');
+        let rows = [];
+
+        if (advancedVisible) {
+          const raw = document.getElementById('strategyJsonInput').value.trim();
+          rows = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(rows)) {
+            throw new Error('Стратегия должна быть JSON-массивом объектов');
+          }
+        } else {
+          rows = buildStrategyRowsForSheet();
         }
+
         const res = await callApi('saveStrategy', { rows });
         logMsg(`Стратегия сохранена (${res.savedRows} строк, столбцов факта: ${res.factSetColumns}).`);
       } catch (err) {
         logMsg('Ошибка сохранения стратегии: ' + err.message);
       }
     }
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal(btn.getAttribute('data-close-modal'));
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.add('hidden');
+        }
+      });
+    });
+
+    document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
+    document.getElementById('btnOpenSplitModal').addEventListener('click', openSplitModal);
+    document.getElementById('btnSaveSplitModal').addEventListener('click', saveSplitFromModal);
+    document.getElementById('btnOpenAddExerciseModal').addEventListener('click', () => openExerciseWizard(null));
+
+    document.getElementById('btnWizardNext').addEventListener('click', () => {
+      if (state.wizardStep === 1) {
+        const name = document.getElementById('wizExerciseName').value.trim();
+        if (!name) {
+          document.getElementById('wizExerciseName').focus();
+          logMsg('Сначала введите название упражнения (например, «Жим штанги лежа»).');
+          return;
+        }
+        setWizardStep(2);
+      } else if (state.wizardStep === 2) {
+        setWizardStep(3);
+      }
+    });
+
+    document.getElementById('btnWizardPrev').addEventListener('click', () => {
+      if (state.wizardStep > 1) {
+        setWizardStep(state.wizardStep - 1);
+      }
+    });
+
+    document.getElementById('btnWizardFinish').addEventListener('click', finishExerciseWizard);
+
+    document.getElementById('btnToggleAdvancedJson').addEventListener('click', () => {
+      syncJsonTextareaFromItems();
+      document.getElementById('advancedJsonWrapper').classList.toggle('hidden');
+    });
+
+    document.getElementById('btnApplyJsonToBuilder').addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('strategyJsonInput').value.trim();
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) {
+          throw new Error('Ожидается JSON-массив объектов');
+        }
+        state.strategyItems = parsed.map(r => ({
+          workout: String(r['Тренировка'] || state.splitConfig.workoutNames[0] || 'А').trim(),
+          exercise: String(r['Упражнение'] || '').trim(),
+          startWeight: Number(r['Старт вес'] ?? 0),
+          startSets: Number(r['Старт подходов'] ?? 0),
+          startReps: Number(r['Старт повторений'] ?? 0),
+          startRir: Number(r['Старт RIR'] ?? 0),
+          targetWeight: Number(r['Цель вес'] ?? 0),
+          targetSets: Number(r['Цель подходов'] ?? 0),
+          targetReps: Number(r['Цель повторений'] ?? 0),
+          targetRir: Number(r['Цель RIR'] ?? 0),
+          stepWeight: Number(r['Шаг веса'] ?? 2.5),
+          months: r['Срок (мес.)'] !== undefined ? r['Срок (мес.)'] : '',
+          targetDate: r['Дата цели'] ? String(r['Дата цели']) : ''
+        })).filter(x => x.exercise);
+        saveStrategyBuilderState();
+        logMsg(`Применено упражнений из JSON: ${state.strategyItems.length}.`);
+      } catch (err) {
+        logMsg('Ошибка разбора JSON: ' + err.message);
+      }
+    });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -816,6 +1543,7 @@
     document.getElementById('factDateInput').value = new Date().toISOString().slice(0, 10);
 
     loadSession();
+    loadStrategyBuilderState();
 
     const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout);
     if (cachedNext) {
@@ -832,7 +1560,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.4).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.5).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
