@@ -1,4 +1,4 @@
-const APP_VERSION = '2.14';
+const APP_VERSION = '2.15';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -295,6 +295,14 @@ function parseWeekdayIdsFromCell(val) {
   return ids;
 }
 
+function stringifyCellValue(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number') {
+    return Number.isFinite(val) ? String(val) : '';
+  }
+  return String(val).trim();
+}
+
 function readStrategyFromSpreadsheet(userSpreadsheet) {
   const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
   if (!strategySheet || strategySheet.getLastRow() < 2) {
@@ -332,16 +340,21 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const strategyItems = [];
 
   rows.forEach(r => {
-    const wTitle = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
-    const exName = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const wTitle = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
+    const exName = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     const sDate = colStartDate ? formatDateRu(r[colStartDate - 1]) : '';
     if (sDate && !strategyStartDate) strategyStartDate = sDate;
 
     const restVal = colRestDays ? r[colRestDays - 1] : '';
-    const restStr = restVal !== '' && restVal !== null && restVal !== undefined ? String(restVal).trim() : '';
+    const restStr = stringifyCellValue(restVal);
     const daysIds = colWeekdays ? parseWeekdayIdsFromCell(r[colWeekdays - 1]) : [];
 
-    if (!wTitle && !exName && !restStr && daysIds.length === 0) return;
+    const hasNumericParams = [
+      colStartWeight, colStartSets, colStartReps, colStartRir,
+      colTargetWeight, colTargetSets, colTargetReps, colTargetRir
+    ].some(c => c && parseNumberOrNull(r[c - 1]) !== null);
+
+    if (!wTitle && !exName && !restStr && daysIds.length === 0 && !hasNumericParams) return;
 
     const effectiveWorkout = wTitle || 'Тренировка А';
     if (!sessionMap[effectiveWorkout]) {
@@ -359,12 +372,12 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
       }
     }
 
-    if (exName) {
+    if (exName || hasNumericParams) {
       const monthsVal = colMonths ? r[colMonths - 1] : '';
       const endDateVal = colEndDate ? formatDateRu(r[colEndDate - 1]) : '';
       strategyItems.push({
         workout: effectiveWorkout,
-        exercise: exName,
+        exercise: exName || 'Упражнение',
         startWeight: parseNumberOrNull(colStartWeight ? r[colStartWeight - 1] : null) ?? 0,
         startSets: parseNumberOrNull(colStartSets ? r[colStartSets - 1] : null) ?? 0,
         startReps: parseNumberOrNull(colStartReps ? r[colStartReps - 1] : null) ?? 0,
@@ -374,7 +387,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
         targetReps: parseNumberOrNull(colTargetReps ? r[colTargetReps - 1] : null) ?? 0,
         targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null) ?? 0,
         stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) ?? 2.5,
-        months: monthsVal !== '' && monthsVal !== null && monthsVal !== undefined ? String(monthsVal).trim() : '',
+        months: stringifyCellValue(monthsVal),
         calculatedEndDate: endDateVal
       });
     }
@@ -688,8 +701,8 @@ function loadStrategyLookup(userSpreadsheet) {
   let maxSets = 1;
 
   rows.forEach((r, idx) => {
-    const workout = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
-    const exercise = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const workout = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
+    const exercise = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     if (!exercise) return;
 
     const startSets = parseNumberOrNull(colStartSets ? r[colStartSets - 1] : null) || 3;
@@ -710,7 +723,7 @@ function loadStrategyLookup(userSpreadsheet) {
       targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null),
       stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) || 2.5,
       deloadPeriod: parseNumberOrNull(colDeloadPeriod ? r[colDeloadPeriod - 1] : null),
-      deloadDepth: String(colDeloadDepth ? r[colDeloadDepth - 1] || '' : '').trim()
+      deloadDepth: stringifyCellValue(colDeloadDepth ? r[colDeloadDepth - 1] : '')
     };
 
     allRows.push(entry);
@@ -764,7 +777,7 @@ function handleNextWorkout(userSpreadsheet, params, auth) {
 
   const lastDoneByExercise = {};
   rows.forEach(r => {
-    const ex = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const ex = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     const fDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
     const setsValues = factCols.map(fc => r[fc.colIndex - 1]);
     const hasSets = setsValues.some(v => v !== '' && v !== null && v !== undefined);
@@ -782,7 +795,7 @@ function handleNextWorkout(userSpreadsheet, params, auth) {
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const ex = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const ex = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     if (!ex) continue;
 
     const fDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
@@ -792,7 +805,7 @@ function handleNextWorkout(userSpreadsheet, params, auth) {
     });
 
     if (!fDate && !hasFactSets) {
-      targetWorkoutName = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+      targetWorkoutName = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
       targetPlanDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
       break;
     }
@@ -812,9 +825,9 @@ function handleNextWorkout(userSpreadsheet, params, auth) {
   const exercises = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    const wName = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const wName = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
     const pDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
-    const exName = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const exName = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
 
     if (!exName) continue;
     if (wName === targetWorkoutName && pDate === targetPlanDate) {
@@ -973,8 +986,8 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
       }
     });
 
-    const exName = colExercise ? String(workoutsSheet.getRange(rowIndex, colExercise).getValue() || '').trim() : String(item.exercise || '').trim();
-    const wName = colWorkout ? String(workoutsSheet.getRange(rowIndex, colWorkout).getValue() || '').trim() : String(item.workout || '').trim();
+    const exName = colExercise ? stringifyCellValue(workoutsSheet.getRange(rowIndex, colExercise).getValue()) : stringifyCellValue(item.exercise);
+    const wName = colWorkout ? stringifyCellValue(workoutsSheet.getRange(rowIndex, colWorkout).getValue()) : stringifyCellValue(item.workout);
     const strat =
       strategy.byKey[wName.toLowerCase() + '::' + exName.toLowerCase()] ||
       strategy.byKey['::' + exName.toLowerCase()] ||
@@ -1077,8 +1090,8 @@ function handleAnalytics(userSpreadsheet, params, auth) {
   let totalEntries = 0;
 
   rows.forEach(r => {
-    const exercise = colExercise ? String(r[colExercise - 1] || '').trim() : '';
-    const workout = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const exercise = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
+    const workout = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
     const factDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
     const planDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
 
