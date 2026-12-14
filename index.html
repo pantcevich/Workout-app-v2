@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.6</title>
+  <title>Дневник тренировок — v2.7</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -325,7 +325,6 @@
       margin-bottom: 8px;
     }
 
-    /* Список тренировок сплита и раскрывающиеся упражнения */
     .split-workouts-list {
       display: flex;
       flex-direction: column;
@@ -465,7 +464,6 @@
       color: var(--muted);
     }
 
-    /* Модальные окна */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -479,7 +477,7 @@
 
     .modal-window {
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
@@ -533,7 +531,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.6</span>
+        <span class="badge">v2.7</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -647,12 +645,9 @@
               <span id="splitBadge" class="badge">Сплит: 3 тренировки (А, Б, В)</span>
             </div>
 
-            <div class="hint-box">
-              <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Сплит»</strong>, чтобы задать количество тренировок и привязать их к дням недели, а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
-            </div>
-
             <div class="row" style="margin-bottom: 14px;">
               <button id="btnOpenSplitModal" type="button" class="primary">Сплит</button>
+              <button id="btnSplitHelp" type="button" class="help-btn" title="Подсказка по сплиту" aria-label="Подсказка по сплиту">?</button>
             </div>
 
             <!-- Список тренировок сплита: по нажатию раскрывается блок с упражнениями -->
@@ -668,7 +663,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.6 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.7 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -694,7 +689,24 @@
     </div>
   </div>
 
-  <!-- Модальное окно: настройка Сплита и привязка к дням недели -->
+  <!-- Модальное окно: подсказка по сплиту (перенесена из блока стратегии) -->
+  <div id="splitHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="splitHelpTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="splitHelpTitle">Подсказка по сплиту</h3>
+        <button type="button" class="small" data-close-modal="splitHelpModal">Закрыть</button>
+      </div>
+      <div class="hint-box" style="margin-bottom: 10px;">
+        <strong>Подсказка по сплиту:</strong> Сплит — это разделение тренировок по дням или циклам (например, <strong>3 тренировки в неделю</strong>). Нажмите <strong>«Сплит»</strong>, чтобы задать количество тренировок, при необходимости изменить названия, привязать к дням недели или задать дни отдыха после тренировки (для циклов не равных 7 дням), а затем нажмите на нужную тренировку ниже, чтобы добавить упражнения.
+      </div>
+      <div class="modal-footer">
+        <div></div>
+        <button type="button" class="primary" data-close-modal="splitHelpModal">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: настройка Сплита, названий, дней недели и дней отдыха -->
   <div id="splitModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="splitModalTitle">
     <div class="modal-window">
       <div class="modal-header">
@@ -702,19 +714,13 @@
         <button type="button" class="small" data-close-modal="splitModal">Закрыть</button>
       </div>
       <div class="hint-box">
-        <strong>Что такое сплит?</strong> Сплит — это схема разделения тренировок, например <strong>3 тренировки в неделю</strong> («Тренировка А», «Тренировка Б», «Тренировка В»). Укажите количество тренировок и при необходимости отметьте дни недели для каждой тренировки.
+        Укажите количество тренировок в сплите. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели (необязательно) и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (необязательно — удобно для циклов не равных 7 дням).
       </div>
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <label>
-          Количество тренировок в сплите
-          <input id="splitSessionsCountInput" type="number" min="1" max="10" step="1" />
-        </label>
-        <label>
-          Тренировок в неделю
-          <input id="splitPerWeekInput" type="number" min="1" max="14" step="1" />
-        </label>
-      </div>
-      <div id="splitDraftDaysList" style="margin-bottom: 12px;"></div>
+      <label style="max-width: 260px; margin-bottom: 12px;">
+        Количество тренировок в сплите
+        <input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" />
+      </label>
+      <div id="splitDraftSessionsList" style="margin-bottom: 12px;"></div>
       <div class="modal-footer">
         <button type="button" data-close-modal="splitModal">Отмена</button>
         <button id="btnSaveSplitModal" type="button" class="primary">Создать / сохранить сплит</button>
@@ -828,7 +834,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.6';
+    const APP_VERSION = '2.7';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
 
     const WEEKDAYS = [
@@ -842,11 +848,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_6',
-      draft: 'workout_pwa_draft_v2_6',
-      nextWorkout: 'workout_pwa_next_v2_6',
-      analytics: 'workout_pwa_analytics_v2_6',
-      strategyBuilder: 'workout_pwa_strategy_builder_v2_6'
+      session: 'workout_pwa_session_v2_7',
+      draft: 'workout_pwa_draft_v2_7',
+      nextWorkout: 'workout_pwa_next_v2_7',
+      analytics: 'workout_pwa_analytics_v2_7',
+      strategyBuilder: 'workout_pwa_strategy_builder_v2_7'
     };
 
     const state = {
@@ -858,12 +864,11 @@
       spreadsheetUrl: '',
       workoutData: null,
       splitSessions: [
-        { name: 'А', days: [1] },
-        { name: 'Б', days: [3] },
-        { name: 'В', days: [5] }
+        { title: 'Тренировка А', days: [1], restDays: '' },
+        { title: 'Тренировка Б', days: [3], restDays: '' },
+        { title: 'Тренировка В', days: [5], restDays: '' }
       ],
-      workoutsPerWeek: 3,
-      expandedWorkoutName: 'А',
+      expandedWorkoutTitle: 'Тренировка А',
       strategyItems: [],
       wizardStep: 1,
       editingIndex: null
@@ -881,9 +886,9 @@
       el.className = 'status-pill ' + type;
     }
 
-    function defaultWorkoutLetter(index) {
-      const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З', 'И', 'К'];
-      return letters[index] || `Тренировка ${index + 1}`;
+    function defaultWorkoutTitle(index) {
+      const letters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'З', 'И', 'К', 'Л', 'М'];
+      return letters[index] ? `Тренировка ${letters[index]}` : `Тренировка ${index + 1}`;
     }
 
     function formatDateRuLocal(dateObj) {
@@ -894,7 +899,7 @@
       return `${dd}.${mm}.${yyyy}`;
     }
 
-    function calculateTargetEndDate(monthsVal, assignedDays = []) {
+    function calculateTargetEndDate(monthsVal, sessionObj = null) {
       const months = Number(monthsVal);
       if (!months || months <= 0 || isNaN(months)) return '';
 
@@ -910,8 +915,12 @@
         target.setDate(target.getDate() + fracDays);
       }
 
-      if (Array.isArray(assignedDays) && assignedDays.length > 0) {
-        // Подбираем ближайшую дату к расчётной, попадающую в выбранные дни недели
+      const assignedDays = sessionObj && Array.isArray(sessionObj.days) ? sessionObj.days : [];
+      const restDaysNum = sessionObj && sessionObj.restDays !== '' && sessionObj.restDays !== undefined
+        ? Number(sessionObj.restDays)
+        : NaN;
+
+      if (assignedDays.length > 0) {
         let bestDate = null;
         let minDiff = Infinity;
         for (let offset = -3; offset <= 3; offset++) {
@@ -927,21 +936,41 @@
         if (bestDate) {
           return formatDateRuLocal(bestDate);
         }
+      } else if (!isNaN(restDaysNum) && restDaysNum > 0) {
+        const cycleLen = Math.max(1, restDaysNum + 1);
+        const totalDays = Math.max(1, Math.round(months * 30.4375));
+        const remainder = totalDays % cycleLen;
+        if (remainder > 0) {
+          target.setDate(target.getDate() - remainder);
+        }
       }
 
       return formatDateRuLocal(target);
     }
 
     function getDaysLabel(days) {
-      if (!Array.isArray(days) || days.length === 0) return 'дни не выбраны';
+      if (!Array.isArray(days) || days.length === 0) return '';
       return WEEKDAYS.filter(d => days.includes(d.id)).map(d => d.short).join(', ');
+    }
+
+    function formatSessionScheduleBadges(session) {
+      const parts = [];
+      const daysStr = getDaysLabel(session.days);
+      if (daysStr) parts.push(daysStr);
+      if (session.restDays !== '' && session.restDays !== undefined && session.restDays !== null) {
+        const r = Number(session.restDays);
+        if (!isNaN(r) && r >= 0) {
+          parts.push(`отдых после: ${r} дн.`);
+        }
+      }
+      return parts.join(' • ');
     }
 
     function updateWizardCalculatedDate() {
       const monthsVal = document.getElementById('wizMonths').value;
-      const wName = document.getElementById('wizWorkoutSelect').value;
-      const session = state.splitSessions.find(s => s.name === wName);
-      const calculated = calculateTargetEndDate(monthsVal, session ? session.days : []);
+      const wTitle = document.getElementById('wizWorkoutSelect').value;
+      const session = state.splitSessions.find(s => s.title === wTitle);
+      const calculated = calculateTargetEndDate(monthsVal, session || null);
       document.getElementById('wizCalculatedEndDate').textContent = calculated || '—';
       return calculated;
     }
@@ -949,8 +978,7 @@
     function saveStrategyBuilderState() {
       localStorage.setItem(STORAGE_KEYS.strategyBuilder, JSON.stringify({
         splitSessions: state.splitSessions,
-        workoutsPerWeek: state.workoutsPerWeek,
-        expandedWorkoutName: state.expandedWorkoutName,
+        expandedWorkoutTitle: state.expandedWorkoutTitle,
         strategyItems: state.strategyItems
       }));
       renderSplitBadge();
@@ -963,22 +991,36 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.splitSessions) && parsed.splitSessions.length > 0) {
-            state.splitSessions = parsed.splitSessions.map((s, idx) => ({
-              name: String(s.name || defaultWorkoutLetter(idx)).trim(),
-              days: Array.isArray(s.days) ? s.days.map(Number) : []
-            }));
+            state.splitSessions = parsed.splitSessions.map((s, idx) => {
+              const rawTitle = String(s.title || s.name || '').trim();
+              const normalizedTitle = rawTitle
+                ? (rawTitle.toLowerCase().startsWith('тренировка') ? rawTitle : `Тренировка ${rawTitle}`)
+                : defaultWorkoutTitle(idx);
+              return {
+                title: normalizedTitle,
+                days: Array.isArray(s.days) ? s.days.map(Number) : [],
+                restDays: s.restDays !== undefined ? String(s.restDays) : ''
+              };
+            });
           }
-          if (parsed.workoutsPerWeek) {
-            state.workoutsPerWeek = Number(parsed.workoutsPerWeek) || state.splitSessions.length;
-          }
-          if (parsed.expandedWorkoutName) {
-            state.expandedWorkoutName = String(parsed.expandedWorkoutName);
+          if (parsed.expandedWorkoutTitle) {
+            state.expandedWorkoutTitle = String(parsed.expandedWorkoutTitle);
+          } else if (parsed.expandedWorkoutName) {
+            const n = String(parsed.expandedWorkoutName);
+            state.expandedWorkoutTitle = n.toLowerCase().startsWith('тренировка') ? n : `Тренировка ${n}`;
           }
           if (Array.isArray(parsed.strategyItems)) {
             state.strategyItems = parsed.strategyItems.map(item => {
-              const session = state.splitSessions.find(s => s.name === item.workout);
-              const computedEnd = item.calculatedEndDate || calculateTargetEndDate(item.months, session ? session.days : []);
-              return Object.assign({}, item, { calculatedEndDate: computedEnd });
+              const wRaw = String(item.workout || '').trim();
+              const wTitle = wRaw
+                ? (wRaw.toLowerCase().startsWith('тренировка') ? wRaw : `Тренировка ${wRaw}`)
+                : ((state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А');
+              const session = state.splitSessions.find(s => s.title === wTitle);
+              const computedEnd = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null);
+              return Object.assign({}, item, {
+                workout: wTitle,
+                calculatedEndDate: computedEnd
+              });
             });
           }
         }
@@ -988,13 +1030,13 @@
 
       if (!state.splitSessions.length) {
         state.splitSessions = [
-          { name: 'А', days: [1] },
-          { name: 'Б', days: [3] },
-          { name: 'В', days: [5] }
+          { title: 'Тренировка А', days: [1], restDays: '' },
+          { title: 'Тренировка Б', days: [3], restDays: '' },
+          { title: 'Тренировка В', days: [5], restDays: '' }
         ];
       }
-      if (!state.expandedWorkoutName && state.splitSessions[0]) {
-        state.expandedWorkoutName = state.splitSessions[0].name;
+      if (!state.expandedWorkoutTitle && state.splitSessions[0]) {
+        state.expandedWorkoutTitle = state.splitSessions[0].title;
       }
 
       renderSplitBadge();
@@ -1004,8 +1046,8 @@
     function renderSplitBadge() {
       const badge = document.getElementById('splitBadge');
       const count = state.splitSessions.length;
-      const names = state.splitSessions.map(s => s.name).join(', ');
-      badge.textContent = `Сплит: ${count} тр. (${names})`;
+      const shortNames = state.splitSessions.map(s => s.title.replace(/^тренировка\s+/i, '')).join(', ');
+      badge.textContent = `Сплит: ${count} тр. (${shortNames})`;
     }
 
     function renderSplitWorkoutsAccordion() {
@@ -1018,11 +1060,11 @@
       }
 
       state.splitSessions.forEach(session => {
-        const isExpanded = state.expandedWorkoutName === session.name;
-        const daysText = getDaysLabel(session.days);
+        const isExpanded = state.expandedWorkoutTitle === session.title;
+        const scheduleBadge = formatSessionScheduleBadges(session);
         const exForWorkout = state.strategyItems
           .map((item, globalIdx) => ({ item, globalIdx }))
-          .filter(entry => entry.item.workout === session.name);
+          .filter(entry => entry.item.workout === session.title);
 
         const box = document.createElement('div');
         box.className = 'split-workout-box' + (isExpanded ? ' active-workout' : '');
@@ -1032,13 +1074,13 @@
         toggleBtn.className = 'split-workout-toggle';
         toggleBtn.innerHTML = `
           <div>
-            <strong>Тренировка ${session.name}</strong>
-            <span class="badge" style="margin-left: 8px;">${daysText}</span>
+            <strong>${session.title}</strong>
+            ${scheduleBadge ? `<span class="badge" style="margin-left: 8px;">${scheduleBadge}</span>` : ''}
           </div>
           <span class="meta-line" style="margin: 0;">Упражнений: ${exForWorkout.length} • ${isExpanded ? 'Скрыть ▲' : 'Открыть ▼'}</span>
         `;
         toggleBtn.addEventListener('click', () => {
-          state.expandedWorkoutName = isExpanded ? '' : session.name;
+          state.expandedWorkoutTitle = isExpanded ? '' : session.title;
           saveStrategyBuilderState();
         });
         box.appendChild(toggleBtn);
@@ -1051,7 +1093,7 @@
           topActions.className = 'row';
           topActions.style.marginBottom = '10px';
           topActions.innerHTML = `
-            <button type="button" class="small primary" data-add-for-workout="${session.name}">+ Добавить упражнение в «Тренировку ${session.name}»</button>
+            <button type="button" class="small primary" data-add-for-workout="${session.title}">+ Добавить упражнение в «${session.title}»</button>
           `;
           body.appendChild(topActions);
 
@@ -1062,7 +1104,7 @@
             body.appendChild(empty);
           } else {
             exForWorkout.forEach(({ item, globalIdx }, idx) => {
-              const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session.days);
+              const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session);
               const termParts = [];
               if (item.months) termParts.push(`${item.months} мес.`);
               if (endDate) termParts.push(`окончание: ${endDate}`);
@@ -1096,8 +1138,8 @@
 
       container.querySelectorAll('[data-add-for-workout]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const wName = btn.getAttribute('data-add-for-workout');
-          openExerciseWizard(null, wName);
+          const wTitle = btn.getAttribute('data-add-for-workout');
+          openExerciseWizard(null, wTitle);
         });
       });
 
@@ -1123,11 +1165,11 @@
 
     function buildStrategyRowsForSheet() {
       return state.strategyItems.map(item => {
-        const session = state.splitSessions.find(s => s.name === item.workout);
+        const session = state.splitSessions.find(s => s.title === item.workout);
         const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
-        const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session ? session.days : []);
+        const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null);
         const row = {
-          'Тренировка': item.workout || 'А',
+          'Тренировка': item.workout || 'Тренировка А',
           'Упражнение': item.exercise || '',
           'Старт вес': Number(item.startWeight ?? 0),
           'Старт подходов': Number(item.startSets ?? 0),
@@ -1140,6 +1182,10 @@
           'Шаг веса': Number(item.stepWeight ?? 2.5)
         };
         if (daysStr) row['Дни недели'] = daysStr;
+        if (session && session.restDays !== '' && session.restDays !== undefined) {
+          const r = Number(session.restDays);
+          if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
+        }
         if (item.months !== '' && item.months !== undefined && item.months !== null) {
           row['Срок (мес.)'] = Number(item.months);
         }
@@ -1158,33 +1204,61 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    function renderSplitDraftDays(count, existingSessions = []) {
-      const container = document.getElementById('splitDraftDaysList');
-      const n = Math.max(1, Math.min(10, parseInt(count, 10) || 1));
+    function collectDraftSessionsFromDom() {
+      const items = Array.from(document.querySelectorAll('#splitDraftSessionsList [data-session-card]'));
+      return items.map((card, i) => {
+        const titleInp = card.querySelector('input[data-session-title]');
+        const restInp = card.querySelector('input[data-session-rest]');
+        const checkedDays = Array.from(card.querySelectorAll('input[type="checkbox"][data-day-id]:checked'))
+          .map(cb => Number(cb.getAttribute('data-day-id')));
+        const rawTitle = titleInp ? titleInp.value.trim() : '';
+        return {
+          title: rawTitle || defaultWorkoutTitle(i),
+          days: checkedDays,
+          restDays: restInp ? restInp.value.trim() : ''
+        };
+      });
+    }
+
+    function renderSplitDraftSessions(count, baseSessions = []) {
+      const container = document.getElementById('splitDraftSessionsList');
+      const n = Math.max(1, Math.min(12, parseInt(count, 10) || 1));
       container.innerHTML = '';
 
       for (let i = 0; i < n; i++) {
-        const prev = existingSessions[i];
-        const letter = prev && prev.name ? prev.name : defaultWorkoutLetter(i);
+        const prev = baseSessions[i];
+        const titleVal = prev && prev.title ? prev.title : defaultWorkoutTitle(i);
         const selectedDays = prev && Array.isArray(prev.days) ? prev.days : [];
+        const restVal = prev && prev.restDays !== undefined ? prev.restDays : '';
 
         const rowDiv = document.createElement('div');
         rowDiv.className = 'sub-card';
-        rowDiv.style.padding = '10px 12px';
-        rowDiv.style.marginBottom = '8px';
+        rowDiv.setAttribute('data-session-card', String(i));
+        rowDiv.style.padding = '12px';
+        rowDiv.style.marginBottom = '10px';
 
         const chipsHtml = WEEKDAYS.map(d => {
           const checked = selectedDays.includes(d.id);
           return `
             <label class="day-chip ${checked ? 'checked' : ''}">
-              <input type="checkbox" data-session-idx="${i}" data-day-id="${d.id}" ${checked ? 'checked' : ''} />
+              <input type="checkbox" data-day-id="${d.id}" ${checked ? 'checked' : ''} />
               ${d.short}
             </label>
           `;
         }).join('');
 
         rowDiv.innerHTML = `
-          <div style="font-weight: 700; font-size: 0.9rem;">Тренировка ${letter}</div>
+          <div class="grid-2" style="margin-bottom: 8px;">
+            <label>
+              Название тренировки
+              <input type="text" data-session-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="${defaultWorkoutTitle(i)}" />
+            </label>
+            <label>
+              Дней отдыха после тренировки (необязательно)
+              <input type="number" min="0" max="30" step="1" data-session-rest value="${String(restVal).replace(/"/g, '&quot;')}" placeholder="например: 2" />
+            </label>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--muted);">День недели (необязательно):</div>
           <div class="days-row">${chipsHtml}</div>
         `;
         container.appendChild(rowDiv);
@@ -1201,40 +1275,49 @@
     function openSplitModal() {
       const count = state.splitSessions.length || 3;
       document.getElementById('splitSessionsCountInput').value = count;
-      document.getElementById('splitPerWeekInput').value = state.workoutsPerWeek || count;
-      renderSplitDraftDays(count, state.splitSessions);
+      renderSplitDraftSessions(count, state.splitSessions);
       openModal('splitModal');
     }
 
     function saveSplitFromModal() {
-      const count = Math.max(1, Math.min(10, parseInt(document.getElementById('splitSessionsCountInput').value, 10) || 3));
-      const perWeek = Math.max(1, Math.min(14, parseInt(document.getElementById('splitPerWeekInput').value, 10) || count));
-
-      const nextSessions = [];
-      for (let i = 0; i < count; i++) {
-        const prev = state.splitSessions[i];
-        const name = prev && prev.name ? prev.name : defaultWorkoutLetter(i);
-        const checkedDays = Array.from(document.querySelectorAll(`#splitDraftDaysList input[type="checkbox"][data-session-idx="${i}"]:checked`))
-          .map(cb => Number(cb.getAttribute('data-day-id')));
-        nextSessions.push({ name, days: checkedDays });
+      const count = Math.max(1, Math.min(12, parseInt(document.getElementById('splitSessionsCountInput').value, 10) || 3));
+      const nextSessions = collectDraftSessionsFromDom().slice(0, count);
+      while (nextSessions.length < count) {
+        nextSessions.push({ title: defaultWorkoutTitle(nextSessions.length), days: [], restDays: '' });
       }
+
+      const oldToNewTitle = {};
+      state.splitSessions.forEach((oldSess, idx) => {
+        if (nextSessions[idx]) {
+          oldToNewTitle[oldSess.title] = nextSessions[idx].title;
+        }
+      });
 
       state.splitSessions = nextSessions;
-      state.workoutsPerWeek = perWeek;
-      if (!nextSessions.some(s => s.name === state.expandedWorkoutName)) {
-        state.expandedWorkoutName = nextSessions[0] ? nextSessions[0].name : '';
+
+      const mappedExpanded = oldToNewTitle[state.expandedWorkoutTitle] || state.expandedWorkoutTitle;
+      if (!nextSessions.some(s => s.title === mappedExpanded)) {
+        state.expandedWorkoutTitle = nextSessions[0] ? nextSessions[0].title : '';
+      } else {
+        state.expandedWorkoutTitle = mappedExpanded;
       }
 
-      // Пересчитываем даты окончания для существующих упражнений с учётом новых дней сплита
       state.strategyItems = state.strategyItems.map(item => {
-        const session = state.splitSessions.find(s => s.name === item.workout);
-        const calculatedEndDate = calculateTargetEndDate(item.months, session ? session.days : []);
-        return Object.assign({}, item, { calculatedEndDate });
+        const updatedWorkout = oldToNewTitle[item.workout] || item.workout;
+        const targetWorkout = nextSessions.some(s => s.title === updatedWorkout)
+          ? updatedWorkout
+          : ((nextSessions[0] && nextSessions[0].title) || updatedWorkout);
+        const session = state.splitSessions.find(s => s.title === targetWorkout);
+        const calculatedEndDate = calculateTargetEndDate(item.months, session || null);
+        return Object.assign({}, item, {
+          workout: targetWorkout,
+          calculatedEndDate
+        });
       });
 
       saveStrategyBuilderState();
       closeModal('splitModal');
-      logMsg(`Сплит сохранён: ${count} тренировок (${nextSessions.map(s => s.name).join(', ')}).`);
+      logMsg(`Сплит сохранён: ${count} тренировок (${nextSessions.map(s => s.title).join(', ')}).`);
     }
 
     function setWizardStep(step) {
@@ -1261,17 +1344,17 @@
 
     function populateWorkoutSelect(selectedWorkout) {
       const select = document.getElementById('wizWorkoutSelect');
-      const names = state.splitSessions.map(s => s.name);
-      if (selectedWorkout && !names.includes(selectedWorkout)) {
-        names.push(selectedWorkout);
+      const titles = state.splitSessions.map(s => s.title);
+      if (selectedWorkout && !titles.includes(selectedWorkout)) {
+        titles.push(selectedWorkout);
       }
 
       select.innerHTML = '';
-      names.forEach(wName => {
+      titles.forEach(wTitle => {
         const opt = document.createElement('option');
-        opt.value = wName;
-        opt.textContent = `Тренировка ${wName}`;
-        if (wName === selectedWorkout) opt.selected = true;
+        opt.value = wTitle;
+        opt.textContent = wTitle;
+        if (wTitle === selectedWorkout) opt.selected = true;
         select.appendChild(opt);
       });
     }
@@ -1279,7 +1362,7 @@
     function openExerciseWizard(editIndex = null, defaultWorkout = '') {
       state.editingIndex = editIndex;
       const isEdit = editIndex !== null && state.strategyItems[editIndex];
-      const fallbackWorkout = defaultWorkout || state.expandedWorkoutName || (state.splitSessions[0] && state.splitSessions[0].name) || 'А';
+      const fallbackWorkout = defaultWorkout || state.expandedWorkoutTitle || (state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А';
       const item = isEdit ? state.strategyItems[editIndex] : {
         workout: fallbackWorkout,
         exercise: '',
@@ -1326,7 +1409,7 @@
         return;
       }
 
-      const chosenWorkout = document.getElementById('wizWorkoutSelect').value || (state.splitSessions[0] && state.splitSessions[0].name) || 'А';
+      const chosenWorkout = document.getElementById('wizWorkoutSelect').value || (state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А';
       const monthsStr = document.getElementById('wizMonths').value.trim();
       const calculatedEndDate = updateWizardCalculatedDate();
 
@@ -1346,14 +1429,14 @@
         calculatedEndDate
       };
 
-      state.expandedWorkoutName = chosenWorkout;
+      state.expandedWorkoutTitle = chosenWorkout;
 
       if (state.editingIndex !== null && state.strategyItems[state.editingIndex]) {
         state.strategyItems[state.editingIndex] = newItem;
-        logMsg(`Обновлено упражнение «${newItem.exercise}» (Тренировка ${newItem.workout}).`);
+        logMsg(`Обновлено упражнение «${newItem.exercise}» (${newItem.workout}).`);
       } else {
         state.strategyItems.push(newItem);
-        logMsg(`Добавлено упражнение «${newItem.exercise}» в Тренировку ${newItem.workout}${calculatedEndDate ? ' (дата цели: ' + calculatedEndDate + ')' : ''}.`);
+        logMsg(`Добавлено упражнение «${newItem.exercise}» в «${newItem.workout}»${calculatedEndDate ? ' (дата цели: ' + calculatedEndDate + ')' : ''}.`);
       }
 
       saveStrategyBuilderState();
@@ -1661,10 +1744,12 @@
     });
 
     document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
+    document.getElementById('btnSplitHelp').addEventListener('click', () => openModal('splitHelpModal'));
     document.getElementById('btnOpenSplitModal').addEventListener('click', openSplitModal);
     document.getElementById('splitSessionsCountInput').addEventListener('input', (e) => {
-      const count = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
-      renderSplitDraftDays(count, state.splitSessions);
+      const currentDraft = collectDraftSessionsFromDom();
+      const count = Math.max(1, Math.min(12, parseInt(e.target.value, 10) || 1));
+      renderSplitDraftSessions(count, currentDraft.length ? currentDraft : state.splitSessions);
     });
     document.getElementById('btnSaveSplitModal').addEventListener('click', saveSplitFromModal);
 
@@ -1781,7 +1866,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.6).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.7).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
