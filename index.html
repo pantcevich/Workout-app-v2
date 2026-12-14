@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.13</title>
+  <title>Дневник тренировок — v2.14</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -675,7 +675,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.13</span>
+        <span class="badge">v2.14</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -814,7 +814,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.13 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.14 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1068,7 +1068,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.13';
+    const APP_VERSION = '2.14';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
 
@@ -1083,11 +1083,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_13',
-      draft: 'workout_pwa_draft_v2_13',
-      nextWorkout: 'workout_pwa_next_v2_13',
-      analytics: 'workout_pwa_analytics_v2_13',
-      strategyBuilder: 'workout_pwa_strategy_builder_v2_13'
+      session: 'workout_pwa_session_v2_14',
+      draft: 'workout_pwa_draft_v2_14',
+      nextWorkout: 'workout_pwa_next_v2_14',
+      analytics: 'workout_pwa_analytics_v2_14',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_14'
     };
 
     const state = {
@@ -1289,24 +1289,62 @@
       return calculated;
     }
 
-    function resetStrategyStateToEmpty() {
+    function getStrategyUserKey(username = null) {
+      const u = String(username !== null ? username : state.username || '').trim().toLowerCase();
+      return u || '__guest__';
+    }
+
+    function readStrategyStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.strategyByUser);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {
+        logMsg('Ошибка чтения хранилища стратегий: ' + e.message);
+      }
+      return {};
+    }
+
+    function writeStrategyForUser(username, payload) {
+      const store = readStrategyStore();
+      const key = getStrategyUserKey(username);
+      store[key] = payload;
+      localStorage.setItem(STORAGE_KEYS.strategyByUser, JSON.stringify(store));
+    }
+
+    function hasActiveStrategyData(obj) {
+      if (!obj) return false;
+      const hasSessions = Array.isArray(obj.splitSessions) && obj.splitSessions.length > 0;
+      const hasItems = Array.isArray(obj.strategyItems) && obj.strategyItems.length > 0;
+      const hasStart = Boolean(String(obj.strategyStartDate || '').trim());
+      return hasSessions || hasItems || hasStart;
+    }
+
+    function resetStrategyStateToEmpty(persistForCurrentUser = true) {
       state.strategyStartDate = '';
       state.splitSessions = [];
       state.expandedWorkoutTitle = '';
       state.strategyItems = [];
-      saveStrategyBuilderState();
+      if (persistForCurrentUser) {
+        writeStrategyForUser(state.username, {
+          strategyStartDate: '',
+          splitSessions: [],
+          expandedWorkoutTitle: '',
+          strategyItems: []
+        });
+      }
       syncStartDateInputsFromState();
+      renderStrategySummaryMeta();
+      renderSplitBadge();
+      renderSplitWorkoutsAccordion();
+      renderModalExercisesPreview();
     }
 
-    function applyServerStrategyState(serverStrategy) {
-      if (!serverStrategy || !serverStrategy.isConfigured) {
-        resetStrategyStateToEmpty();
-        return;
-      }
-
-      state.strategyStartDate = String(serverStrategy.strategyStartDate || '');
-      state.splitSessions = Array.isArray(serverStrategy.splitSessions)
-        ? serverStrategy.splitSessions.map((s, idx) => {
+    function normalizeStrategyPayload(rawStrategy, fallbackExpanded = '') {
+      const sessions = Array.isArray(rawStrategy.splitSessions)
+        ? rawStrategy.splitSessions.map((s, idx) => {
             const rawTitle = String(s.title || s.name || '').trim();
             const title = rawTitle
               ? (rawTitle.toLowerCase().startsWith('тренировка') ? rawTitle : `Тренировка ${rawTitle}`)
@@ -1319,29 +1357,70 @@
           })
         : [];
 
-      state.strategyItems = Array.isArray(serverStrategy.strategyItems)
-        ? serverStrategy.strategyItems.map(item => {
+      const startDate = String(rawStrategy.strategyStartDate || '');
+      const items = Array.isArray(rawStrategy.strategyItems)
+        ? rawStrategy.strategyItems.map(item => {
             const wRaw = String(item.workout || '').trim();
             const wTitle = wRaw
               ? (wRaw.toLowerCase().startsWith('тренировка') ? wRaw : `Тренировка ${wRaw}`)
-              : ((state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А');
-            return Object.assign({}, item, { workout: wTitle });
+              : ((sessions[0] && sessions[0].title) || 'Тренировка А');
+            const session = sessions.find(s => s.title === wTitle);
+            const computedEnd = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, startDate);
+            return Object.assign({}, item, {
+              workout: wTitle,
+              calculatedEndDate: computedEnd
+            });
           })
         : [];
 
-      state.expandedWorkoutTitle = state.splitSessions[0] ? state.splitSessions[0].title : '';
-      saveStrategyBuilderState();
+      const expanded = (fallbackExpanded && sessions.some(s => s.title === fallbackExpanded))
+        ? fallbackExpanded
+        : (sessions[0] ? sessions[0].title : '');
+
+      return {
+        strategyStartDate: startDate,
+        splitSessions: sessions,
+        expandedWorkoutTitle: expanded,
+        strategyItems: items
+      };
+    }
+
+    function applyServerStrategyState(serverStrategy) {
+      const localSaved = readStrategyStore()[getStrategyUserKey(state.username)];
+      const serverConfigured = Boolean(serverStrategy && serverStrategy.isConfigured && hasActiveStrategyData(serverStrategy));
+
+      if (serverConfigured) {
+        const normalized = normalizeStrategyPayload(serverStrategy, localSaved && localSaved.expandedWorkoutTitle);
+        state.strategyStartDate = normalized.strategyStartDate;
+        state.splitSessions = normalized.splitSessions;
+        state.expandedWorkoutTitle = normalized.expandedWorkoutTitle;
+        state.strategyItems = normalized.strategyItems;
+        writeStrategyForUser(state.username, normalized);
+      } else if (localSaved && hasActiveStrategyData(localSaved)) {
+        const normalized = normalizeStrategyPayload(localSaved, localSaved.expandedWorkoutTitle);
+        state.strategyStartDate = normalized.strategyStartDate;
+        state.splitSessions = normalized.splitSessions;
+        state.expandedWorkoutTitle = normalized.expandedWorkoutTitle;
+        state.strategyItems = normalized.strategyItems;
+      } else {
+        resetStrategyStateToEmpty(false);
+      }
+
       syncStartDateInputsFromState();
+      renderStrategySummaryMeta();
+      renderSplitBadge();
+      renderSplitWorkoutsAccordion();
+      renderModalExercisesPreview();
     }
 
     function saveStrategyBuilderState() {
-      localStorage.setItem(STORAGE_KEYS.strategyBuilder, JSON.stringify({
-        owner: state.username || '',
+      const payload = {
         strategyStartDate: state.strategyStartDate,
         splitSessions: state.splitSessions,
         expandedWorkoutTitle: state.expandedWorkoutTitle,
         strategyItems: state.strategyItems
-      }));
+      };
+      writeStrategyForUser(state.username, payload);
       renderStrategySummaryMeta();
       renderSplitBadge();
       renderSplitWorkoutsAccordion();
@@ -1365,54 +1444,19 @@
     }
 
     function loadStrategyBuilderState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.strategyBuilder);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.owner && state.username && parsed.owner.toLowerCase() !== state.username.toLowerCase()) {
-            resetStrategyStateToEmpty();
-            return;
-          }
-          if (parsed.strategyStartDate !== undefined) {
-            state.strategyStartDate = String(parsed.strategyStartDate || '');
-          }
-          if (Array.isArray(parsed.splitSessions)) {
-            state.splitSessions = parsed.splitSessions.map((s, idx) => {
-              const rawTitle = String(s.title || s.name || '').trim();
-              const normalizedTitle = rawTitle
-                ? (rawTitle.toLowerCase().startsWith('тренировка') ? rawTitle : `Тренировка ${rawTitle}`)
-                : defaultWorkoutTitle(idx);
-              return {
-                title: normalizedTitle,
-                days: Array.isArray(s.days) ? s.days.map(Number) : [],
-                restDays: s.restDays !== undefined ? String(s.restDays) : ''
-              };
-            });
-          }
-          if (parsed.expandedWorkoutTitle) {
-            state.expandedWorkoutTitle = String(parsed.expandedWorkoutTitle);
-          }
-          if (Array.isArray(parsed.strategyItems)) {
-            state.strategyItems = parsed.strategyItems.map(item => {
-              const wRaw = String(item.workout || '').trim();
-              const wTitle = wRaw
-                ? (wRaw.toLowerCase().startsWith('тренировка') ? wRaw : `Тренировка ${wRaw}`)
-                : ((state.splitSessions[0] && state.splitSessions[0].title) || 'Тренировка А');
-              const session = state.splitSessions.find(s => s.title === wTitle);
-              const computedEnd = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
-              return Object.assign({}, item, {
-                workout: wTitle,
-                calculatedEndDate: computedEnd
-              });
-            });
-          }
-        }
-      } catch (e) {
-        logMsg('Ошибка чтения локальной стратегии: ' + e.message);
-      }
-
-      if (state.splitSessions.length > 0 && !state.expandedWorkoutTitle) {
-        state.expandedWorkoutTitle = state.splitSessions[0].title;
+      const store = readStrategyStore();
+      const saved = store[getStrategyUserKey(state.username)];
+      if (saved && hasActiveStrategyData(saved)) {
+        const normalized = normalizeStrategyPayload(saved, saved.expandedWorkoutTitle);
+        state.strategyStartDate = normalized.strategyStartDate;
+        state.splitSessions = normalized.splitSessions;
+        state.expandedWorkoutTitle = normalized.expandedWorkoutTitle;
+        state.strategyItems = normalized.strategyItems;
+      } else {
+        state.strategyStartDate = '';
+        state.splitSessions = [];
+        state.expandedWorkoutTitle = '';
+        state.strategyItems = [];
       }
 
       syncStartDateInputsFromState();
@@ -1565,34 +1609,52 @@
 
     function buildStrategyRowsForSheet() {
       const resolvedStart = formatDateRuLocal(resolveStartDateObject(state.strategyStartDate));
-      return state.strategyItems.map(item => {
-        const session = state.splitSessions.find(s => s.title === item.workout);
-        const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
-        const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
+
+      if (state.strategyItems.length > 0) {
+        return state.strategyItems.map(item => {
+          const session = state.splitSessions.find(s => s.title === item.workout);
+          const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
+          const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
+          const row = {
+            'Тренировка': item.workout || 'Тренировка А',
+            'Упражнение': item.exercise || '',
+            'Старт вес': Number(item.startWeight ?? 0),
+            'Старт подходов': Number(item.startSets ?? 0),
+            'Старт повторений': Number(item.startReps ?? 0),
+            'Старт RIR': Number(item.startRir ?? 0),
+            'Цель вес': Number(item.targetWeight ?? 0),
+            'Цель подходов': Number(item.targetSets ?? 0),
+            'Цель повторений': Number(item.targetReps ?? 0),
+            'Цель RIR': Number(item.targetRir ?? 0),
+            'Шаг веса': Number(item.stepWeight ?? 2.5)
+          };
+          if (resolvedStart) row['Дата старта'] = resolvedStart;
+          if (daysStr) row['Дни недели'] = daysStr;
+          if (session && session.restDays !== '' && session.restDays !== undefined) {
+            const r = Number(session.restDays);
+            if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
+          }
+          if (item.months !== '' && item.months !== undefined && item.months !== null) {
+            row['Срок (мес.)'] = Number(item.months);
+          }
+          if (endDate) {
+            row['Дата окончания'] = endDate;
+          }
+          return row;
+        });
+      }
+
+      return state.splitSessions.map(session => {
+        const daysStr = session.days && session.days.length ? getDaysLabel(session.days) : '';
         const row = {
-          'Тренировка': item.workout || 'Тренировка А',
-          'Упражнение': item.exercise || '',
-          'Старт вес': Number(item.startWeight ?? 0),
-          'Старт подходов': Number(item.startSets ?? 0),
-          'Старт повторений': Number(item.startReps ?? 0),
-          'Старт RIR': Number(item.startRir ?? 0),
-          'Цель вес': Number(item.targetWeight ?? 0),
-          'Цель подходов': Number(item.targetSets ?? 0),
-          'Цель повторений': Number(item.targetReps ?? 0),
-          'Цель RIR': Number(item.targetRir ?? 0),
-          'Шаг веса': Number(item.stepWeight ?? 2.5)
+          'Тренировка': session.title || 'Тренировка А',
+          'Упражнение': ''
         };
         if (resolvedStart) row['Дата старта'] = resolvedStart;
         if (daysStr) row['Дни недели'] = daysStr;
-        if (session && session.restDays !== '' && session.restDays !== undefined) {
+        if (session.restDays !== '' && session.restDays !== undefined) {
           const r = Number(session.restDays);
           if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
-        }
-        if (item.months !== '' && item.months !== undefined && item.months !== null) {
-          row['Срок (мес.)'] = Number(item.months);
-        }
-        if (endDate) {
-          row['Дата окончания'] = endDate;
         }
         return row;
       });
@@ -2192,6 +2254,7 @@
 
     async function saveStrategy() {
       try {
+        saveStrategyBuilderState();
         setSyncStatus('Сохранение стратегии...', 'warn');
         logMsg('Отправка стратегии и сплита в таблицу...');
         const rows = buildStrategyRowsForSheet();
@@ -2313,6 +2376,7 @@
 
     document.getElementById('btnHeaderAuth').addEventListener('click', () => {
       if (isLoggedIn()) {
+        saveStrategyBuilderState();
         state.username = '';
         state.password = '';
         state.token = '';
@@ -2320,7 +2384,7 @@
         state.spreadsheetUrl = '';
         saveSession();
         clearProfileFields();
-        resetStrategyStateToEmpty();
+        resetStrategyStateToEmpty(false);
         setSyncStatus('Вышли из профиля', '');
         logMsg('Сессия очищена.');
       } else {
@@ -2346,7 +2410,10 @@
         state.spreadsheetUrl = res.user.spreadsheetUrl;
         saveSession();
         clearProfileFields();
-        applyServerStrategyState(res.strategy);
+        loadStrategyBuilderState();
+        if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
+          applyServerStrategyState(res.strategy);
+        }
         closeModal('authModal');
         setSyncStatus('Авторизован', 'ok');
         logMsg(`Вход выполнен: ${state.username}`);
@@ -2375,7 +2442,7 @@
         state.spreadsheetUrl = res.user.spreadsheetUrl;
         saveSession();
         clearProfileFields();
-        resetStrategyStateToEmpty();
+        resetStrategyStateToEmpty(true);
         closeModal('authModal');
         setSyncStatus('Профиль создан', 'ok');
         logMsg(`Создан профиль ${state.username} и скопирована таблица. Блок «Стратегия и цели» пуст.`);
@@ -2524,7 +2591,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.13).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.14).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });

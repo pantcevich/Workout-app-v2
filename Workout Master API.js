@@ -1,4 +1,4 @@
-const APP_VERSION = '2.13';
+const APP_VERSION = '2.14';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -272,6 +272,29 @@ function resetStrategySheetForNewUser(userSpreadsheet) {
   }
 }
 
+function parseWeekdayIdsFromCell(val) {
+  const raw = String(val || '').trim().toLowerCase();
+  if (!raw) return [];
+  const tokenToId = {
+    'пн': 1, 'понедельник': 1, 'mon': 1, 'monday': 1,
+    'вт': 2, 'вторник': 2, 'tue': 2, 'tuesday': 2,
+    'ср': 3, 'среда': 3, 'wed': 3, 'wednesday': 3,
+    'чт': 4, 'четверг': 4, 'thu': 4, 'thursday': 4,
+    'пт': 5, 'пятница': 5, 'fri': 5, 'friday': 5,
+    'сб': 6, 'суббота': 6, 'sat': 6, 'saturday': 6,
+    'вс': 0, 'воскресенье': 0, 'sun': 0, 'sunday': 0
+  };
+  const parts = raw.split(/[,;/\s]+/).map(p => p.trim()).filter(Boolean);
+  const ids = [];
+  parts.forEach(p => {
+    if (Object.prototype.hasOwnProperty.call(tokenToId, p)) {
+      const id = tokenToId[p];
+      if (ids.indexOf(id) === -1) ids.push(id);
+    }
+  });
+  return ids;
+}
+
 function readStrategyFromSpreadsheet(userSpreadsheet) {
   const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
   if (!strategySheet || strategySheet.getLastRow() < 2) {
@@ -299,6 +322,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colTargetRir = findCol(map, ['цель rir', 'rir цель']);
   const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
   const colStartDate = findCol(map, ['дата старта']);
+  const colWeekdays = findCol(map, ['дни недели', 'день недели']);
   const colRestDays = findCol(map, ['дней отдыха после']);
   const colMonths = findCol(map, ['срок (мес.)', 'срок']);
   const colEndDate = findCol(map, ['дата окончания']);
@@ -313,16 +337,26 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
     const sDate = colStartDate ? formatDateRu(r[colStartDate - 1]) : '';
     if (sDate && !strategyStartDate) strategyStartDate = sDate;
 
-    if (!wTitle && !exName) return;
+    const restVal = colRestDays ? r[colRestDays - 1] : '';
+    const restStr = restVal !== '' && restVal !== null && restVal !== undefined ? String(restVal).trim() : '';
+    const daysIds = colWeekdays ? parseWeekdayIdsFromCell(r[colWeekdays - 1]) : [];
+
+    if (!wTitle && !exName && !restStr && daysIds.length === 0) return;
 
     const effectiveWorkout = wTitle || 'Тренировка А';
     if (!sessionMap[effectiveWorkout]) {
-      const restVal = colRestDays ? r[colRestDays - 1] : '';
       sessionMap[effectiveWorkout] = {
         title: effectiveWorkout,
-        days: [],
-        restDays: restVal !== '' && restVal !== null && restVal !== undefined ? String(restVal).trim() : ''
+        days: daysIds,
+        restDays: restStr
       };
+    } else {
+      if (daysIds.length > 0 && sessionMap[effectiveWorkout].days.length === 0) {
+        sessionMap[effectiveWorkout].days = daysIds;
+      }
+      if (restStr !== '' && sessionMap[effectiveWorkout].restDays === '') {
+        sessionMap[effectiveWorkout].restDays = restStr;
+      }
     }
 
     if (exName) {
@@ -469,15 +503,14 @@ function handleSaveStrategy(userSpreadsheet, params, auth) {
 
   const rows = Array.isArray(params.rows) ? params.rows : [];
   let maxSetsInStrategy = 1;
+  const lastCol = Math.max(strategySheet.getLastColumn(), 1);
+  const headers = strategySheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+
+  if (strategySheet.getLastRow() > 1) {
+    strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).clearContent();
+  }
 
   if (rows.length > 0) {
-    const lastCol = strategySheet.getLastColumn();
-    const headers = strategySheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
-
-    if (strategySheet.getLastRow() > 1) {
-      strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).clearContent();
-    }
-
     const formattedRows = rows.map(item => {
       const startSets = parseInt(item['Старт подходов'], 10) || 0;
       const targetSets = parseInt(item['Цель подходов'], 10) || 0;
