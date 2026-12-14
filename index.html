@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.15</title>
+  <title>Дневник тренировок — v2.16</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -180,6 +180,17 @@
 
     .hint-box strong {
       color: var(--text);
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #fecaca;
+      margin-bottom: 12px;
+      font-weight: 500;
     }
 
     .calc-box {
@@ -413,6 +424,11 @@
     button.small {
       padding: 6px 10px;
       font-size: 0.8rem;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .tabs {
@@ -675,7 +691,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.15</span>
+        <span class="badge">v2.16</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -814,7 +830,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.15 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.16 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -830,6 +846,7 @@
       <div class="hint-box">
         Введите логин и пароль для входа. Если такого логина в базе ещё нет — нажмите <strong>«Зарегистрироваться»</strong>, чтобы создать новый профиль и таблицу.
       </div>
+      <div id="authModalError" class="error-banner hidden" role="alert"></div>
       <div class="grid-2" style="margin-bottom: 12px;">
         <label>
           Имя пользователя (логин)
@@ -841,7 +858,6 @@
         </label>
       </div>
       <div class="modal-footer" style="justify-content: flex-end;">
-        <button type="button" data-close-modal="authModal">Отмена</button>
         <button id="btnModalRegister" type="button" class="success">Зарегистрироваться</button>
         <button id="btnModalLogin" type="button" class="primary">Войти</button>
       </div>
@@ -1068,7 +1084,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.15';
+    const APP_VERSION = '2.16';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
 
@@ -1083,15 +1099,16 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_15',
-      draft: 'workout_pwa_draft_v2_15',
-      nextWorkout: 'workout_pwa_next_v2_15',
-      analytics: 'workout_pwa_analytics_v2_15',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_15'
+      session: 'workout_pwa_session_v2_16',
+      draft: 'workout_pwa_draft_v2_16',
+      nextWorkout: 'workout_pwa_next_v2_16',
+      analytics: 'workout_pwa_analytics_v2_16',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_16'
     };
 
     const state = {
       apiUrl: WEB_APP_URL,
+      authGeneration: 0,
       username: '',
       password: '',
       token: '',
@@ -1116,6 +1133,26 @@
       const el = document.getElementById('syncStatus');
       el.textContent = text;
       el.className = 'status-pill ' + type;
+    }
+
+    function setAuthModalError(message = '') {
+      const errBox = document.getElementById('authModalError');
+      if (!errBox) return;
+      const clean = String(message || '').trim();
+      if (!clean) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      } else {
+        errBox.textContent = clean;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function setAuthButtonsLoading(isLoading) {
+      const btnLogin = document.getElementById('btnModalLogin');
+      const btnReg = document.getElementById('btnModalRegister');
+      if (btnLogin) btnLogin.disabled = isLoading;
+      if (btnReg) btnReg.disabled = isLoading;
     }
 
     function bindPressFeedback(el) {
@@ -1387,6 +1424,7 @@
     }
 
     function applyServerStrategyState(serverStrategy) {
+      if (!isLoggedIn()) return;
       const localSaved = readStrategyStore()[getStrategyUserKey(state.username)];
       const serverConfigured = Boolean(serverStrategy && (serverStrategy.isConfigured || hasActiveStrategyData(serverStrategy)));
 
@@ -1445,6 +1483,10 @@
     }
 
     function loadStrategyBuilderState() {
+      if (!isLoggedIn()) {
+        resetStrategyStateToEmpty(false);
+        return;
+      }
       const store = readStrategyStore();
       const saved = store[getStrategyUserKey(state.username)];
       if (saved && hasActiveStrategyData(saved)) {
@@ -1953,6 +1995,15 @@
       syncProfileUsernameField();
     }
 
+    function clearWorkoutAndAnalyticsUi() {
+      state.workoutData = null;
+      localStorage.removeItem(STORAGE_KEYS.nextWorkout);
+      localStorage.removeItem(STORAGE_KEYS.draft);
+      localStorage.removeItem(STORAGE_KEYS.analytics);
+      renderExercises(null);
+      renderAnalytics({ summary: { totalSessions: 0, totalEntries: 0, totalVolume: 0 }, byExercise: {} });
+    }
+
     function updateAuthUi() {
       const headerBtn = document.getElementById('btnHeaderAuth');
       if (isLoggedIn()) {
@@ -1966,6 +2017,7 @@
     }
 
     function openAuthModal() {
+      setAuthModalError('');
       document.getElementById('modalUsernameInput').value = state.username || '';
       document.getElementById('modalPasswordInput').value = '';
       openModal('authModal');
@@ -2139,14 +2191,21 @@
     }
 
     async function loadNextWorkout() {
+      if (!isLoggedIn()) {
+        logMsg('Вход не выполнен — загрузка тренировки пропущена.');
+        return;
+      }
+      const reqGen = state.authGeneration;
       try {
         const res = await callApi('nextWorkout');
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         state.workoutData = res;
         localStorage.setItem(STORAGE_KEYS.nextWorkout, JSON.stringify(res));
         renderExercises(res);
         setSyncStatus('Синхронизировано с Google Таблицей', 'ok');
         logMsg(`Загружена тренировка: ${res.workoutName || 'нет активных'} (упражнений: ${(res.exercises || []).length}).`);
       } catch (err) {
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         const cached = localStorage.getItem(STORAGE_KEYS.nextWorkout);
         if (cached) {
           const parsed = JSON.parse(cached);
@@ -2161,26 +2220,36 @@
     async function submitWorkout() {
       const payload = collectWorkoutPayload();
       saveDraftLocal();
+      const reqGen = state.authGeneration;
       try {
         setSyncStatus('Отправка в таблицу...', 'warn');
         const res = await callApi('saveWorkout', payload);
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         localStorage.removeItem(STORAGE_KEYS.draft);
         setSyncStatus('Сохранено и пересчитано', 'ok');
         logMsg(`Тренировка сохранена. Обновлено строк: ${res.updatedRows}, столбцов факта: ${res.factColumnsCount}.`);
         await loadNextWorkout();
       } catch (err) {
+        if (reqGen !== state.authGeneration) return;
         setSyncStatus('Ошибка сохранения (черновик сохранён)', 'warn');
         logMsg('Ошибка сохранения тренировки: ' + err.message);
       }
     }
 
     async function loadAnalytics() {
+      if (!isLoggedIn()) {
+        logMsg('Вход не выполнен — загрузка аналитики пропущена.');
+        return;
+      }
+      const reqGen = state.authGeneration;
       try {
         const res = await callApi('analytics');
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         localStorage.setItem(STORAGE_KEYS.analytics, JSON.stringify(res));
         renderAnalytics(res);
         logMsg('Аналитика обновлена.');
       } catch (err) {
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         const cached = localStorage.getItem(STORAGE_KEYS.analytics);
         if (cached) {
           renderAnalytics(JSON.parse(cached));
@@ -2218,8 +2287,14 @@
     }
 
     async function loadProfile() {
+      if (!isLoggedIn()) {
+        logMsg('Вход не выполнен — загрузка профиля пропущена.');
+        return;
+      }
+      const reqGen = state.authGeneration;
       try {
         const res = await callApi('getProfile');
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         const p = res.profile || {};
         if (p['Имя пользователя']) {
           state.username = String(p['Имя пользователя']).trim();
@@ -2234,11 +2309,16 @@
         }
         logMsg('Профиль загружен из таблицы.');
       } catch (err) {
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         logMsg('Ошибка загрузки профиля: ' + err.message);
       }
     }
 
     async function saveProfile() {
+      if (!isLoggedIn()) {
+        logMsg('Сначала выполните вход в профиль.');
+        return;
+      }
       try {
         const profileObj = {
           'Рост': document.getElementById('profHeight').value,
@@ -2254,6 +2334,10 @@
     }
 
     async function saveStrategy() {
+      if (!isLoggedIn()) {
+        logMsg('Сначала выполните вход в профиль.');
+        return;
+      }
       try {
         saveStrategyBuilderState();
         setSyncStatus('Сохранение стратегии...', 'warn');
@@ -2378,6 +2462,7 @@
     document.getElementById('btnHeaderAuth').addEventListener('click', () => {
       if (isLoggedIn()) {
         saveStrategyBuilderState();
+        state.authGeneration += 1;
         state.username = '';
         state.password = '';
         state.token = '';
@@ -2385,6 +2470,7 @@
         state.spreadsheetUrl = '';
         saveSession();
         clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
         resetStrategyStateToEmpty(false);
         setSyncStatus('Вышли из профиля', '');
         logMsg('Сессия очищена.');
@@ -2393,16 +2479,25 @@
       }
     });
 
+    document.getElementById('modalUsernameInput').addEventListener('input', () => setAuthModalError(''));
+    document.getElementById('modalPasswordInput').addEventListener('input', () => setAuthModalError(''));
+
     document.getElementById('btnModalLogin').addEventListener('click', async () => {
+      setAuthModalError('');
+      const u = document.getElementById('modalUsernameInput').value.trim();
+      const p = document.getElementById('modalPasswordInput').value.trim();
+      if (!u) {
+        const msg = 'Введите имя пользователя (логин).';
+        setAuthModalError(msg);
+        logMsg(msg);
+        document.getElementById('modalUsernameInput').focus();
+        return;
+      }
+      setAuthButtonsLoading(true);
+      const reqGen = ++state.authGeneration;
       try {
-        const u = document.getElementById('modalUsernameInput').value.trim();
-        const p = document.getElementById('modalPasswordInput').value.trim();
-        if (!u) {
-          logMsg('Введите имя пользователя.');
-          document.getElementById('modalUsernameInput').focus();
-          return;
-        }
         const res = await callApi('login', {}, { username: u, password: p, token: '' });
+        if (reqGen !== state.authGeneration) return;
         state.apiUrl = WEB_APP_URL;
         state.username = res.user.username;
         state.password = p;
@@ -2411,30 +2506,42 @@
         state.spreadsheetUrl = res.user.spreadsheetUrl;
         saveSession();
         clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
         loadStrategyBuilderState();
         if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
           applyServerStrategyState(res.strategy);
         }
+        setAuthModalError('');
         closeModal('authModal');
         setSyncStatus('Авторизован', 'ok');
         logMsg(`Вход выполнен: ${state.username}`);
         await loadNextWorkout();
         await loadProfile();
       } catch (err) {
-        logMsg('Ошибка входа: ' + err.message);
+        const msg = err && err.message ? err.message : 'Ошибка входа';
+        setAuthModalError(msg);
+        logMsg('Ошибка входа: ' + msg);
+      } finally {
+        setAuthButtonsLoading(false);
       }
     });
 
     document.getElementById('btnModalRegister').addEventListener('click', async () => {
+      setAuthModalError('');
+      const u = document.getElementById('modalUsernameInput').value.trim();
+      const p = document.getElementById('modalPasswordInput').value.trim();
+      if (!u) {
+        const msg = 'Введите имя пользователя (логин) для регистрации.';
+        setAuthModalError(msg);
+        logMsg(msg);
+        document.getElementById('modalUsernameInput').focus();
+        return;
+      }
+      setAuthButtonsLoading(true);
+      const reqGen = ++state.authGeneration;
       try {
-        const u = document.getElementById('modalUsernameInput').value.trim();
-        const p = document.getElementById('modalPasswordInput').value.trim();
-        if (!u) {
-          logMsg('Введите имя пользователя для регистрации.');
-          document.getElementById('modalUsernameInput').focus();
-          return;
-        }
         const res = await callApi('createUser', {}, { username: u, password: p, token: '' });
+        if (reqGen !== state.authGeneration) return;
         state.apiUrl = WEB_APP_URL;
         state.username = res.user.username;
         state.password = p;
@@ -2443,14 +2550,20 @@
         state.spreadsheetUrl = res.user.spreadsheetUrl;
         saveSession();
         clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
         resetStrategyStateToEmpty(true);
+        setAuthModalError('');
         closeModal('authModal');
         setSyncStatus('Профиль создан', 'ok');
         logMsg(`Создан профиль ${state.username} и скопирована таблица. Блок «Стратегия и цели» пуст.`);
         await loadNextWorkout();
         await loadProfile();
       } catch (err) {
-        logMsg('Ошибка регистрации: ' + err.message);
+        const msg = err && err.message ? err.message : 'Ошибка регистрации';
+        setAuthModalError(msg);
+        logMsg('Ошибка регистрации: ' + msg);
+      } finally {
+        setAuthButtonsLoading(false);
       }
     });
 
@@ -2577,22 +2690,27 @@
     loadSession();
     loadStrategyBuilderState();
 
-    const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout);
-    if (cachedNext) {
-      const parsedNext = JSON.parse(cachedNext);
-      state.workoutData = parsedNext;
-      renderExercises(parsedNext);
-      setSyncStatus('Загружен кэш', 'ok');
-    }
-
-    if (state.token && WEB_APP_URL) {
-      loadNextWorkout();
+    if (isLoggedIn()) {
+      const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout);
+      if (cachedNext) {
+        const parsedNext = JSON.parse(cachedNext);
+        state.workoutData = parsedNext;
+        renderExercises(parsedNext);
+        setSyncStatus('Загружен кэш', 'ok');
+      }
+      if (WEB_APP_URL) {
+        loadNextWorkout();
+        loadProfile();
+      }
+    } else {
+      clearWorkoutAndAnalyticsUi();
+      resetStrategyStateToEmpty(false);
     }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.15).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.16).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
