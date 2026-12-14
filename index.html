@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.7</title>
+  <title>Дневник тренировок — v2.8</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -367,11 +367,17 @@
       background: var(--surface-2);
     }
 
+    .split-session-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
     .days-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 2px;
     }
 
     .day-chip {
@@ -531,7 +537,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.7</span>
+        <span class="badge">v2.8</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -642,7 +648,7 @@
                 <h3 style="margin: 0;">Стратегия</h3>
                 <button id="btnStrategyHelp" type="button" class="help-btn" title="Что такое стратегия" aria-label="Что такое стратегия">?</button>
               </div>
-              <span id="splitBadge" class="badge">Сплит: 3 тренировки (А, Б, В)</span>
+              <span id="splitBadge" class="badge">Сплит: 3 тр. (А, Б, В)</span>
             </div>
 
             <div class="row" style="margin-bottom: 14px;">
@@ -663,7 +669,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.7 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.8 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -716,7 +722,7 @@
       <div class="hint-box">
         Укажите количество тренировок в сплите. Для каждой тренировки можно изменить название (по умолчанию <strong>«Тренировка А»</strong>, <strong>«Тренировка Б»</strong> и т. д.), отметить день недели (необязательно) и/или указать сколько <strong>дней отдыха после тренировки</strong> должно быть (необязательно — удобно для циклов не равных 7 дням).
       </div>
-      <label style="max-width: 260px; margin-bottom: 12px;">
+      <label style="margin-bottom: 12px;">
         Количество тренировок в сплите
         <input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" />
       </label>
@@ -834,7 +840,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.7';
+    const APP_VERSION = '2.8';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
 
     const WEEKDAYS = [
@@ -848,11 +854,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_7',
-      draft: 'workout_pwa_draft_v2_7',
-      nextWorkout: 'workout_pwa_next_v2_7',
-      analytics: 'workout_pwa_analytics_v2_7',
-      strategyBuilder: 'workout_pwa_strategy_builder_v2_7'
+      session: 'workout_pwa_session_v2_8',
+      draft: 'workout_pwa_draft_v2_8',
+      nextWorkout: 'workout_pwa_next_v2_8',
+      analytics: 'workout_pwa_analytics_v2_8',
+      strategyBuilder: 'workout_pwa_strategy_builder_v2_8'
     };
 
     const state = {
@@ -987,7 +993,7 @@
 
     function loadStrategyBuilderState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.strategyBuilder);
+        const raw = localStorage.getItem(STORAGE_KEYS.strategyBuilder) || localStorage.getItem('workout_pwa_strategy_builder_v2_7');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.splitSessions) && parsed.splitSessions.length > 0) {
@@ -1248,18 +1254,20 @@
         }).join('');
 
         rowDiv.innerHTML = `
-          <div class="grid-2" style="margin-bottom: 8px;">
+          <div class="split-session-stack">
             <label>
               Название тренировки
               <input type="text" data-session-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="${defaultWorkoutTitle(i)}" />
             </label>
             <label>
-              Дней отдыха после тренировки (необязательно)
+              Дней отдыха после тренировки
               <input type="number" min="0" max="30" step="1" data-session-rest value="${String(restVal).replace(/"/g, '&quot;')}" placeholder="например: 2" />
             </label>
+            <div>
+              <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 4px;">День недели</div>
+              <div class="days-row">${chipsHtml}</div>
+            </div>
           </div>
-          <div style="font-size: 0.78rem; color: var(--muted);">День недели (необязательно):</div>
-          <div class="days-row">${chipsHtml}</div>
         `;
         container.appendChild(rowDiv);
       }
@@ -1445,7 +1453,7 @@
 
     function loadSession() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.session);
+        const raw = localStorage.getItem(STORAGE_KEYS.session) || localStorage.getItem('workout_pwa_session_v2_7');
         if (!raw) return;
         const parsed = JSON.parse(raw);
         Object.assign(state, parsed);
@@ -1851,7 +1859,7 @@
     loadSession();
     loadStrategyBuilderState();
 
-    const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout);
+    const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout) || localStorage.getItem('workout_pwa_next_v2_7');
     if (cachedNext) {
       const parsedNext = JSON.parse(cachedNext);
       state.workoutData = parsedNext;
@@ -1866,7 +1874,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.7).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.8).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
