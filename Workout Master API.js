@@ -1,0 +1,1010 @@
+const CONFIG = {
+  USERS_SHEET_NAME: 'Пользователи',
+  SERVICE_SHEET_NAME: 'Служебный',
+  USER_PROFILE_SHEET_NAME: 'Пользователь',
+  STRATEGY_SHEET_NAME: 'стратегия',
+  WORKOUTS_SHEET_NAME: 'данные тренировок'
+};
+
+const USER_REGISTRY_HEADERS = [
+  'Имя пользователя',
+  'Пароль',
+  'статус',
+  'spreadsheet_id',
+  'spreadsheet_url',
+  'token',
+  'created_at',
+  'last_seen',
+  'notes'
+];
+
+function doGet(e) {
+  return handleRequest(e, 'GET');
+}
+
+function doPost(e) {
+  return handleRequest(e, 'POST');
+}
+
+function handleRequest(e, method) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+
+  try {
+    const params = parseRequestParams(e, method);
+    const action = String(params.action || '').trim();
+
+    if (!action) {
+      return jsonResponse({ ok: false, error: 'Не указан параметр action' });
+    }
+
+    if (action === 'createUser') {
+      const result = createUserProfile(params);
+      return jsonResponse({ ok: true, ...result });
+    }
+
+    if (action === 'login') {
+      const auth = authenticateUser(params, false);
+      updateLastSeen(auth.rowIndex);
+      return jsonResponse({
+        ok: true,
+        user: {
+          username: auth.username,
+          token: auth.token,
+          spreadsheetId: auth.spreadsheetId,
+          spreadsheetUrl: auth.spreadsheetUrl
+        }
+      });
+    }
+
+    const auth = authenticateUser(params, true);
+    updateLastSeen(auth.rowIndex);
+
+    if (!auth.spreadsheetId) {
+      return jsonResponse({ ok: false, error: 'У пользователя не привязана таблица' });
+    }
+
+    const userSpreadsheet = SpreadsheetApp.openById(auth.spreadsheetId);
+
+    switch (action) {
+      case 'getProfile': {
+        const profile = readUserProfileSheet(userSpreadsheet);
+        return jsonResponse({ ok: true, user: auth.username, profile });
+      }
+      case 'updateProfile': {
+        const profile = updateUserProfileSheet(userSpreadsheet, params.profile || params);
+        return jsonResponse({ ok: true, user: auth.username, profile });
+      }
+      case 'saveStrategy': {
+        const data = handleSaveStrategy(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, ...data });
+      }
+      case 'nextWorkout': {
+        const data = handleNextWorkout(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, ...data });
+      }
+      case 'analytics': {
+        const data = handleAnalytics(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, ...data });
+      }
+      case 'saveWorkout': {
+        const data = handleSaveWorkout(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, ...data });
+      }
+      default:
+        return jsonResponse({ ok: false, error: 'Неизвестное действие: ' + action });
+    }
+  } catch (err) {
+    return jsonResponse({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function parseRequestParams(e, method) {
+  const query = (e && e.parameter) ? e.parameter : {};
+  let body = {};
+
+  if (method === 'POST' && e && e.postData && e.postData.contents) {
+    const raw = e.postData.contents.trim();
+    if (raw.startsWith('{')) {
+      body = JSON.parse(raw);
+    }
+  }
+
+  return Object.assign({}, query, body);
+}
+
+function getServiceSettings() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const serviceSheet = ss.getSheetByName(CONFIG.SERVICE_SHEET_NAME);
+  if (!serviceSheet) {
+    throw new Error('Не найден лист "' + CONFIG.SERVICE_SHEET_NAME + '"');
+  }
+
+  const lastRow = serviceSheet.getLastRow();
+  if (lastRow < 1) {
+    throw new Error('Лист "' + CONFIG.SERVICE_SHEET_NAME + '" пуст');
+  }
+
+  const rows = serviceSheet.getRange(1, 1, lastRow, 2).getValues();
+  let targetFolderId = '';
+  let templateSpreadsheetId = '';
+
+  rows.forEach(r => {
+    const key = String(r[0] || '').trim().toLowerCase();
+    const val = extractDriveId(String(r[1] || '').trim());
+    if (key.includes('папк')) {
+      targetFolderId = val;
+    } else if (key.includes('шаблон')) {
+      templateSpreadsheetId = val;
+    }
+  });
+
+  if (!templateSpreadsheetId) {
+    throw new Error('На листе "Служебный" не указан ID эталонной таблицы');
+  }
+
+  return { targetFolderId, templateSpreadsheetId };
+}
+
+function extractDriveId(value) {
+  if (!value) return '';
+  const match = value.match(/[-\w]{25,}/);
+  return match ? match[0] : value;
+}
+
+function getUsersSheetAndMap() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(CONFIG.USERS_SHEET_NAME) || ss.getSheets()[0];
+
+  const lastCol = Math.max(sheet.getLastColumn(), USER_REGISTRY_HEADERS.length);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+
+  const colIndex = {};
+  headers.forEach((h, i) => {
+    if (h) colIndex[h] = i + 1;
+  });
+
+  return { sheet, colIndex };
+}
+
+function createUserProfile(params) {
+  const username = String(params.username || params.user || '').trim();
+  const password = String(params.password || '').trim();
+  const notes = String(params.notes || '').trim();
+
+  if (!username) {
+    throw new Error('Укажите имя пользователя');
+  }
+
+  const { targetFolderId, templateSpreadsheetId } = getServiceSettings();
+  const { sheet, colIndex } = getUsersSheetAndMap();
+  const lastRow = sheet.getLastRow();
+
+  if (lastRow >= 2) {
+    const existingNames = sheet
+      .getRange(2, colIndex['Имя пользователя'], lastRow - 1, 1)
+      .getValues()
+      .flat()
+      .map(v => String(v || '').trim().toLowerCase());
+
+    if (existingNames.indexOf(username.toLowerCase()) !== -1) {
+      throw new Error('Пользователь с таким именем уже существует');
+    }
+  }
+
+  const templateFile = DriveApp.getFileById(templateSpreadsheetId);
+  const newFileName = 'Тренировки — ' + username;
+  const copiedFile = templateFile.makeCopy(newFileName);
+
+  if (targetFolderId) {
+    const targetFolder = DriveApp.getFolderById(targetFolderId);
+    copiedFile.moveTo(targetFolder);
+  }
+
+  const newSpreadsheetId = copiedFile.getId();
+  const newSpreadsheetUrl = copiedFile.getUrl();
+  const token = Utilities.getUuid().replace(/-/g, '');
+  const nowIso = new Date().toISOString();
+
+  const userRecord = {
+    'Имя пользователя': username,
+    'Пароль': password,
+    'статус': true,
+    'spreadsheet_id': newSpreadsheetId,
+    'spreadsheet_url': newSpreadsheetUrl,
+    'token': token,
+    'created_at': nowIso,
+    'last_seen': nowIso,
+    'notes': notes
+  };
+
+  const newRow = lastRow + 1;
+  const rowValues = new Array(sheet.getLastColumn()).fill('');
+  Object.keys(userRecord).forEach(key => {
+    if (colIndex[key]) {
+      rowValues[colIndex[key] - 1] = userRecord[key];
+    }
+  });
+  sheet.getRange(newRow, 1, 1, rowValues.length).setValues([rowValues]);
+
+  const userSpreadsheet = SpreadsheetApp.openById(newSpreadsheetId);
+  fillUserSheetInPersonalSpreadsheet(userSpreadsheet, userRecord);
+
+  SpreadsheetApp.flush();
+
+  return {
+    user: {
+      username,
+      token,
+      spreadsheetId: newSpreadsheetId,
+      spreadsheetUrl: newSpreadsheetUrl
+    }
+  };
+}
+
+function fillUserSheetInPersonalSpreadsheet(userSpreadsheet, recordMap) {
+  const profileSheet = userSpreadsheet.getSheetByName(CONFIG.USER_PROFILE_SHEET_NAME);
+  if (!profileSheet) return;
+
+  const lastRow = Math.max(profileSheet.getLastRow(), 1);
+  const keys = profileSheet.getRange(1, 1, lastRow, 1).getValues().flat().map(v => String(v || '').trim());
+
+  keys.forEach((key, idx) => {
+    if (Object.prototype.hasOwnProperty.call(recordMap, key)) {
+      profileSheet.getRange(idx + 1, 2).setValue(recordMap[key]);
+    }
+  });
+}
+
+function readUserProfileSheet(userSpreadsheet) {
+  const profileSheet = userSpreadsheet.getSheetByName(CONFIG.USER_PROFILE_SHEET_NAME);
+  if (!profileSheet) return {};
+
+  const lastRow = profileSheet.getLastRow();
+  if (lastRow < 1) return {};
+
+  const rows = profileSheet.getRange(1, 1, lastRow, 2).getValues();
+  const profile = {};
+  rows.forEach(r => {
+    const key = String(r[0] || '').trim();
+    if (key) profile[key] = r[1];
+  });
+  return profile;
+}
+
+function updateUserProfileSheet(userSpreadsheet, incomingProfile) {
+  const profileSheet = userSpreadsheet.getSheetByName(CONFIG.USER_PROFILE_SHEET_NAME);
+  if (!profileSheet) {
+    throw new Error('Лист "' + CONFIG.USER_PROFILE_SHEET_NAME + '" не найден');
+  }
+
+  const protectedKeys = new Set([
+    'Имя пользователя',
+    'Пароль',
+    'статус',
+    'spreadsheet_id',
+    'spreadsheet_url',
+    'token',
+    'created_at',
+    'last_seen'
+  ]);
+
+  const lastRow = Math.max(profileSheet.getLastRow(), 1);
+  const existingKeys = profileSheet.getRange(1, 1, lastRow, 1).getValues().flat().map(v => String(v || '').trim());
+
+  Object.keys(incomingProfile || {}).forEach(key => {
+    const cleanKey = String(key || '').trim();
+    if (!cleanKey || cleanKey === 'action' || cleanKey === 'user' || cleanKey === 'username' || cleanKey === 'token') return;
+    if (protectedKeys.has(cleanKey)) return;
+
+    const rowIdx = existingKeys.indexOf(cleanKey);
+    if (rowIdx !== -1) {
+      profileSheet.getRange(rowIdx + 1, 2).setValue(incomingProfile[key]);
+    } else {
+      const nextRow = profileSheet.getLastRow() + 1;
+      profileSheet.getRange(nextRow, 1, 1, 2).setValues([[cleanKey, incomingProfile[key]]]);
+      existingKeys.push(cleanKey);
+    }
+  });
+
+  SpreadsheetApp.flush();
+  return readUserProfileSheet(userSpreadsheet);
+}
+
+function syncFactSetColumns(userSpreadsheet, targetSetsCount) {
+  const workoutsSheet = userSpreadsheet.getSheetByName(CONFIG.WORKOUTS_SHEET_NAME);
+  if (!workoutsSheet) {
+    throw new Error('Лист "' + CONFIG.WORKOUTS_SHEET_NAME + '" не найден');
+  }
+
+  const neededSets = Math.max(parseInt(targetSetsCount, 10) || 1, 1);
+  let lastCol = Math.max(workoutsSheet.getLastColumn(), 1);
+  const headers = workoutsSheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+
+  let maxExistingSet = 0;
+  headers.forEach(h => {
+    const m = h.match(/^факт\s+подход\s+(\d+)$/i);
+    if (m) {
+      const num = parseInt(m[1], 10);
+      if (num > maxExistingSet) maxExistingSet = num;
+    }
+  });
+
+  if (neededSets <= maxExistingSet) {
+    return maxExistingSet;
+  }
+
+  for (let setNum = maxExistingSet + 1; setNum <= neededSets; setNum++) {
+    const newColIndex = workoutsSheet.getLastColumn() + 1;
+    if (newColIndex > workoutsSheet.getMaxColumns()) {
+      workoutsSheet.insertColumnAfter(workoutsSheet.getMaxColumns());
+    }
+    workoutsSheet.getRange(1, newColIndex).setValue('факт подход ' + setNum);
+  }
+
+  SpreadsheetApp.flush();
+  return neededSets;
+}
+
+function handleSaveStrategy(userSpreadsheet, params, auth) {
+  const strategySheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
+  if (!strategySheet) {
+    throw new Error('Лист "' + CONFIG.STRATEGY_SHEET_NAME + '" не найден');
+  }
+
+  const rows = Array.isArray(params.rows) ? params.rows : [];
+  let maxSetsInStrategy = 1;
+
+  if (rows.length > 0) {
+    const lastCol = strategySheet.getLastColumn();
+    const headers = strategySheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+
+    if (strategySheet.getLastRow() > 1) {
+      strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).clearContent();
+    }
+
+    const formattedRows = rows.map(item => {
+      const startSets = parseInt(item['Старт подходов'], 10) || 0;
+      const targetSets = parseInt(item['Цель подходов'], 10) || 0;
+      maxSetsInStrategy = Math.max(maxSetsInStrategy, startSets, targetSets, 1);
+
+      return headers.map(h => (item[h] !== undefined ? item[h] : ''));
+    });
+
+    strategySheet.getRange(2, 1, formattedRows.length, lastCol).setValues(formattedRows);
+  }
+
+  const totalFactSetColumns = syncFactSetColumns(userSpreadsheet, maxSetsInStrategy);
+
+  return {
+    user: auth.username,
+    savedRows: rows.length,
+    factSetColumns: totalFactSetColumns
+  };
+}
+
+function authenticateUser(params, requireToken) {
+  const username = String(params.username || params.user || '').trim();
+  const password = String(params.password || '').trim();
+  const token = String(params.token || '').trim();
+
+  if (!username) {
+    throw new Error('Не передан логин пользователя');
+  }
+
+  const { sheet, colIndex } = getUsersSheetAndMap();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    throw new Error('Таблица пользователей пуста');
+  }
+
+  const data = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getValues();
+
+  for (let i = 0; i < data.length; i++) {
+    const row = data[i];
+    const rowUser = String(row[colIndex['Имя пользователя'] - 1] || '').trim();
+    if (rowUser.toLowerCase() !== username.toLowerCase()) continue;
+
+    const statusVal = row[colIndex['статус'] - 1];
+    const isActive =
+      statusVal === true ||
+      String(statusVal).trim().toUpperCase() === 'TRUE' ||
+      String(statusVal).trim().toLowerCase() === 'active';
+
+    if (!isActive) {
+      throw new Error('Пользователь отключён');
+    }
+
+    const rowPass = String(row[colIndex['Пароль'] - 1] || '').trim();
+    const rowToken = String(row[colIndex['token'] - 1] || '').trim();
+
+    if (requireToken) {
+      const tokenOk = token && rowToken && token === rowToken;
+      const passOk = !token && password !== '' && password === rowPass;
+      if (!tokenOk && !passOk) {
+        throw new Error('Ошибка авторизации: неверный токен или пароль');
+      }
+    } else {
+      if (password !== rowPass) {
+        throw new Error('Неверный пароль');
+      }
+    }
+
+    return {
+      rowIndex: i + 2,
+      username: rowUser,
+      token: rowToken,
+      spreadsheetId: String(row[colIndex['spreadsheet_id'] - 1] || '').trim(),
+      spreadsheetUrl: String(row[colIndex['spreadsheet_url'] - 1] || '').trim()
+    };
+  }
+
+  throw new Error('Пользователь не найден');
+}
+
+function updateLastSeen(rowIndex) {
+  const { sheet, colIndex } = getUsersSheetAndMap();
+  if (colIndex['last_seen']) {
+    sheet.getRange(rowIndex, colIndex['last_seen']).setValue(new Date().toISOString());
+  }
+}
+
+function normalizeHeader(name) {
+  return String(name || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function buildHeaderIndexMap(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const rawHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  const map = {};
+  rawHeaders.forEach((h, idx) => {
+    const norm = normalizeHeader(h);
+    if (norm) map[norm] = idx + 1;
+  });
+  return { rawHeaders, map };
+}
+
+function getFactSetColumnsMap(workoutsSheet) {
+  const { rawHeaders } = buildHeaderIndexMap(workoutsSheet);
+  const result = [];
+
+  rawHeaders.forEach((h, idx) => {
+    const clean = String(h || '').replace(/\s+/g, ' ').trim();
+    const match = clean.match(/^факт\s+подход\s+(\d+)$/i);
+    if (match) {
+      result.push({
+        setNumber: parseInt(match[1], 10),
+        colIndex: idx + 1,
+        header: clean
+      });
+    }
+  });
+
+  result.sort((a, b) => a.setNumber - b.setNumber);
+  return result;
+}
+
+function findCol(map, candidates) {
+  for (let i = 0; i < candidates.length; i++) {
+    const key = normalizeHeader(candidates[i]);
+    if (map[key]) return map[key];
+  }
+  return null;
+}
+
+function formatDateRu(val) {
+  if (!val) return '';
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    const tz = Session.getScriptTimeZone() || 'Europe/Minsk';
+    return Utilities.formatDate(val, tz, 'dd.MM.yyyy');
+  }
+  return String(val).trim();
+}
+
+function parseNumberOrNull(val) {
+  if (val === '' || val === null || val === undefined) return null;
+  const num = Number(String(val).replace(',', '.').trim());
+  return isNaN(num) ? null : num;
+}
+
+function loadStrategyLookup(userSpreadsheet) {
+  const sheet = userSpreadsheet.getSheetByName(CONFIG.STRATEGY_SHEET_NAME);
+  const byKey = {};
+  const allRows = [];
+
+  if (!sheet || sheet.getLastRow() < 2) {
+    return { byKey, allRows, maxSets: 1 };
+  }
+
+  const lastCol = sheet.getLastColumn();
+  const { map } = buildHeaderIndexMap(sheet);
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, lastCol).getValues();
+
+  const colWorkout = findCol(map, ['тренировка']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colStartWeight = findCol(map, ['старт вес', 'вес старт']);
+  const colStartSets = findCol(map, ['старт подходов', 'подходы старт']);
+  const colStartReps = findCol(map, ['старт повторений', 'повторения старт']);
+  const colStartRir = findCol(map, ['старт rir', 'rir старт']);
+  const colTargetWeight = findCol(map, ['цель вес', 'вес цель']);
+  const colTargetSets = findCol(map, ['цель подходов', 'подходы цель']);
+  const colTargetReps = findCol(map, ['цель повторений', 'повторения цель']);
+  const colTargetRir = findCol(map, ['цель rir', 'rir цель']);
+  const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
+  const colDeloadPeriod = findCol(map, ['период разгрузки']);
+  const colDeloadDepth = findCol(map, ['глубина разгрузки']);
+
+  let maxSets = 1;
+
+  rows.forEach((r, idx) => {
+    const workout = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const exercise = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    if (!exercise) return;
+
+    const startSets = parseNumberOrNull(colStartSets ? r[colStartSets - 1] : null) || 3;
+    const targetSets = parseNumberOrNull(colTargetSets ? r[colTargetSets - 1] : null) || startSets;
+    maxSets = Math.max(maxSets, startSets, targetSets, 1);
+
+    const entry = {
+      rowIndex: idx + 2,
+      workout,
+      exercise,
+      startWeight: parseNumberOrNull(colStartWeight ? r[colStartWeight - 1] : null),
+      startSets,
+      startReps: parseNumberOrNull(colStartReps ? r[colStartReps - 1] : null),
+      startRir: parseNumberOrNull(colStartRir ? r[colStartRir - 1] : null),
+      targetWeight: parseNumberOrNull(colTargetWeight ? r[colTargetWeight - 1] : null),
+      targetSets,
+      targetReps: parseNumberOrNull(colTargetReps ? r[colTargetReps - 1] : null),
+      targetRir: parseNumberOrNull(colTargetRir ? r[colTargetRir - 1] : null),
+      stepWeight: parseNumberOrNull(colStepWeight ? r[colStepWeight - 1] : null) || 2.5,
+      deloadPeriod: parseNumberOrNull(colDeloadPeriod ? r[colDeloadPeriod - 1] : null),
+      deloadDepth: String(colDeloadDepth ? r[colDeloadDepth - 1] || '' : '').trim()
+    };
+
+    allRows.push(entry);
+    byKey[(workout.toLowerCase() + '::' + exercise.toLowerCase())] = entry;
+    if (!byKey['::' + exercise.toLowerCase()]) {
+      byKey['::' + exercise.toLowerCase()] = entry;
+    }
+  });
+
+  return { byKey, allRows, maxSets };
+}
+
+function handleNextWorkout(userSpreadsheet, params, auth) {
+  const workoutsSheet = userSpreadsheet.getSheetByName(CONFIG.WORKOUTS_SHEET_NAME);
+  if (!workoutsSheet) {
+    throw new Error('Лист "' + CONFIG.WORKOUTS_SHEET_NAME + '" не найден');
+  }
+
+  const strategy = loadStrategyLookup(userSpreadsheet);
+  syncFactSetColumns(userSpreadsheet, strategy.maxSets);
+  const factCols = getFactSetColumnsMap(workoutsSheet);
+
+  const lastRow = workoutsSheet.getLastRow();
+  const { map } = buildHeaderIndexMap(workoutsSheet);
+
+  const colPlanDate = findCol(map, ['план дата']);
+  const colFactDate = findCol(map, ['факт дата']);
+  const colWorkout = findCol(map, ['тренировка']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colPlanWeight = findCol(map, ['план вес']);
+  const colPlanSets = findCol(map, ['план подходов']);
+  const colPlanReps = findCol(map, ['план повторений']);
+  const colPlanRir = findCol(map, ['план rir']);
+  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
+  const colCorrSets = findCol(map, ['коррект. план подходов', 'коррект план подходов']);
+  const colCorrReps = findCol(map, ['коррект. план повторений', 'коррект план повторений']);
+  const colCorrRir = findCol(map, ['коррект. план rir', 'коррект план rir']);
+  const colFactRir = findCol(map, ['факт rir']);
+
+  if (lastRow < 2) {
+    return {
+      user: auth.username,
+      workoutName: null,
+      planDate: '',
+      exercises: [],
+      factColumns: factCols.map(c => c.header)
+    };
+  }
+
+  const rows = workoutsSheet.getRange(2, 1, lastRow - 1, workoutsSheet.getLastColumn()).getValues();
+
+  const lastDoneByExercise = {};
+  rows.forEach(r => {
+    const ex = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const fDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+    const setsValues = factCols.map(fc => r[fc.colIndex - 1]);
+    const hasSets = setsValues.some(v => v !== '' && v !== null && v !== undefined);
+    if (ex && (fDate || hasSets)) {
+      lastDoneByExercise[ex.toLowerCase()] = {
+        factDate: fDate,
+        factRir: colFactRir ? r[colFactRir - 1] : '',
+        sets: setsValues.map(v => (v === '' || v === null || v === undefined ? '' : v))
+      };
+    }
+  });
+
+  let targetWorkoutName = '';
+  let targetPlanDate = '';
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const ex = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    if (!ex) continue;
+
+    const fDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+    const hasFactSets = factCols.some(fc => {
+      const val = r[fc.colIndex - 1];
+      return val !== '' && val !== null && val !== undefined;
+    });
+
+    if (!fDate && !hasFactSets) {
+      targetWorkoutName = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+      targetPlanDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+      break;
+    }
+  }
+
+  if (!targetWorkoutName) {
+    return {
+      user: auth.username,
+      workoutName: null,
+      planDate: '',
+      exercises: [],
+      factColumns: factCols.map(c => c.header),
+      completedAll: true
+    };
+  }
+
+  const exercises = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const wName = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const pDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+    const exName = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+
+    if (!exName) continue;
+    if (wName === targetWorkoutName && pDate === targetPlanDate) {
+      const strat =
+        strategy.byKey[wName.toLowerCase() + '::' + exName.toLowerCase()] ||
+        strategy.byKey['::' + exName.toLowerCase()] ||
+        null;
+
+      const planWeight = parseNumberOrNull(colPlanWeight ? r[colPlanWeight - 1] : null) ?? (strat ? strat.startWeight : null);
+      const planSets = parseNumberOrNull(colPlanSets ? r[colPlanSets - 1] : null) ?? (strat ? strat.startSets : 3);
+      const planReps = parseNumberOrNull(colPlanReps ? r[colPlanReps - 1] : null) ?? (strat ? strat.startReps : 8);
+      const planRir = parseNumberOrNull(colPlanRir ? r[colPlanRir - 1] : null) ?? (strat ? strat.startRir : 2);
+
+      const corrWeight = parseNumberOrNull(colCorrWeight ? r[colCorrWeight - 1] : null) ?? planWeight;
+      const corrSets = parseNumberOrNull(colCorrSets ? r[colCorrSets - 1] : null) ?? planSets;
+      const corrReps = parseNumberOrNull(colCorrReps ? r[colCorrReps - 1] : null) ?? planReps;
+      const corrRir = parseNumberOrNull(colCorrRir ? r[colCorrRir - 1] : null) ?? planRir;
+
+      const factSets = factCols.map(fc => {
+        const val = r[fc.colIndex - 1];
+        return {
+          setNumber: fc.setNumber,
+          header: fc.header,
+          value: (val === '' || val === null || val === undefined) ? '' : val
+        };
+      });
+
+      exercises.push({
+        rowIndex: i + 2,
+        workout: wName,
+        exercise: exName,
+        planDate: pDate,
+        factDate: colFactDate ? formatDateRu(r[colFactDate - 1]) : '',
+        plan: {
+          weight: planWeight,
+          sets: planSets,
+          reps: planReps,
+          rir: planRir
+        },
+        correctedPlan: {
+          weight: corrWeight,
+          sets: corrSets,
+          reps: corrReps,
+          rir: corrRir
+        },
+        factSets,
+        factRir: colFactRir ? r[colFactRir - 1] : '',
+        lastDone: lastDoneByExercise[exName.toLowerCase()] || null,
+        stepWeight: strat ? strat.stepWeight : 2.5
+      });
+    }
+  }
+
+  return {
+    user: auth.username,
+    workoutName: targetWorkoutName,
+    planDate: targetPlanDate,
+    exercises,
+    factColumns: factCols.map(c => c.header)
+  };
+}
+
+function handleSaveWorkout(userSpreadsheet, params, auth) {
+  const workoutsSheet = userSpreadsheet.getSheetByName(CONFIG.WORKOUTS_SHEET_NAME);
+  if (!workoutsSheet) {
+    throw new Error('Лист "' + CONFIG.WORKOUTS_SHEET_NAME + '" не найден');
+  }
+
+  const items = Array.isArray(params.exercises) ? params.exercises : (Array.isArray(params.rows) ? params.rows : []);
+  if (items.length === 0) {
+    throw new Error('Не переданы данные упражнений для сохранения');
+  }
+
+  const strategy = loadStrategyLookup(userSpreadsheet);
+
+  let maxSetsNeeded = strategy.maxSets || 1;
+  items.forEach(item => {
+    if (Array.isArray(item.factSets)) {
+      item.factSets.forEach((fs, idx) => {
+        const num = parseInt(fs && (fs.setNumber || fs.set || (idx + 1)), 10) || (idx + 1);
+        if (num > maxSetsNeeded) maxSetsNeeded = num;
+      });
+    } else if (item.sets && typeof item.sets === 'object') {
+      Object.keys(item.sets).forEach(k => {
+        const num = parseInt(k, 10);
+        if (!isNaN(num) && num > maxSetsNeeded) maxSetsNeeded = num;
+      });
+    }
+    const plannedSets = parseNumberOrNull(item.setsCount || item.planSets || item.corrSets);
+    if (plannedSets && plannedSets > maxSetsNeeded) {
+      maxSetsNeeded = plannedSets;
+    }
+  });
+
+  syncFactSetColumns(userSpreadsheet, maxSetsNeeded);
+
+  const { map } = buildHeaderIndexMap(workoutsSheet);
+  const factCols = getFactSetColumnsMap(workoutsSheet);
+  const factColBySetNum = {};
+  factCols.forEach(fc => {
+    factColBySetNum[fc.setNumber] = fc.colIndex;
+  });
+
+  const colFactDate = findCol(map, ['факт дата']);
+  const colWorkout = findCol(map, ['тренировка']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colPlanWeight = findCol(map, ['план вес']);
+  const colPlanSets = findCol(map, ['план подходов']);
+  const colPlanReps = findCol(map, ['план повторений']);
+  const colPlanRir = findCol(map, ['план rir']);
+  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
+  const colCorrSets = findCol(map, ['коррект. план подходов', 'коррект план подходов']);
+  const colCorrReps = findCol(map, ['коррект. план повторений', 'коррект план повторений']);
+  const colCorrRir = findCol(map, ['коррект. план rir', 'коррект план rir']);
+  const colFactRir = findCol(map, ['факт rir']);
+
+  const defaultFactDate = formatDateRu(params.factDate) || formatDateRu(new Date());
+  let updatedCount = 0;
+
+  items.forEach(item => {
+    const rowIndex = parseInt(item.rowIndex, 10);
+    if (!rowIndex || rowIndex < 2 || rowIndex > workoutsSheet.getMaxRows()) return;
+
+    const itemFactDate = formatDateRu(item.factDate) || defaultFactDate;
+    const factRirVal = item.factRir !== undefined && item.factRir !== '' ? parseNumberOrNull(item.factRir) : '';
+
+    if (colFactDate) {
+      workoutsSheet.getRange(rowIndex, colFactDate).setValue(itemFactDate);
+    }
+    if (colFactRir && factRirVal !== '') {
+      workoutsSheet.getRange(rowIndex, colFactRir).setValue(factRirVal);
+    }
+
+    const setValuesByNum = {};
+    if (Array.isArray(item.factSets)) {
+      item.factSets.forEach((fs, idx) => {
+        const sNum = parseInt(fs && (fs.setNumber || fs.set || (idx + 1)), 10) || (idx + 1);
+        const val = (typeof fs === 'object' && fs !== null) ? fs.value : fs;
+        setValuesByNum[sNum] = (val === undefined || val === null) ? '' : val;
+      });
+    } else if (item.sets && typeof item.sets === 'object') {
+      Object.keys(item.sets).forEach(k => {
+        const sNum = parseInt(k, 10);
+        if (!isNaN(sNum)) {
+          setValuesByNum[sNum] = item.sets[k];
+        }
+      });
+    }
+
+    Object.keys(setValuesByNum).forEach(numStr => {
+      const sNum = parseInt(numStr, 10);
+      const targetCol = factColBySetNum[sNum];
+      if (targetCol) {
+        const val = setValuesByNum[sNum];
+        workoutsSheet.getRange(rowIndex, targetCol).setValue(val === '' ? '' : parseNumberOrNull(val) ?? val);
+      }
+    });
+
+    const exName = colExercise ? String(workoutsSheet.getRange(rowIndex, colExercise).getValue() || '').trim() : String(item.exercise || '').trim();
+    const wName = colWorkout ? String(workoutsSheet.getRange(rowIndex, colWorkout).getValue() || '').trim() : String(item.workout || '').trim();
+    const strat =
+      strategy.byKey[wName.toLowerCase() + '::' + exName.toLowerCase()] ||
+      strategy.byKey['::' + exName.toLowerCase()] ||
+      null;
+
+    const currentWeight =
+      parseNumberOrNull(colCorrWeight ? workoutsSheet.getRange(rowIndex, colCorrWeight).getValue() : null) ??
+      parseNumberOrNull(colPlanWeight ? workoutsSheet.getRange(rowIndex, colPlanWeight).getValue() : null) ??
+      (strat ? strat.startWeight : 0) ?? 0;
+
+    const currentSets =
+      parseNumberOrNull(colCorrSets ? workoutsSheet.getRange(rowIndex, colCorrSets).getValue() : null) ??
+      parseNumberOrNull(colPlanSets ? workoutsSheet.getRange(rowIndex, colPlanSets).getValue() : null) ??
+      (strat ? strat.startSets : 3) ?? 3;
+
+    const currentReps =
+      parseNumberOrNull(colCorrReps ? workoutsSheet.getRange(rowIndex, colCorrReps).getValue() : null) ??
+      parseNumberOrNull(colPlanReps ? workoutsSheet.getRange(rowIndex, colPlanReps).getValue() : null) ??
+      (strat ? strat.startReps : 8) ?? 8;
+
+    const stepWeight = strat && strat.stepWeight ? strat.stepWeight : 2.5;
+    const numericReps = Object.values(setValuesByNum)
+      .map(v => parseNumberOrNull(v))
+      .filter(n => n !== null);
+    const minDoneReps = numericReps.length > 0 ? Math.min.apply(null, numericReps) : currentReps;
+
+    let nextWeight = currentWeight;
+    let nextReps = currentReps;
+    let nextRir = factRirVal !== '' && factRirVal !== null ? factRirVal : 2;
+
+    if (factRirVal !== '' && factRirVal !== null) {
+      if (factRirVal > 2) {
+        if (strat && strat.targetReps && currentReps < strat.targetReps) {
+          nextReps = currentReps + 1;
+        } else {
+          nextWeight = Number((currentWeight + stepWeight).toFixed(2));
+        }
+        nextRir = 2;
+      } else if (factRirVal < 2) {
+        if (minDoneReps < currentReps && currentReps > 4) {
+          nextReps = Math.max(4, minDoneReps);
+        } else if (currentWeight > stepWeight) {
+          nextWeight = Number(Math.max(0, currentWeight - stepWeight).toFixed(2));
+        }
+        nextRir = 2;
+      } else {
+        nextRir = 2;
+      }
+    }
+
+    if (colCorrWeight) workoutsSheet.getRange(rowIndex, colCorrWeight).setValue(nextWeight);
+    if (colCorrSets) workoutsSheet.getRange(rowIndex, colCorrSets).setValue(currentSets);
+    if (colCorrReps) workoutsSheet.getRange(rowIndex, colCorrReps).setValue(nextReps);
+    if (colCorrRir) workoutsSheet.getRange(rowIndex, colCorrRir).setValue(nextRir);
+
+    updatedCount++;
+  });
+
+  SpreadsheetApp.flush();
+
+  return {
+    user: auth.username,
+    saved: true,
+    updatedRows: updatedCount,
+    factColumnsCount: factCols.length
+  };
+}
+
+function handleAnalytics(userSpreadsheet, params, auth) {
+  const workoutsSheet = userSpreadsheet.getSheetByName(CONFIG.WORKOUTS_SHEET_NAME);
+  if (!workoutsSheet) {
+    throw new Error('Лист "' + CONFIG.WORKOUTS_SHEET_NAME + '" не найден');
+  }
+
+  const factCols = getFactSetColumnsMap(workoutsSheet);
+  const lastRow = workoutsSheet.getLastRow();
+
+  if (lastRow < 2) {
+    return {
+      user: auth.username,
+      summary: { totalSessions: 0, totalEntries: 0, totalVolume: 0 },
+      byExercise: {},
+      sessions: []
+    };
+  }
+
+  const { map } = buildHeaderIndexMap(workoutsSheet);
+  const colPlanDate = findCol(map, ['план дата']);
+  const colFactDate = findCol(map, ['факт дата']);
+  const colWorkout = findCol(map, ['тренировка']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
+  const colPlanWeight = findCol(map, ['план вес']);
+  const colFactRir = findCol(map, ['факт rir']);
+
+  const rows = workoutsSheet.getRange(2, 1, lastRow - 1, workoutsSheet.getLastColumn()).getValues();
+  const byExercise = {};
+  const sessionMap = {};
+  let totalVolume = 0;
+  let totalEntries = 0;
+
+  rows.forEach(r => {
+    const exercise = colExercise ? String(r[colExercise - 1] || '').trim() : '';
+    const workout = colWorkout ? String(r[colWorkout - 1] || '').trim() : '';
+    const factDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+    const planDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+
+    const setReps = factCols.map(fc => {
+      const n = parseNumberOrNull(r[fc.colIndex - 1]);
+      return {
+        setNumber: fc.setNumber,
+        reps: n
+      };
+    });
+
+    const completedSets = setReps.filter(s => s.reps !== null && s.reps > 0);
+    if (!exercise || (!factDate && completedSets.length === 0)) return;
+
+    const weight =
+      parseNumberOrNull(colCorrWeight ? r[colCorrWeight - 1] : null) ??
+      parseNumberOrNull(colPlanWeight ? r[colPlanWeight - 1] : null) ?? 0;
+
+    const sumReps = completedSets.reduce((acc, s) => acc + s.reps, 0);
+    const volume = Number((weight * sumReps).toFixed(2));
+    const factRir = parseNumberOrNull(colFactRir ? r[colFactRir - 1] : null);
+    const dateLabel = factDate || planDate;
+
+    totalEntries++;
+    totalVolume = Number((totalVolume + volume).toFixed(2));
+
+    if (!byExercise[exercise]) {
+      byExercise[exercise] = [];
+    }
+    byExercise[exercise].push({
+      date: dateLabel,
+      workout,
+      weight,
+      sets: setReps,
+      totalReps: sumReps,
+      volume,
+      rir: factRir
+    });
+
+    const sessionKey = dateLabel + '::' + workout;
+    if (!sessionMap[sessionKey]) {
+      sessionMap[sessionKey] = {
+        date: dateLabel,
+        workout,
+        exercisesCount: 0,
+        volume: 0
+      };
+    }
+    sessionMap[sessionKey].exercisesCount++;
+    sessionMap[sessionKey].volume = Number((sessionMap[sessionKey].volume + volume).toFixed(2));
+  });
+
+  const sessions = Object.keys(sessionMap).map(k => sessionMap[k]);
+
+  return {
+    user: auth.username,
+    factColumns: factCols.map(c => c.header),
+    summary: {
+      totalSessions: sessions.length,
+      totalEntries,
+      totalVolume
+    },
+    byExercise,
+    sessions
+  };
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}

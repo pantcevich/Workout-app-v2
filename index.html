@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Тренировка сегодня — v42</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-pill.ok {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.4);
+    }
+
+    .status-pill.warn {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 860px) {
+      .main-grid.two-col {
+        grid-template-columns: 1.35fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #052010;
+      border-color: var(--accent-2);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+
+    .exercise-item {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .exercise-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .meta-line {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .sets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .log-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .kpi-lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Тренировка сегодня</h1>
+        <span class="badge">PWA v42</span>
+        <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
+      </div>
+      <div class="row">
+        <span id="activeUserLabel" class="status-pill">Гость</span>
+        <button id="btnReloadWorkout" type="button">Обновить план</button>
+        <button id="btnLogout" type="button" class="danger hidden">Выйти</button>
+      </div>
+    </header>
+
+    <section id="authCard" class="card">
+      <h2>Подключение к аккаунту и Google Таблице</h2>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <label>
+          URL Web App (Google Apps Script)
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label>
+          Имя пользователя
+          <input id="usernameInput" type="text" placeholder="например: sasha" autocomplete="username" />
+        </label>
+        <label>
+          Пароль
+          <input id="passwordInput" type="password" placeholder="пароль" autocomplete="current-password" />
+        </label>
+      </div>
+      <div class="row">
+        <button id="btnLogin" type="button" class="primary">Войти</button>
+        <button id="btnCreateUser" type="button" class="success">Создать профиль и таблицу</button>
+        <button id="btnSaveApiOnly" type="button">Сохранить URL API</button>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
+      <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
+      <button type="button" class="tab-btn" data-tab="profile">Профиль и стратегия</button>
+    </div>
+
+    <div id="mainGrid" class="main-grid two-col">
+      <div>
+        <section id="tab-workout" class="card">
+          <div class="exercise-header">
+            <h2 style="margin: 0;">Текущая тренировка</h2>
+            <span id="workoutMeta" class="badge">План не загружен</span>
+          </div>
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <label>
+              Дата выполнения (факт)
+              <input id="factDateInput" type="date" />
+            </label>
+          </div>
+          <div id="exercisesContainer"></div>
+          <div class="row" style="margin-top: 12px;">
+            <button id="btnSaveDraft" type="button">Сохранить черновик локально</button>
+            <button id="btnSubmitWorkout" type="button" class="success">Сохранить тренировку и пересчитать план</button>
+          </div>
+        </section>
+
+        <section id="tab-analytics" class="card hidden">
+          <h2>Аналитика прогрессии</h2>
+          <div class="kpis">
+            <div class="kpi">
+              <div id="kpiSessions" class="kpi-val">0</div>
+              <div class="kpi-lbl">Тренировок</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiEntries" class="kpi-val">0</div>
+              <div class="kpi-lbl">Записей</div>
+            </div>
+            <div class="kpi">
+              <div id="kpiVolume" class="kpi-val">0</div>
+              <div class="kpi-lbl">Суммарный тоннаж</div>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom: 10px;">
+            <button id="btnLoadAnalytics" type="button" class="primary">Загрузить аналитику</button>
+          </div>
+          <div id="analyticsList"></div>
+        </section>
+
+        <section id="tab-profile" class="card hidden">
+          <h2>Профиль и стратегия</h2>
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <label>
+              Рост (см)
+              <input id="profHeight" type="number" step="0.1" />
+            </label>
+            <label>
+              Вес (кг)
+              <input id="profWeight" type="number" step="0.1" />
+            </label>
+            <label>
+              Цель / фаза
+              <input id="profGoal" type="text" placeholder="например: набор / поддержание" />
+            </label>
+            <label>
+              Заметки
+              <input id="profNotes" type="text" />
+            </label>
+          </div>
+          <div class="row" style="margin-bottom: 14px;">
+            <button id="btnLoadProfile" type="button">Загрузить профиль</button>
+            <button id="btnSaveProfile" type="button" class="primary">Сохранить профиль</button>
+          </div>
+          <label style="margin-bottom: 10px;">
+            Строки стратегии (JSON массив объектов для листа «стратегия»)
+            <textarea id="strategyJsonInput" rows="6" placeholder='[{"Тренировка":"А","Упражнение":"Жим лежа","Старт вес":50,"Старт подходов":3,"Старт повторений":8,"Шаг веса":2.5}]'></textarea>
+          </label>
+          <button id="btnSaveStrategy" type="button" class="success">Сохранить стратегию в таблицу</button>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card">
+          <h3>Журнал событий</h3>
+          <div id="logBox" class="log-box">Приложение готово к работе.</div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      session: 'workout_pwa_session_v42',
+      draft: 'workout_pwa_draft_v42',
+      nextWorkout: 'workout_pwa_next_v42',
+      analytics: 'workout_pwa_analytics_v42'
+    };
+
+    const state = {
+      apiUrl: '',
+      username: '',
+      password: '',
+      token: '',
+      spreadsheetId: '',
+      spreadsheetUrl: '',
+      workoutData: null
+    };
+
+    function logMsg(msg) {
+      const box = document.getElementById('logBox');
+      const now = new Date().toLocaleTimeString('ru-RU');
+      box.textContent = `[${now}] ${msg}
+` + box.textContent;
+    }
+
+    function setSyncStatus(text, type = '') {
+      const el = document.getElementById('syncStatus');
+      el.textContent = text;
+      el.className = 'status-pill ' + type;
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.session);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed);
+        document.getElementById('apiUrlInput').value = state.apiUrl || '';
+        document.getElementById('usernameInput').value = state.username || '';
+        updateAuthUi();
+      } catch (e) {
+        logMsg('Ошибка чтения локальной сессии: ' + e.message);
+      }
+    }
+
+    function saveSession() {
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({
+        apiUrl: state.apiUrl,
+        username: state.username,
+        password: state.password,
+        token: state.token,
+        spreadsheetId: state.spreadsheetId,
+        spreadsheetUrl: state.spreadsheetUrl
+      }));
+      updateAuthUi();
+    }
+
+    function updateAuthUi() {
+      const label = document.getElementById('activeUserLabel');
+      const logoutBtn = document.getElementById('btnLogout');
+      if (state.username && state.token) {
+        label.textContent = `Пользователь: ${state.username}`;
+        logoutBtn.classList.remove('hidden');
+      } else {
+        label.textContent = 'Гость';
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    async function callApi(action, payload = {}) {
+      const apiUrl = document.getElementById('apiUrlInput').value.trim() || state.apiUrl;
+      if (!apiUrl) {
+        throw new Error('Не указан URL Web App (Google Apps Script)');
+      }
+      state.apiUrl = apiUrl;
+
+      const body = Object.assign({
+        action,
+        username: state.username || document.getElementById('usernameInput').value.trim(),
+        password: state.password || document.getElementById('passwordInput').value.trim(),
+        token: state.token
+      }, payload);
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await response.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'Ошибка API');
+      }
+      return data;
+    }
+
+    function renderExercises(data) {
+      const container = document.getElementById('exercisesContainer');
+      const meta = document.getElementById('workoutMeta');
+      container.innerHTML = '';
+
+      if (!data || !Array.isArray(data.exercises) || data.exercises.length === 0) {
+        meta.textContent = data && data.completedAll ? 'Все плановые тренировки выполнены' : 'Нет упражнений для отображения';
+        container.innerHTML = '<div class="meta-line">Загрузите тренировку или проверьте лист «данные тренировок».</div>';
+        return;
+      }
+
+      meta.textContent = `${data.workoutName || 'Тренировка'} • план: ${data.planDate || 'без даты'}`;
+
+      const draftRaw = localStorage.getItem(STORAGE_KEYS.draft);
+      const draft = draftRaw ? JSON.parse(draftRaw) : {};
+
+      data.exercises.forEach((ex, idx) => {
+        const exDraft = (draft.exercises && draft.exercises[ex.rowIndex]) ? draft.exercises[ex.rowIndex] : null;
+        const planW = ex.correctedPlan && ex.correctedPlan.weight !== null ? ex.correctedPlan.weight : (ex.plan ? ex.plan.weight : '');
+        const planSets = ex.correctedPlan && ex.correctedPlan.sets ? ex.correctedPlan.sets : (ex.plan && ex.plan.sets ? ex.plan.sets : 3);
+        const planReps = ex.correctedPlan && ex.correctedPlan.reps !== null ? ex.correctedPlan.reps : (ex.plan ? ex.plan.reps : '');
+        const planRir = ex.correctedPlan && ex.correctedPlan.rir !== null ? ex.correctedPlan.rir : (ex.plan ? ex.plan.rir : 2);
+
+        const setsCount = Math.max(Number(planSets) || 3, (ex.factSets || []).length);
+        let setInputsHtml = '';
+
+        for (let s = 1; s <= setsCount; s++) {
+          const fromFact = (ex.factSets || []).find(f => Number(f.setNumber) === s);
+          const draftVal = exDraft && exDraft.sets && exDraft.sets[s] !== undefined ? exDraft.sets[s] : '';
+          const val = draftVal !== '' ? draftVal : (fromFact ? fromFact.value : '');
+          setInputsHtml += `
+            <label>
+              Подход ${s} (повт.)
+              <input type="number" step="1" min="0" data-row="${ex.rowIndex}" data-set="${s}" class="set-input" value="${val}" placeholder="${planReps || ''}" />
+            </label>
+          `;
+        }
+
+        const rirVal = exDraft && exDraft.factRir !== undefined && exDraft.factRir !== '' ? exDraft.factRir : (ex.factRir || planRir || 2);
+        const lastDoneText = ex.lastDone
+          ? `Прошлый факт (${ex.lastDone.factDate || '—'}): [${(ex.lastDone.sets || []).join(', ')}], RIR ${ex.lastDone.factRir || '—'}`
+          : 'Прошлый факт: нет данных';
+
+        const card = document.createElement('div');
+        card.className = 'exercise-item';
+        card.innerHTML = `
+          <div class="exercise-header">
+            <span class="exercise-title">${idx + 1}. ${ex.exercise}</span>
+            <span class="badge">Рабочий вес: ${planW ?? '—'} кг • Цель: ${planSets}×${planReps ?? '—'} @ RIR ${planRir}</span>
+          </div>
+          <div class="meta-line">${lastDoneText}</div>
+          <div class="sets-grid">${setInputsHtml}</div>
+          <div class="row">
+            <label style="max-width: 160px;">
+              Факт RIR
+              <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${rirVal}" />
+            </label>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function collectWorkoutPayload() {
+      const factDate = document.getElementById('factDateInput').value;
+      const byRow = {};
+
+      document.querySelectorAll('.set-input').forEach(inp => {
+        const rowIndex = inp.getAttribute('data-row');
+        const setNum = inp.getAttribute('data-set');
+        if (!byRow[rowIndex]) {
+          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factRir: '' };
+        }
+        byRow[rowIndex].sets[setNum] = inp.value;
+      });
+
+      document.querySelectorAll('.rir-input').forEach(inp => {
+        const rowIndex = inp.getAttribute('data-row');
+        if (!byRow[rowIndex]) {
+          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factRir: '' };
+        }
+        byRow[rowIndex].factRir = inp.value;
+      });
+
+      return {
+        factDate,
+        exercises: Object.values(byRow)
+      };
+    }
+
+    function saveDraftLocal() {
+      const payload = collectWorkoutPayload();
+      const mapByRow = {};
+      payload.exercises.forEach(item => {
+        mapByRow[item.rowIndex] = item;
+      });
+      localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify({
+        factDate: payload.factDate,
+        exercises: mapByRow
+      }));
+      setSyncStatus('Черновик сохранён локально', 'warn');
+      logMsg('Черновик тренировки сохранён в localStorage.');
+    }
+
+    async function loadNextWorkout() {
+      try {
+        const res = await callApi('nextWorkout');
+        state.workoutData = res;
+        localStorage.setItem(STORAGE_KEYS.nextWorkout, JSON.stringify(res));
+        renderExercises(res);
+        setSyncStatus('Синхронизировано с Google Таблицей', 'ok');
+        logMsg(`Загружена тренировка: ${res.workoutName || 'нет активных'} (упражнений: ${(res.exercises || []).length}).`);
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_KEYS.nextWorkout);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          state.workoutData = parsed;
+          renderExercises(parsed);
+          setSyncStatus('Оффлайн-кэш', 'warn');
+        }
+        logMsg('Ошибка загрузки тренировки: ' + err.message);
+      }
+    }
+
+    async function submitWorkout() {
+      const payload = collectWorkoutPayload();
+      saveDraftLocal();
+      try {
+        setSyncStatus('Отправка в таблицу...', 'warn');
+        const res = await callApi('saveWorkout', payload);
+        localStorage.removeItem(STORAGE_KEYS.draft);
+        setSyncStatus('Сохранено и пересчитано', 'ok');
+        logMsg(`Тренировка сохранена. Обновлено строк: ${res.updatedRows}, столбцов факта: ${res.factColumnsCount}.`);
+        await loadNextWorkout();
+      } catch (err) {
+        setSyncStatus('Ошибка сохранения (черновик сохранён)', 'warn');
+        logMsg('Ошибка сохранения тренировки: ' + err.message);
+      }
+    }
+
+    async function loadAnalytics() {
+      try {
+        const res = await callApi('analytics');
+        localStorage.setItem(STORAGE_KEYS.analytics, JSON.stringify(res));
+        renderAnalytics(res);
+        logMsg('Аналитика обновлена.');
+      } catch (err) {
+        const cached = localStorage.getItem(STORAGE_KEYS.analytics);
+        if (cached) {
+          renderAnalytics(JSON.parse(cached));
+        }
+        logMsg('Ошибка аналитики: ' + err.message);
+      }
+    }
+
+    function renderAnalytics(data) {
+      const summary = data.summary || {};
+      document.getElementById('kpiSessions').textContent = summary.totalSessions ?? 0;
+      document.getElementById('kpiEntries').textContent = summary.totalEntries ?? 0;
+      document.getElementById('kpiVolume').textContent = summary.totalVolume ?? 0;
+
+      const list = document.getElementById('analyticsList');
+      list.innerHTML = '';
+      const byEx = data.byExercise || {};
+      const keys = Object.keys(byEx);
+      if (keys.length === 0) {
+        list.innerHTML = '<div class="meta-line">Нет выполненных записей для аналитики.</div>';
+        return;
+      }
+
+      keys.forEach(exName => {
+        const records = byEx[exName];
+        const last = records[records.length - 1];
+        const item = document.createElement('div');
+        item.className = 'exercise-item';
+        item.innerHTML = `
+          <div class="exercise-title">${exName}</div>
+          <div class="meta-line">Записей: ${records.length} • Последний тоннаж: ${last.volume} (вес ${last.weight} кг, повт. ${last.totalReps})</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await callApi('getProfile');
+        const p = res.profile || {};
+        document.getElementById('profHeight').value = p['Рост'] || p['рост'] || '';
+        document.getElementById('profWeight').value = p['Вес'] || p['вес'] || '';
+        document.getElementById('profGoal').value = p['Цель'] || p['цель'] || '';
+        document.getElementById('profNotes').value = p['notes'] || '';
+        logMsg('Профиль загружен из таблицы.');
+      } catch (err) {
+        logMsg('Ошибка загрузки профиля: ' + err.message);
+      }
+    }
+
+    async function saveProfile() {
+      try {
+        const profileObj = {
+          'Рост': document.getElementById('profHeight').value,
+          'Вес': document.getElementById('profWeight').value,
+          'Цель': document.getElementById('profGoal').value,
+          'notes': document.getElementById('profNotes').value
+        };
+        await callApi('updateProfile', { profile: profileObj });
+        logMsg('Профиль сохранён в лист «Пользователь».');
+      } catch (err) {
+        logMsg('Ошибка сохранения профиля: ' + err.message);
+      }
+    }
+
+    async function saveStrategy() {
+      try {
+        const raw = document.getElementById('strategyJsonInput').value.trim();
+        const rows = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(rows)) {
+          throw new Error('Стратегия должна быть JSON-массивом объектов');
+        }
+        const res = await callApi('saveStrategy', { rows });
+        logMsg(`Стратегия сохранена (${res.savedRows} строк, столбцов факта: ${res.factSetColumns}).`);
+      } catch (err) {
+        logMsg('Ошибка сохранения стратегии: ' + err.message);
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+        document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
+        document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
+        document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
+      });
+    });
+
+    document.getElementById('btnSaveApiOnly').addEventListener('click', () => {
+      state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+      saveSession();
+      logMsg('URL Web App сохранён.');
+    });
+
+    document.getElementById('btnLogin').addEventListener('click', async () => {
+      try {
+        state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+        state.username = document.getElementById('usernameInput').value.trim();
+        state.password = document.getElementById('passwordInput').value.trim();
+        state.token = '';
+        const res = await callApi('login');
+        state.token = res.user.token;
+        state.spreadsheetId = res.user.spreadsheetId;
+        state.spreadsheetUrl = res.user.spreadsheetUrl;
+        saveSession();
+        setSyncStatus('Авторизован', 'ok');
+        logMsg(`Вход выполнен: ${state.username}`);
+        await loadNextWorkout();
+      } catch (err) {
+        logMsg('Ошибка входа: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnCreateUser').addEventListener('click', async () => {
+      try {
+        state.apiUrl = document.getElementById('apiUrlInput').value.trim();
+        state.username = document.getElementById('usernameInput').value.trim();
+        state.password = document.getElementById('passwordInput').value.trim();
+        state.token = '';
+        const res = await callApi('createUser');
+        state.token = res.user.token;
+        state.spreadsheetId = res.user.spreadsheetId;
+        state.spreadsheetUrl = res.user.spreadsheetUrl;
+        saveSession();
+        setSyncStatus('Профиль создан', 'ok');
+        logMsg(`Создан профиль ${state.username} и скопирована таблица.`);
+        await loadNextWorkout();
+      } catch (err) {
+        logMsg('Ошибка создания профиля: ' + err.message);
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      state.username = '';
+      state.password = '';
+      state.token = '';
+      state.spreadsheetId = '';
+      state.spreadsheetUrl = '';
+      saveSession();
+      setSyncStatus('Вышли из профиля', '');
+      logMsg('Сессия очищена.');
+    });
+
+    document.getElementById('btnReloadWorkout').addEventListener('click', loadNextWorkout);
+    document.getElementById('btnSaveDraft').addEventListener('click', saveDraftLocal);
+    document.getElementById('btnSubmitWorkout').addEventListener('click', submitWorkout);
+    document.getElementById('btnLoadAnalytics').addEventListener('click', loadAnalytics);
+    document.getElementById('btnLoadProfile').addEventListener('click', loadProfile);
+    document.getElementById('btnSaveProfile').addEventListener('click', saveProfile);
+    document.getElementById('btnSaveStrategy').addEventListener('click', saveStrategy);
+
+    document.getElementById('factDateInput').value = new Date().toISOString().slice(0, 10);
+
+    loadSession();
+
+    const cachedNext = localStorage.getItem(STORAGE_KEYS.nextWorkout);
+    if (cachedNext) {
+      const parsedNext = JSON.parse(cachedNext);
+      state.workoutData = parsedNext;
+      renderExercises(parsedNext);
+      setSyncStatus('Загружен кэш', 'ok');
+    }
+
+    if (state.token && state.apiUrl) {
+      loadNextWorkout();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(() => {
+          logMsg('Service Worker зарегистрирован (./sw.js).');
+        }).catch(err => {
+          logMsg('Ошибка регистрации SW: ' + err.message);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
