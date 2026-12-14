@@ -1,4 +1,4 @@
-const APP_VERSION = '2.17';
+const APP_VERSION = '2.18';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -322,6 +322,7 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const { map } = buildHeaderIndexMap(strategySheet);
   const rows = strategySheet.getRange(2, 1, strategySheet.getLastRow() - 1, lastCol).getValues();
 
+  const colStartDate = findCol(map, ['дата старта']);
   const colWorkout = findCol(map, ['тренировка']);
   const colExercise = findCol(map, ['упражнение']);
   const colStartWeight = findCol(map, ['старт вес', 'вес старт']);
@@ -335,7 +336,6 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
   const colDeloadPeriod = findCol(map, ['период разгрузки']);
   const colDeloadDepth = findCol(map, ['глубина разгрузки']);
-  const colStartDate = findCol(map, ['дата старта']);
   const colWeekdays = findCol(map, ['дни недели', 'день недели']);
   const colRestDays = findCol(map, ['дней отдыха после']);
   const colMonths = findCol(map, ['срок (мес.)', 'срок']);
@@ -563,7 +563,13 @@ function handleSaveStrategy(userSpreadsheet, params, auth) {
       const targetSets = parseInt(item['Цель подходов'], 10) || 0;
       maxSetsInStrategy = Math.max(maxSetsInStrategy, startSets, targetSets, 1);
 
-      return headers.map(h => (item[h] !== undefined ? item[h] : ''));
+      return headers.map(h => {
+        if (!h) return '';
+        if (Object.prototype.hasOwnProperty.call(item, h)) return item[h];
+        const normH = normalizeHeader(h);
+        const matchedKey = Object.keys(item).find(k => normalizeHeader(k) === normH);
+        return matchedKey !== undefined ? item[matchedKey] : '';
+      });
     });
 
     strategySheet.getRange(2, 1, formattedRows.length, lastCol).setValues(formattedRows);

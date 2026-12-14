@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.17</title>
+  <title>Дневник тренировок — v2.18</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -722,7 +722,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.17</span>
+        <span class="badge">v2.18</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -857,7 +857,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.17 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.18 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1151,7 +1151,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.17';
+    const APP_VERSION = '2.18';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
 
@@ -1166,11 +1166,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_17',
-      draft: 'workout_pwa_draft_v2_17',
-      nextWorkout: 'workout_pwa_next_v2_17',
-      analytics: 'workout_pwa_analytics_v2_17',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_17'
+      session: 'workout_pwa_session_v2_18',
+      draft: 'workout_pwa_draft_v2_18',
+      nextWorkout: 'workout_pwa_next_v2_18',
+      analytics: 'workout_pwa_analytics_v2_18',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_18'
     };
 
     const state = {
@@ -1297,6 +1297,10 @@
         return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
       }
       return getNextMondayDate(new Date());
+    }
+
+    function getEffectiveStartDateRu(rawValue = null) {
+      return formatDateRuLocal(resolveStartDateObject(rawValue));
     }
 
     function calculateTargetEndDate(monthsVal, sessionObj = null, startDateRaw = null) {
@@ -1739,7 +1743,7 @@
     }
 
     function buildStrategyRowsForSheet() {
-      const resolvedStart = formatDateRuLocal(resolveStartDateObject(state.strategyStartDate));
+      const resolvedStart = getEffectiveStartDateRu(state.strategyStartDate);
       const deloadPeriodVal = state.deloadPeriod !== '' && !isNaN(Number(state.deloadPeriod))
         ? Number(state.deloadPeriod)
         : '';
@@ -1753,6 +1757,7 @@
           const daysStr = session && session.days && session.days.length ? getDaysLabel(session.days) : '';
           const endDate = item.calculatedEndDate || calculateTargetEndDate(item.months, session || null, state.strategyStartDate);
           const row = {
+            'Дата старта': resolvedStart,
             'Тренировка': item.workout || 'Тренировка А',
             'Упражнение': item.exercise || '',
             'Старт вес': Number(item.startWeight ?? 0),
@@ -1767,7 +1772,6 @@
             'Период разгрузки': deloadPeriodVal,
             'Глубина разгрузки': deloadDepthVal
           };
-          if (resolvedStart) row['Дата старта'] = resolvedStart;
           if (daysStr) row['Дни недели'] = daysStr;
           if (session && session.restDays !== '' && session.restDays !== undefined) {
             const r = Number(session.restDays);
@@ -1786,12 +1790,12 @@
       return state.splitSessions.map(session => {
         const daysStr = session.days && session.days.length ? getDaysLabel(session.days) : '';
         const row = {
+          'Дата старта': resolvedStart,
           'Тренировка': session.title || 'Тренировка А',
           'Упражнение': '',
           'Период разгрузки': deloadPeriodVal,
           'Глубина разгрузки': deloadDepthVal
         };
-        if (resolvedStart) row['Дата старта'] = resolvedStart;
         if (daysStr) row['Дни недели'] = daysStr;
         if (session.restDays !== '' && session.restDays !== undefined) {
           const r = Number(session.restDays);
@@ -1947,11 +1951,11 @@
 
       saveStrategyBuilderState();
       closeModal('newStrategyModal');
-      const startLabel = state.strategyStartDate || `Следующий понедельник! (${formatDateRuLocal(getNextMondayDate())})`;
+      const effectiveStart = getEffectiveStartDateRu(state.strategyStartDate);
       const deloadNote = (state.deloadPeriod || state.deloadDepth)
         ? `, разгрузка: каждые ${state.deloadPeriod || '—'} тр. (${state.deloadDepth || '0'}%)`
         : '';
-      logMsg(`Сплит применён: старт с ${startLabel}, тренировок в сплите: ${count}${deloadNote}.`);
+      logMsg(`Сплит применён: дата старта ${effectiveStart}, тренировок в сплите: ${count}${deloadNote}.`);
     }
 
     function setWizardStep(step) {
@@ -2807,7 +2811,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.17).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.18).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
