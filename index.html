@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.30</title>
+  <title>Дневник тренировок — v2.31</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -965,10 +965,11 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.30</span>
+        <span class="badge">v2.31</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
+        <span id="headerUsernameBadge" class="status-pill hidden"></span>
         <button id="btnHeaderAuth" type="button" class="primary">Войти</button>
       </div>
     </header>
@@ -1036,11 +1037,7 @@
             </div>
             <button id="btnLoadAnalytics" type="button" class="primary">Обновить аналитику</button>
           </div>
-          <div class="analytics-legend" aria-label="Легенда графиков">
-            <span class="analytics-legend-item"><span class="legend-dot legend-dot-plan"></span>Жёсткий план</span>
-            <span class="analytics-legend-item"><span class="legend-dot legend-dot-corr"></span>Корр. план (до след. тренировки)</span>
-            <span class="analytics-legend-item"><span class="legend-dot legend-dot-fact"></span>Факт (экв. вес при RIR2)</span>
-          </div>
+
           <div id="analyticsChartsArea"></div>
         </section>
 
@@ -1120,7 +1117,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.30 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.31 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1490,7 +1487,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.30';
+    const APP_VERSION = '2.31';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2451,15 +2448,15 @@
       const item = isEdit ? state.strategyItems[editIndex] : {
         workout: fallbackWorkout,
         exercise: '',
-        startWeight: 0,
-        startSets: 0,
-        startReps: 0,
-        startRir: 0,
-        targetWeight: 0,
-        targetSets: 3,
-        targetReps: 10,
-        targetRir: 2,
-        stepWeight: 2.5
+        startWeight: '',
+        startSets: '',
+        startReps: '',
+        startRir: '',
+        targetWeight: '',
+        targetSets: '',
+        targetReps: '',
+        targetRir: '',
+        stepWeight: ''
       };
 
       document.getElementById('exerciseWizardTitle').textContent = isEdit ? 'Редактировать упражнение' : 'Добавить упражнение';
@@ -2467,16 +2464,16 @@
       populateWorkoutSelect(item.workout);
       document.getElementById('wizExerciseName').value = item.exercise || '';
 
-      document.getElementById('wizStartWeight').value = item.startWeight ?? 0;
-      document.getElementById('wizStartSets').value = item.startSets ?? 0;
-      document.getElementById('wizStartReps').value = item.startReps ?? 0;
-      document.getElementById('wizStartRir').value = item.startRir ?? 0;
-      document.getElementById('wizStepWeight').value = item.stepWeight ?? 2.5;
+      document.getElementById('wizStartWeight').value = item.startWeight ?? '';
+      document.getElementById('wizStartSets').value = item.startSets ?? '';
+      document.getElementById('wizStartReps').value = item.startReps ?? '';
+      document.getElementById('wizStartRir').value = item.startRir ?? '';
+      document.getElementById('wizStepWeight').value = item.stepWeight ?? '';
 
-      document.getElementById('wizTargetWeight').value = item.targetWeight ?? 0;
-      document.getElementById('wizTargetSets').value = item.targetSets ?? 0;
-      document.getElementById('wizTargetReps').value = item.targetReps ?? 0;
-      document.getElementById('wizTargetRir').value = item.targetRir ?? 0;
+      document.getElementById('wizTargetWeight').value = item.targetWeight ?? '';
+      document.getElementById('wizTargetSets').value = item.targetSets ?? '';
+      document.getElementById('wizTargetReps').value = item.targetReps ?? '';
+      document.getElementById('wizTargetRir').value = item.targetRir ?? '';
 
       openModal('exerciseWizardModal');
       setTimeout(() => document.getElementById('wizExerciseName').focus(), 20);
@@ -2549,12 +2546,21 @@
 
     function updateAuthUi() {
       const headerBtn = document.getElementById('btnHeaderAuth');
+      const headerUserEl = document.getElementById('headerUsernameBadge');
       if (isLoggedIn()) {
         headerBtn.textContent = 'Выйти';
         headerBtn.className = 'danger';
+        if (headerUserEl) {
+          headerUserEl.textContent = state.username;
+          headerUserEl.classList.remove('hidden');
+        }
       } else {
         headerBtn.textContent = 'Войти';
         headerBtn.className = 'primary';
+        if (headerUserEl) {
+          headerUserEl.textContent = '';
+          headerUserEl.classList.add('hidden');
+        }
       }
       syncProfileUsernameField();
     }
@@ -3255,15 +3261,15 @@
           </div>
           <div class="ex-stats-grid">
             <div class="ex-stat-box">
-              <div class="ex-stat-lbl">Жёсткий план (до даты завершения)</div>
+              <div class="ex-stat-lbl"><span class="legend-dot legend-dot-plan" style="margin-right: 6px; vertical-align: middle;"></span>Жёсткий план (до даты завершения)</div>
               <div id="exStatHard_${idx}" class="ex-stat-val">—</div>
             </div>
             <div class="ex-stat-box">
-              <div class="ex-stat-lbl">Корр. план и планируемый уровень</div>
+              <div class="ex-stat-lbl"><span class="legend-dot legend-dot-corr" style="margin-right: 6px; vertical-align: middle;"></span>Корр. план и планируемый уровень</div>
               <div id="exStatCorr_${idx}" class="ex-stat-val">—</div>
             </div>
             <div class="ex-stat-box fact-box">
-              <div class="ex-stat-lbl">Фактически выполненная нагрузка</div>
+              <div class="ex-stat-lbl"><span class="legend-dot legend-dot-fact" style="margin-right: 6px; vertical-align: middle;"></span>Фактически выполненная нагрузка</div>
               <div id="exStatFact_${idx}" class="ex-stat-val">—</div>
             </div>
           </div>
@@ -4098,7 +4104,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.30).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.31).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
