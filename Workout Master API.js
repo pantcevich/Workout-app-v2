@@ -1,4 +1,4 @@
-const APP_VERSION = '2.23';
+const APP_VERSION = '2.24';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -528,7 +528,7 @@ function syncFactSetColumns(userSpreadsheet, targetSetsCount) {
   }
 
   const neededSets = Math.max(parseInt(targetSetsCount, 10) || 1, 1);
-  let lastCol = Math.max(workoutsSheet.getLastColumn(), 1);
+  const lastCol = Math.max(workoutsSheet.getLastColumn(), 1);
   const headers = workoutsSheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
 
   let maxExistingSet = 0;
@@ -669,8 +669,8 @@ function authenticateUser(params, requireToken) {
     const rowToken = String(row[colIndex['token'] - 1] || '').trim();
 
     if (requireToken) {
-      const tokenOk = token && rowToken && token === rowToken;
-      const passOk = !token && password !== '' && password === rowPass;
+      const tokenOk = Boolean(token && rowToken && token === rowToken);
+      const passOk = !token && password === rowPass;
       if (!tokenOk && !passOk) {
         throw new Error('Ошибка авторизации: неверный токен или пароль');
       }
@@ -1037,7 +1037,7 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
       workoutsSheet.getRange(rowIndex, colFactDate).setValue(itemFactDate);
     }
     if (colFactRir) {
-      workoutsSheet.getRange(rowIndex, colFactRir).setValue(factRirVal === '' ? '' : factRirVal);
+      workoutsSheet.getRange(rowIndex, colFactRir).setValue(factRirVal === '' || factRirVal === null ? '' : factRirVal);
     }
 
     const setValuesByNum = {};
@@ -1061,7 +1061,8 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
       const targetCol = factColBySetNum[sNum];
       if (targetCol) {
         const val = setValuesByNum[sNum];
-        workoutsSheet.getRange(rowIndex, targetCol).setValue(val === '' ? '' : parseNumberOrNull(val) ?? val);
+        const parsedNum = val === '' ? null : parseNumberOrNull(val);
+        workoutsSheet.getRange(rowIndex, targetCol).setValue(val === '' ? '' : (parsedNum !== null ? parsedNum : val));
       }
     });
 

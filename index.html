@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Дневник тренировок — v2.23</title>
@@ -807,7 +806,7 @@
       display: none !important;
     }
   
-    /* === Exercise Progression Charts (v2.23) === */
+    /* === Exercise Progression Charts (v2.24) === */
     .analytics-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -816,7 +815,7 @@
       gap: 10px;
       margin-bottom: 12px;
       padding: 10px 12px;
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
     }
@@ -868,7 +867,7 @@
     .legend-dot-fact { background: #22c55e; }
 
     .ex-chart-card {
-      background: var(--card-2);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -957,7 +956,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.23</span>
+        <span class="badge">v2.24</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1106,7 +1105,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.23 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.24 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1454,7 +1453,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.23';
+    const APP_VERSION = '2.24';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -1470,11 +1469,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_23',
-      draft: 'workout_pwa_draft_v2_23',
-      nextWorkout: 'workout_pwa_next_v2_23',
-      analytics: 'workout_pwa_analytics_v2_23',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_23'
+      session: 'workout_pwa_session_v2_24',
+      draft: 'workout_pwa_draft_v2_24',
+      nextWorkout: 'workout_pwa_next_v2_24',
+      analytics: 'workout_pwa_analytics_v2_24',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_24'
     };
 
     const state = {
@@ -1497,6 +1496,15 @@
       wizardStep: 1,
       editingIndex: null
     };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function logMsg(msg) {
       const box = document.getElementById('logBox');
@@ -2017,8 +2025,8 @@
         toggleBtn.className = 'split-workout-toggle';
         toggleBtn.innerHTML = `
           <div>
-            <strong>${session.title}</strong>
-            ${scheduleBadge ? `<span class="badge" style="margin-left: 8px;">${scheduleBadge}</span>` : ''}
+            <strong>${escapeHtml(session.title)}</strong>
+            ${scheduleBadge ? `<span class="badge" style="margin-left: 8px;">${escapeHtml(scheduleBadge)}</span>` : ''}
           </div>
           <span class="meta-line" style="margin: 0;">Упражнений: ${exForWorkout.length} • ${isExpanded ? 'Скрыть ▲' : 'Открыть ▼'}</span>
         `;
@@ -2036,7 +2044,7 @@
           topActions.className = 'row';
           topActions.style.marginBottom = '10px';
           topActions.innerHTML = `
-            <button type="button" class="small primary" data-add-for-workout="${session.title}">+ Добавить упражнение в «${session.title}»</button>
+            <button type="button" class="small primary" data-add-for-workout="${escapeHtml(session.title)}">+ Добавить упражнение в «${escapeHtml(session.title)}»</button>
           `;
           body.appendChild(topActions);
 
@@ -2051,7 +2059,7 @@
               card.className = 'strategy-card';
               card.innerHTML = `
                 <div class="strategy-card-top">
-                  <strong>${idx + 1}. ${item.exercise}</strong>
+                  <strong>${idx + 1}. ${escapeHtml(item.exercise)}</strong>
                   <div class="row">
                     <button type="button" class="small" data-edit-strategy="${globalIdx}">Изменить</button>
                     <button type="button" class="small danger" data-del-strategy="${globalIdx}">Удалить</button>
@@ -2167,12 +2175,15 @@
           'Глубина разгрузки': deloadDepthVal
         };
         if (daysStr) {
-            row['День недели'] = daysStr;
-            row['Дни недели'] = daysStr;
-          }
+          row['День недели'] = daysStr;
+          row['Дни недели'] = daysStr;
+        }
         if (session.restDays !== '' && session.restDays !== undefined) {
           const r = Number(session.restDays);
-          if (!isNaN(r) && r >= 0) row['Дней отдыха после'] = r;
+          if (!isNaN(r) && r >= 0) {
+            row['Дней отдыха'] = r;
+            row['Дней отдыха после'] = r;
+          }
         }
         if (hasMonths) {
           row['Срок (мес.)'] = monthsNum;
@@ -2236,11 +2247,11 @@
           <div class="split-session-stack">
             <label>
               Название тренировки
-              <input type="text" data-session-title value="${titleVal.replace(/"/g, '&quot;')}" placeholder="${defaultWorkoutTitle(i)}" />
+              <input type="text" data-session-title value="${escapeHtml(titleVal)}" placeholder="${escapeHtml(defaultWorkoutTitle(i))}" />
             </label>
             <label>
               Дней отдыха после тренировки
-              <input type="number" min="0" max="30" step="1" data-session-rest value="${String(restVal).replace(/"/g, '&quot;')}" placeholder="например: 2" />
+              <input type="number" min="0" max="30" step="1" data-session-rest value="${escapeHtml(restVal)}" placeholder="например: 2" />
             </label>
             <div>
               <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 4px;">День недели</div>
@@ -2619,10 +2630,10 @@
 
       data.exercises.forEach((ex, idx) => {
         const exDraft = (draft.exercises && draft.exercises[ex.rowIndex]) ? draft.exercises[ex.rowIndex] : null;
-        const planW = ex.correctedPlan && ex.correctedPlan.weight !== null ? ex.correctedPlan.weight : (ex.plan ? ex.plan.weight : '');
+        const planW = ex.correctedPlan && ex.correctedPlan.weight != null ? ex.correctedPlan.weight : (ex.plan ? ex.plan.weight : '');
         const planSets = ex.correctedPlan && ex.correctedPlan.sets ? ex.correctedPlan.sets : (ex.plan && ex.plan.sets ? ex.plan.sets : 3);
-        const planReps = ex.correctedPlan && ex.correctedPlan.reps !== null ? ex.correctedPlan.reps : (ex.plan ? ex.plan.reps : '');
-        const planRir = ex.correctedPlan && ex.correctedPlan.rir !== null ? ex.correctedPlan.rir : (ex.plan ? ex.plan.rir : 2);
+        const planReps = ex.correctedPlan && ex.correctedPlan.reps != null ? ex.correctedPlan.reps : (ex.plan ? ex.plan.reps : '');
+        const planRir = ex.correctedPlan && ex.correctedPlan.rir != null ? ex.correctedPlan.rir : (ex.plan ? ex.plan.rir : 2);
 
         const setsCount = Math.max(Number(planSets) || 3, (ex.factSets || []).length);
         let setInputsHtml = '';
@@ -2634,12 +2645,12 @@
           setInputsHtml += `
             <label>
               Подход ${s} (повт.)
-              <input type="number" step="1" min="0" data-row="${ex.rowIndex}" data-set="${s}" class="set-input" value="${val}" placeholder="${planReps || ''}" />
+              <input type="number" step="1" min="0" data-row="${ex.rowIndex}" data-set="${s}" class="set-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(planReps ?? '')}" />
             </label>
           `;
         }
 
-        const rirVal = exDraft && exDraft.factRir !== undefined && exDraft.factRir !== '' ? exDraft.factRir : (ex.factRir || planRir || 2);
+        const rirVal = exDraft && exDraft.factRir !== undefined && exDraft.factRir !== '' ? exDraft.factRir : (ex.factRir !== '' && ex.factRir != null ? ex.factRir : (planRir ?? 2));
         const lastDoneText = ex.lastDone
           ? `Прошлый факт (${ex.lastDone.factDate || '—'}): [${(ex.lastDone.sets || []).join(', ')}], RIR ${ex.lastDone.factRir || '—'}`
           : 'Прошлый факт: нет данных';
@@ -2648,15 +2659,15 @@
         card.className = 'exercise-item';
         card.innerHTML = `
           <div class="exercise-header">
-            <span class="exercise-title">${idx + 1}. ${ex.exercise}</span>
-            <span class="badge">Рабочий вес: ${planW ?? '—'} кг • Цель: ${planSets}×${planReps ?? '—'} @ RIR ${planRir}</span>
+            <span class="exercise-title">${idx + 1}. ${escapeHtml(ex.exercise)}</span>
+            <span class="badge">Рабочий вес: ${escapeHtml(planW ?? '—')} кг • Цель: ${escapeHtml(planSets)}×${escapeHtml(planReps ?? '—')} @ RIR ${escapeHtml(planRir)}</span>
           </div>
-          <div class="meta-line">${lastDoneText}</div>
+          <div class="meta-line">${escapeHtml(lastDoneText)}</div>
           <div class="sets-grid">${setInputsHtml}</div>
           <div class="row">
             <label style="max-width: 160px;">
               Факт RIR
-              <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${rirVal}" />
+              <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
             </label>
           </div>
         `;
@@ -2774,7 +2785,7 @@
       }
     }
 
-        let analyticsChartInstances = [];
+    let analyticsChartInstances = [];
     let currentAnalyticsPayload = null;
 
     function toFiniteNumOrNull(v) {
@@ -2827,7 +2838,6 @@
           lastCompletedIdx = i;
         }
       }
-      // Корректируемый план рассчитывается до следующей по очереди тренировки включительно
       const maxCorrIdx = lastCompletedIdx + 1;
 
       return list.map((pt, idx) => {
@@ -2997,7 +3007,7 @@
       const canvas = document.getElementById(`exChartCanvas_${inst.idx}`);
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const width = Math.max(240, Math.floor(rect.width || canvas.parentElement.clientWidth - 12 || 320));
+      const width = Math.max(240, Math.floor(rect.width || (canvas.parentElement ? canvas.parentElement.clientWidth - 12 : 320)));
       const height = 205;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
@@ -3147,15 +3157,6 @@
       ctx.restore();
     }
 
-        function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     function renderAnalyticsExerciseCharts(data) {
       const area = document.getElementById('analyticsChartsArea');
       const selectEl = document.getElementById('analyticsSplitSelect');
@@ -3290,8 +3291,8 @@
         const item = document.createElement('div');
         item.className = 'exercise-item';
         item.innerHTML = `
-          <div class="exercise-title">${exName}</div>
-          <div class="meta-line">Записей: ${records.length} • Последний тоннаж: ${last.volume} (вес ${last.weight} кг, повт. ${last.totalReps})</div>
+          <div class="exercise-title">${escapeHtml(exName)}</div>
+          <div class="meta-line">Записей: ${records.length} • Последний тоннаж: ${escapeHtml(last.volume)} (вес ${escapeHtml(last.weight)} кг, повт. ${escapeHtml(last.totalReps)})</div>
         `;
         list.appendChild(item);
       });
@@ -3825,7 +3826,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.23).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.24).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
