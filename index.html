@@ -806,7 +806,7 @@
       display: none !important;
     }
   
-    /* === Exercise Progression Charts (v2.24) === */
+    /* === Exercise Progression Charts (v2.25) === */
     .analytics-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -956,7 +956,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.24</span>
+        <span class="badge">v2.25</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1026,8 +1026,7 @@
             <span class="analytics-legend-item"><span class="legend-dot legend-dot-fact"></span>Факт (экв. вес при RIR2)</span>
           </div>
           <div id="analyticsChartsArea"></div>
-          <div id="analyticsList" style="margin-top: 12px;"></div>
-        </section>
+</section>
 
         <section id="tab-profile" class="card hidden">
           <h2>Пользователь</h2>
@@ -1105,7 +1104,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.24 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.25 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1469,11 +1468,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_24',
-      draft: 'workout_pwa_draft_v2_24',
-      nextWorkout: 'workout_pwa_next_v2_24',
-      analytics: 'workout_pwa_analytics_v2_24',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_24'
+      session: 'workout_pwa_session_v2_25',
+      draft: 'workout_pwa_draft_v2_25',
+      nextWorkout: 'workout_pwa_next_v2_25',
+      analytics: 'workout_pwa_analytics_v2_25',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_25'
     };
 
     const state = {
@@ -1847,9 +1846,7 @@
           })
         : [];
 
-      const expanded = (fallbackExpanded && sessions.some(s => s.title === fallbackExpanded))
-        ? fallbackExpanded
-        : (sessions[0] ? sessions[0].title : '');
+      const expanded = '';
 
       return {
         strategyStartDate: startDate,
@@ -1869,7 +1866,7 @@
       const serverConfigured = Boolean(serverStrategy && (serverStrategy.isConfigured || hasActiveStrategyData(serverStrategy)));
 
       if (serverConfigured) {
-        const normalized = normalizeStrategyPayload(serverStrategy, localSaved && localSaved.expandedWorkoutTitle);
+        const normalized = normalizeStrategyPayload(serverStrategy, '');
         state.strategyStartDate = normalized.strategyStartDate;
         state.splitDurationMonths = normalized.splitDurationMonths;
         state.splitEndDate = normalized.splitEndDate;
@@ -1963,7 +1960,7 @@
       const store = readStrategyStore();
       const saved = store[getStrategyUserKey(state.username)];
       if (saved && hasActiveStrategyData(saved)) {
-        const normalized = normalizeStrategyPayload(saved, saved.expandedWorkoutTitle);
+        const normalized = normalizeStrategyPayload(saved, '');
         state.strategyStartDate = normalized.strategyStartDate;
         state.splitDurationMonths = normalized.splitDurationMonths;
         state.splitEndDate = normalized.splitEndDate;
@@ -2361,7 +2358,7 @@
 
       const mappedExpanded = oldToNewTitle[state.expandedWorkoutTitle] || state.expandedWorkoutTitle;
       if (!nextSessions.some(s => s.title === mappedExpanded)) {
-        state.expandedWorkoutTitle = nextSessions[0] ? nextSessions[0].title : '';
+        state.expandedWorkoutTitle = '';
       } else {
         state.expandedWorkoutTitle = mappedExpanded;
       }
@@ -3277,25 +3274,7 @@
 
       renderAnalyticsExerciseCharts(currentAnalyticsPayload);
 
-      const list = document.getElementById('analyticsList');
-      list.innerHTML = '';
-      const byEx = currentAnalyticsPayload.byExercise || {};
-      const keys = Object.keys(byEx);
-      if (keys.length === 0) {
-        return;
-      }
-
-      keys.forEach(exName => {
-        const records = byEx[exName];
-        const last = records[records.length - 1];
-        const item = document.createElement('div');
-        item.className = 'exercise-item';
-        item.innerHTML = `
-          <div class="exercise-title">${escapeHtml(exName)}</div>
-          <div class="meta-line">Записей: ${records.length} • Последний тоннаж: ${escapeHtml(last.volume)} (вес ${escapeHtml(last.weight)} кг, повт. ${escapeHtml(last.totalReps)})</div>
-        `;
-        list.appendChild(item);
-      });
+      // Блок списка упражнений под графиками удалён
     }
 
     async function loadProfile() {
@@ -3826,7 +3805,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.24).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.25).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
