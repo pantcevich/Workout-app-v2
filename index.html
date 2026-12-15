@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.38</title>
+  <title>Дневник тренировок — v2.39</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1184,7 +1184,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.38</span>
+        <span class="badge">v2.39</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1380,7 +1380,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.38 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.39 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1750,7 +1750,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.38';
+    const APP_VERSION = '2.39';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3094,6 +3094,29 @@
       return null;
     }
 
+    function countAnyFactsOnDate(dateIso, data, analyticsData) {
+      if (!dateIso) return 0;
+      let count = 0;
+      const exercises = (data && Array.isArray(data.exercises)) ? data.exercises : [];
+      exercises.forEach(ex => {
+        if (findSavedFactForExerciseOnDate(ex, dateIso, null)) count++;
+      });
+      if (count > 0) return count;
+
+      if (analyticsData && Array.isArray(analyticsData.exercises)) {
+        analyticsData.exercises.forEach(aEx => {
+          if (Array.isArray(aEx.points)) {
+            aEx.points.forEach(pt => {
+              if (!ptHasFact(pt)) return;
+              const k = normalizeDateKey(pt.factDate || pt.date || pt.planDate || '');
+              if (k === dateIso) count++;
+            });
+          }
+        });
+      }
+      return count;
+    }
+
     function applyCompletedDateLockState() {
       const data = state.workoutData;
       const container = document.getElementById('exercisesContainer');
@@ -3126,6 +3149,7 @@
       });
 
       const hasSavedOnDate = matchedCount > 0;
+      const totalFactsAnyWorkoutOnDate = hasSavedOnDate ? matchedCount : countAnyFactsOnDate(dateIso, data, analyticsData);
       const isUnlockedForEdit = hasSavedOnDate && workoutEditUnlockedDateKey === dateIso;
       const shouldLock = hasSavedOnDate && !isUnlockedForEdit;
 
@@ -3166,9 +3190,9 @@
       });
 
       if (banner && bannerText && btnEdit) {
+        const dispDate = dateIso ? isoToDdMmYyyy(dateIso) : (document.getElementById('factDateInput').value || '');
         if (hasSavedOnDate) {
           banner.classList.remove('hidden');
-          const dispDate = dateIso ? isoToDdMmYyyy(dateIso) : (document.getElementById('factDateInput').value || '');
           if (isUnlockedForEdit) {
             banner.classList.add('editing-mode');
             bannerText.textContent = `Режим исправления: данные за ${dispDate} разблокированы. Внесите правки и нажмите «Сохранить тренировку и пересчитать план».`;
@@ -3180,6 +3204,12 @@
             btnEdit.classList.remove('hidden');
             if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
           }
+        } else if (totalFactsAnyWorkoutOnDate > 0) {
+          banner.classList.remove('hidden');
+          banner.classList.add('editing-mode');
+          bannerText.textContent = `В таблице за ${dispDate} уже записан факт по другой тренировке (${totalFactsAnyWorkoutOnDate} упр.). По текущей тренировке записей за эту дату нет.`;
+          btnEdit.classList.add('hidden');
+          if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
         } else {
           banner.classList.add('hidden');
           banner.classList.remove('editing-mode');
@@ -3294,6 +3324,7 @@
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         localStorage.setItem(STORAGE_KEYS.analytics, JSON.stringify(res));
         renderAnalytics(res);
+        applyCompletedDateLockState();
         logMsg('Аналитика обновлена.');
       } catch (err) {
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
@@ -4873,7 +4904,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.38).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.39).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
