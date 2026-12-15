@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.27</title>
+  <title>Дневник тренировок — v2.28</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -965,7 +965,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.27</span>
+        <span class="badge">v2.28</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1120,7 +1120,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.27 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.28 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1497,7 +1497,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.27';
+    const APP_VERSION = '2.28';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2707,14 +2707,48 @@
           </div>
           <div class="meta-line">${escapeHtml(lastDoneText)}</div>
           <div class="sets-grid">${setInputsHtml}</div>
-          <div class="row">
+          <div class="row" style="justify-content: space-between; align-items: flex-end;">
             <label style="max-width: 160px;">
               Факт RIR
               <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
             </label>
+            <button
+              type="button"
+              class="small fill-plan-btn"
+              data-row="${ex.rowIndex}"
+              data-target-reps="${escapeHtml(planReps ?? '')}"
+              data-target-rir="${escapeHtml(planRir ?? 2)}"
+            >Подставить план${planReps !== '' && planReps !== null && planReps !== undefined ? ` (${escapeHtml(planReps)})` : ''}</button>
           </div>
         `;
         container.appendChild(card);
+      });
+
+      container.querySelectorAll('.fill-plan-btn').forEach(btn => {
+        bindPressFeedback(btn);
+        btn.addEventListener('click', () => {
+          const rowIdx = btn.getAttribute('data-row');
+          const repsVal = btn.getAttribute('data-target-reps');
+          const rirTargetVal = btn.getAttribute('data-target-rir');
+          const cardEl = btn.closest('.exercise-item');
+          if (!cardEl) return;
+
+          if (repsVal !== '' && repsVal !== null && repsVal !== undefined) {
+            cardEl.querySelectorAll('.set-input').forEach(inp => {
+              inp.value = repsVal;
+            });
+          }
+          const rirInp = cardEl.querySelector('.rir-input');
+          if (rirInp && rirTargetVal !== '' && rirTargetVal !== null && rirTargetVal !== undefined) {
+            rirInp.value = rirTargetVal;
+          }
+
+          const exObj = (data && Array.isArray(data.exercises))
+            ? data.exercises.find(item => String(item.rowIndex) === String(rowIdx))
+            : null;
+          const exName = exObj && exObj.exercise ? exObj.exercise : `строка ${rowIdx}`;
+          logMsg(`Подставлен план в «${exName}»: повторения = ${repsVal || '—'}, RIR = ${rirTargetVal || 2}.`);
+        });
       });
     }
 
@@ -4109,7 +4143,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.27).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.28).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
