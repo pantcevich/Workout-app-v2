@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.32</title>
+  <title>Дневник тренировок — v2.33</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1042,6 +1042,39 @@
       color: #4ade80;
       font-weight: 600;
     }
+
+    /* === Locked Completed Workout Date State (v2.33) === */
+    .exercise-item.fact-locked {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(15, 23, 42, 0.78);
+    }
+    .exercise-item.fact-locked input:disabled,
+    .exercise-item.fact-locked button.fill-plan-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: rgba(30, 41, 59, 0.65);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+    }
+    .fact-date-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      background: rgba(34, 197, 94, 0.1);
+      color: #bbf7d0;
+      font-size: 0.84rem;
+    }
+    .fact-date-banner.editing-mode {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
   </style>
 </head>
 <body>
@@ -1049,7 +1082,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.32</span>
+        <span class="badge">v2.33</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1075,11 +1108,33 @@
               <button id="btnReloadWorkout" type="button" class="small">Обновить план</button>
             </div>
           </div>
-          <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="grid-2" style="margin-bottom: 10px;">
             <label>
               Дата выполнения (факт)
-              <input id="factDateInput" type="date" />
+              <div class="date-input-wrap" style="max-width: 280px;">
+                <input
+                  id="factDateInput"
+                  type="text"
+                  class="date-text-input"
+                  placeholder="DD.MM.YYYY"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-label="Дата выполнения тренировки в формате DD.MM.YYYY"
+                />
+                <button
+                  id="btnOpenFactDatePicker"
+                  type="button"
+                  class="calendar-trigger-btn"
+                  title="Выбрать дату в календаре"
+                  aria-label="Выбрать дату в календаре"
+                >📅</button>
+                <input id="factDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
+              </div>
             </label>
+          </div>
+          <div id="factDateStatusBanner" class="fact-date-banner hidden">
+            <span id="factDateStatusText"></span>
+            <button id="btnEditCompletedWorkout" type="button" class="small">Изменить</button>
           </div>
           <div id="exercisesContainer"></div>
           <div class="row" style="margin-top: 12px;">
@@ -1222,7 +1277,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.32 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.33 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1592,7 +1647,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.32';
+    const APP_VERSION = '2.33';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2785,6 +2840,7 @@
 
         const card = document.createElement('div');
         card.className = 'exercise-item';
+        card.setAttribute('data-row-index', String(ex.rowIndex));
         card.innerHTML = `
           <div class="exercise-header">
             <span class="exercise-title">${idx + 1}. ${escapeHtml(ex.exercise)}</span>
@@ -2835,10 +2891,204 @@
           logMsg(`Подставлен план в «${exName}»: повторения = ${repsVal || '—'}, RIR = ${rirTargetVal || 2}.`);
         });
       });
+
+      applyCompletedDateLockState();
+    }
+
+    let workoutEditUnlockedDateKey = '';
+
+    function normalizeDateKey(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return '';
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+      }
+      const dt = parseDdMmYyyyToDate(s);
+      if (dt) return formatDateIsoLocal(dt);
+      return '';
+    }
+
+    function getFactDateInputIso() {
+      const el = document.getElementById('factDateInput');
+      if (!el) return '';
+      return normalizeDateKey(el.value);
+    }
+
+    function setFactDateInputFromIso(isoStr) {
+      const textEl = document.getElementById('factDateInput');
+      const pickerEl = document.getElementById('factDatePicker');
+      if (!isoStr) {
+        if (textEl) textEl.value = '';
+        if (pickerEl) pickerEl.value = '';
+        return;
+      }
+      const cleanIso = normalizeDateKey(isoStr) || isoStr;
+      if (textEl) textEl.value = isoToDdMmYyyy(cleanIso);
+      if (pickerEl) pickerEl.value = cleanIso;
+    }
+
+    function findSavedFactForExerciseOnDate(ex, dateIso, analyticsData) {
+      if (!dateIso) return null;
+      const exNameNorm = String((ex && ex.exercise) || '').trim().toLowerCase();
+      const workoutNameNorm = String((state.workoutData && state.workoutData.workoutName) || '').trim().toLowerCase();
+
+      const candidates = [];
+      if (ex && Array.isArray(ex.history)) {
+        ex.history.forEach(h => candidates.push(h));
+      }
+      if (ex && Array.isArray(ex.points)) {
+        ex.points.forEach(pt => {
+          if (ptHasFact(pt)) candidates.push(pt);
+        });
+      }
+      if (analyticsData && Array.isArray(analyticsData.exercises)) {
+        analyticsData.exercises.forEach(aEx => {
+          const sameName = String(aEx.exercise || '').trim().toLowerCase() === exNameNorm;
+          const sameSplit = !workoutNameNorm || !aEx.split || String(aEx.split || '').trim().toLowerCase() === workoutNameNorm;
+          if (sameName && sameSplit && Array.isArray(aEx.points)) {
+            aEx.points.forEach(pt => {
+              if (ptHasFact(pt)) candidates.push(pt);
+            });
+          }
+        });
+      }
+
+      for (let i = candidates.length - 1; i >= 0; i--) {
+        const cand = candidates[i];
+        const candDateKey = normalizeDateKey(cand.factDate || cand.date || cand.planDate || '');
+        if (candDateKey && candDateKey === dateIso) {
+          const setsMap = {};
+          if (Array.isArray(cand.sets)) {
+            cand.sets.forEach((sItem, idx) => {
+              if (sItem && typeof sItem === 'object') {
+                const setN = Number(sItem.setNumber) || (idx + 1);
+                if (sItem.reps !== undefined && sItem.reps !== null && sItem.reps !== '') {
+                  setsMap[setN] = String(sItem.reps);
+                }
+              } else if (sItem !== undefined && sItem !== null && sItem !== '') {
+                setsMap[idx + 1] = String(sItem);
+              }
+            });
+          }
+          if (cand.factSet1 !== undefined && cand.factSet1 !== null && cand.factSet1 !== '') setsMap[1] = String(cand.factSet1);
+          if (cand.factSet2 !== undefined && cand.factSet2 !== null && cand.factSet2 !== '') setsMap[2] = String(cand.factSet2);
+          if (cand.factSet3 !== undefined && cand.factSet3 !== null && cand.factSet3 !== '') setsMap[3] = String(cand.factSet3);
+
+          const rirVal = (cand.factRir !== undefined && cand.factRir !== null && cand.factRir !== '')
+            ? String(cand.factRir)
+            : ((cand.rir !== undefined && cand.rir !== null && cand.rir !== '') ? String(cand.rir) : '');
+
+          if (Object.keys(setsMap).length > 0 || rirVal !== '') {
+            return {
+              sets: setsMap,
+              factRir: rirVal,
+              factDate: cand.factDate || isoToDdMmYyyy(dateIso)
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function applyCompletedDateLockState() {
+      const data = state.workoutData;
+      const container = document.getElementById('exercisesContainer');
+      const banner = document.getElementById('factDateStatusBanner');
+      const bannerText = document.getElementById('factDateStatusText');
+      const btnEdit = document.getElementById('btnEditCompletedWorkout');
+      const btnSubmit = document.getElementById('btnSubmitWorkout');
+      if (!container) return;
+
+      const dateIso = getFactDateInputIso();
+      let analyticsData = currentAnalyticsPayload;
+      if (!analyticsData) {
+        try {
+          const cachedA = localStorage.getItem(STORAGE_KEYS.analytics);
+          if (cachedA) analyticsData = JSON.parse(cachedA);
+        } catch (_) {}
+      }
+
+      const exercises = (data && Array.isArray(data.exercises)) ? data.exercises : [];
+      const matchedByRow = {};
+      let matchedCount = 0;
+
+      exercises.forEach(ex => {
+        const found = findSavedFactForExerciseOnDate(ex, dateIso, analyticsData);
+        if (found) {
+          matchedByRow[ex.rowIndex] = found;
+          matchedCount++;
+        }
+      });
+
+      const hasSavedOnDate = matchedCount > 0;
+      const isUnlockedForEdit = hasSavedOnDate && workoutEditUnlockedDateKey === dateIso;
+      const shouldLock = hasSavedOnDate && !isUnlockedForEdit;
+
+      container.querySelectorAll('.exercise-item').forEach(card => {
+        const rowAttr = card.getAttribute('data-row-index');
+        const savedFact = rowAttr ? matchedByRow[rowAttr] : null;
+
+        if (savedFact) {
+          card.querySelectorAll('.set-input').forEach(inp => {
+            const sNum = inp.getAttribute('data-set');
+            if (savedFact.sets && savedFact.sets[sNum] !== undefined) {
+              inp.value = savedFact.sets[sNum];
+            }
+            inp.disabled = shouldLock;
+          });
+          const rirInp = card.querySelector('.rir-input');
+          if (rirInp) {
+            if (savedFact.factRir !== '') {
+              rirInp.value = savedFact.factRir;
+            }
+            rirInp.disabled = shouldLock;
+          }
+          card.querySelectorAll('.fill-plan-btn').forEach(btn => {
+            btn.disabled = shouldLock;
+          });
+          card.classList.toggle('fact-locked', shouldLock);
+        } else {
+          card.querySelectorAll('.set-input').forEach(inp => {
+            inp.disabled = false;
+          });
+          const rirInp = card.querySelector('.rir-input');
+          if (rirInp) rirInp.disabled = false;
+          card.querySelectorAll('.fill-plan-btn').forEach(btn => {
+            btn.disabled = false;
+          });
+          card.classList.remove('fact-locked');
+        }
+      });
+
+      if (banner && bannerText && btnEdit) {
+        if (hasSavedOnDate) {
+          banner.classList.remove('hidden');
+          const dispDate = dateIso ? isoToDdMmYyyy(dateIso) : (document.getElementById('factDateInput').value || '');
+          if (isUnlockedForEdit) {
+            banner.classList.add('editing-mode');
+            bannerText.textContent = `Режим исправления: данные за ${dispDate} разблокированы. Внесите правки и нажмите «Сохранить тренировку и пересчитать план».`;
+            btnEdit.classList.add('hidden');
+          } else {
+            banner.classList.remove('editing-mode');
+            bannerText.textContent = `За ${dispDate} уже есть сохранённый факт (${matchedCount} упр.). Поля заблокированы для защиты от случайного перезаписывания.`;
+            btnEdit.classList.remove('hidden');
+          }
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('editing-mode');
+          bannerText.textContent = '';
+          btnEdit.classList.add('hidden');
+        }
+      }
+
+      if (btnSubmit) {
+        btnSubmit.disabled = shouldLock;
+      }
     }
 
     function collectWorkoutPayload() {
-      const factDate = document.getElementById('factDateInput').value;
+      const factDate = getFactDateInputIso() || document.getElementById('factDateInput').value.trim();
       const byRow = {};
 
       document.querySelectorAll('.set-input').forEach(inp => {
@@ -2913,6 +3163,7 @@
         setSyncStatus('Отправка в таблицу...', 'warn');
         const res = await callApi('saveWorkout', payload);
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
+        workoutEditUnlockedDateKey = '';
         localStorage.removeItem(STORAGE_KEYS.draft);
         setSyncStatus('Сохранено и пересчитано', 'ok');
         logMsg(`Тренировка сохранена. Обновлено строк: ${res.updatedRows}, столбцов факта: ${res.factColumnsCount}.`);
@@ -4344,7 +4595,41 @@
     document.getElementById('btnLoadProfile').addEventListener('click', loadProfile);
     document.getElementById('btnSaveProfile').addEventListener('click', saveProfile);
 
-    document.getElementById('factDateInput').value = new Date().toISOString().slice(0, 10);
+    const factDateTextEl = document.getElementById('factDateInput');
+    const factDatePickerEl = document.getElementById('factDatePicker');
+    setFactDateInputFromIso(formatDateIsoLocal(new Date()));
+
+    document.getElementById('btnOpenFactDatePicker').addEventListener('click', () => {
+      const currentParsed = parseDdMmYyyyToDate(factDateTextEl.value.trim());
+      factDatePickerEl.value = formatDateIsoLocal(currentParsed || new Date());
+      if (typeof factDatePickerEl.showPicker === 'function') {
+        factDatePickerEl.showPicker();
+      } else {
+        factDatePickerEl.click();
+      }
+    });
+
+    factDatePickerEl.addEventListener('change', () => {
+      if (!factDatePickerEl.value) return;
+      factDateTextEl.value = isoToDdMmYyyy(factDatePickerEl.value);
+      applyCompletedDateLockState();
+    });
+
+    factDateTextEl.addEventListener('input', () => {
+      const parsed = parseDdMmYyyyToDate(factDateTextEl.value.trim());
+      if (parsed) {
+        factDatePickerEl.value = formatDateIsoLocal(parsed);
+      }
+      applyCompletedDateLockState();
+    });
+
+    document.getElementById('btnEditCompletedWorkout').addEventListener('click', () => {
+      const dateIso = getFactDateInputIso();
+      workoutEditUnlockedDateKey = dateIso;
+      applyCompletedDateLockState();
+      const dispDate = dateIso ? isoToDdMmYyyy(dateIso) : factDateTextEl.value;
+      logMsg(`Разблокировано редактирование сохранённой тренировки за ${dispDate}.`);
+    });
 
     loadSession();
     loadStrategyBuilderState();
@@ -4376,7 +4661,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.32).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.33).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
