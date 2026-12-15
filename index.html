@@ -3079,7 +3079,7 @@
       return null;
     }
 
-    function findSavedFactForExerciseOnDate(ex, dateIso, analyticsData) {
+    function findSavedFactForExerciseOnDate(ex, dateIso, analyticsData, exIndex = 0) {
       if (!dateIso || !ex) return null;
       const exNameNorm = String(ex.exercise || '').trim().toLowerCase();
       const workoutNameNorm = String((state.workoutData && state.workoutData.workoutName) || '').trim().toLowerCase();
@@ -3099,11 +3099,11 @@
 
       const candidates = [];
       if (Array.isArray(ex.history)) {
-        ex.history.forEach(h => candidates.push(h));
+        ex.history.forEach(h => candidates.push({ ...h, __priority: 3 }));
       }
       if (Array.isArray(ex.points)) {
         ex.points.forEach(pt => {
-          if (ptHasFact(pt)) candidates.push(pt);
+          if (ptHasFact(pt)) candidates.push({ ...pt, __priority: 3 });
         });
       }
       if (analyticsData && Array.isArray(analyticsData.exercises)) {
@@ -3113,7 +3113,7 @@
             aEx.points.forEach(pt => {
               if (ptHasFact(pt)) {
                 const sameSplit = !workoutNameNorm || !aEx.split || String(aEx.split || '').trim().toLowerCase() === workoutNameNorm;
-                candidates.push({ ...pt, __priority: sameSplit ? 2 : 1 });
+                candidates.push({ ...pt, __priority: sameSplit ? 4 : 2 });
               }
             });
           }
@@ -3130,6 +3130,36 @@
           if (extracted) return extracted;
         }
       }
+
+      // Если по точному названию упражнения за эту дату факта нет, но в аналитике за эту дату
+      // есть выполненные записи (например, другая тренировка в тот же день), берём запись по индексу упражнения
+      if (analyticsData && Array.isArray(analyticsData.exercises)) {
+        const dateFacts = [];
+        analyticsData.exercises.forEach((aEx, aIdx) => {
+          if (Array.isArray(aEx.points)) {
+            aEx.points.forEach(pt => {
+              if (!ptHasFact(pt)) return;
+              const k = normalizeDateKey(pt.factDate || pt.date || pt.planDate || '');
+              if (k === dateIso) {
+                const extracted = extractFactFromCandidate(pt, pt.factDate || isoToDdMmYyyy(dateIso));
+                if (extracted) {
+                  dateFacts.push({ ...extracted, __aIdx: aIdx });
+                }
+              }
+            });
+          }
+        });
+        if (dateFacts.length > 0) {
+          const picked = dateFacts[exIndex] || dateFacts[dateFacts.length - 1];
+          return {
+            sets: picked.sets,
+            factRir: picked.factRir,
+            factDate: picked.factDate || isoToDdMmYyyy(dateIso),
+            fromOtherWorkout: true
+          };
+        }
+      }
+
       return null;
     }
 
@@ -3181,7 +3211,7 @@
       let matchedCount = 0;
 
       exercises.forEach((ex, idx) => {
-        const found = findSavedFactForExerciseOnDate(ex, dateIso, analyticsData);
+        const found = findSavedFactForExerciseOnDate(ex, dateIso, analyticsData, idx);
         if (found) {
           matchedByRow[String(ex.rowIndex ?? idx)] = found;
           matchedByIdx[String(idx)] = found;
