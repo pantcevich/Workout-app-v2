@@ -997,16 +997,16 @@
           <h2>Аналитика прогрессии</h2>
           <div class="kpis">
             <div class="kpi">
-              <div id="kpiSessions" class="kpi-val">0</div>
-              <div class="kpi-lbl">Тренировок</div>
+              <div id="kpiSessions" class="kpi-val">0 из 0</div>
+              <div class="kpi-lbl">выполненно тренировок</div>
             </div>
             <div class="kpi">
               <div id="kpiEntries" class="kpi-val">0</div>
-              <div class="kpi-lbl">Записей</div>
+              <div class="kpi-lbl">осталось тренировок</div>
             </div>
             <div class="kpi">
-              <div id="kpiVolume" class="kpi-val">0</div>
-              <div class="kpi-lbl">Суммарный тоннаж</div>
+              <div id="kpiVolume" class="kpi-val">0%</div>
+              <div class="kpi-lbl">% выполнения</div>
             </div>
           </div>
           <div class="analytics-toolbar">
@@ -2524,7 +2524,7 @@
       localStorage.removeItem(STORAGE_KEYS.draft);
       localStorage.removeItem(STORAGE_KEYS.analytics);
       renderExercises(null);
-      renderAnalytics({ summary: { totalSessions: 0, totalEntries: 0, totalVolume: 0 }, byExercise: {} });
+      renderAnalytics({ summary: { totalSessions: 0, totalEntries: 0, totalVolume: 0 }, exercises: [], byExercise: {} });
     }
 
     function updateAuthUi() {
@@ -3265,12 +3265,149 @@
       redrawAnalyticsCharts();
     });
 
+    function computeSplitProgressMetrics(data) {
+      const payload = data || {};
+      const summary = payload.summary || {};
+      const exercisesList = Array.isArray(payload.exercises) ? payload.exercises : [];
+
+      const completedSessionsRaw = toFiniteNumOrNull(summary.totalSessions);
+      const completedSessions = completedSessionsRaw !== null
+        ? Math.max(0, Math.round(completedSessionsRaw))
+        : 0;
+
+      // Определяем плановое количество тренировок в стратегии/сплите
+      let plannedSessions = 0;
+      const directPlannedKeys = [
+        summary.plannedSessions,
+        summary.totalPlannedSessions,
+        summary.targetSessions,
+        summary.sessionsCount,
+        summary.plannedCount,
+        payload.plannedSessions,
+        payload.totalPlannedSessions
+      ];
+      for (const cand of directPlannedKeys) {
+        const n = toFiniteNumOrNull(cand);
+        if (n !== null && n > 0) {
+          plannedSessions = Math.round(n);
+          break;
+        }
+      }
+
+      // Оценка числа запланированных тренировок по точкам плана (points) упражнений сплита
+      if (!plannedSessions && exercisesList.length > 0) {
+        const splitPointsCounts = new Map();
+        exercisesList.forEach(ex => {
+          const sp = String(ex.split || '').trim() || '__default__';
+          const pts = Array.isArray(ex.points) ? ex.points : [];
+          let planPtsCount = pts.filter(p => {
+            const hasPlanDate = p && String(p.planDate || p.date || '').trim() !== '';
+            const hasPlanW = p && toFiniteNumOrNull(p.planWeight) !== null;
+            return hasPlanDate || hasPlanW;
+          }).length;
+          if (!planPtsCount) planPtsCount = pts.length;
+          if (!splitPointsCounts.has(sp) || planPtsCount > splitPointsCounts.get(sp)) {
+            splitPointsCounts.set(sp, planPtsCount);
+          }
+        });
+        let sumBySplits = 0;
+        splitPointsCounts.forEach(cnt => { sumBySplits += cnt; });
+        if (sumBySplits > 0) {
+          plannedSessions = sumBySplits;
+        }
+      }
+
+      // Если плановое число тренировок меньше выполненных, ориентируемся на выполненные
+      if (!plannedSessions && completedSessions > 0) {
+        plannedSessions = completedSessions;
+      }
+
+      const remainingSessions = Math.max(0, plannedSessions - completedSessions);
+
+      // Расчёт процента выполнения плана:
+      // 100% = суммарная целевая нагрузка по всем упражнениям в сплите
+      // Факт = суммарная эквивалентная нагрузка в последних выполненных тренировках сплита
+      let targetTotalLoad = 0;
+      let currentEquivalentLoad = 0;
+
+      exercisesList.forEach(ex => {
+        const pts = Array.isArray(ex.points) ? ex.points : [];
+        const builtPts = buildTrajectoryPoints(pts);
+
+        // Целевая нагрузка упражнения по окончательной цели стратегии
+        let targetW = toFiniteNumOrNull(ex.targetWeight);
+        let targetSets = toFiniteNumOrNull(ex.targetSets);
+        let targetReps = toFiniteNumOrNull(ex.targetReps);
+        let targetRir = toFiniteNumOrNull(ex.targetRir) ?? 2;
+
+        // Если цель упражнения не задана верхнеуровневыми полями, берём последнюю плановую точку
+        if (targetW === null && builtPts.length > 0) {
+          for (let i = builtPts.length - 1; i >= 0; i--) {
+            if (builtPts[i].planWeight !== null && builtPts[i].planWeight > 0) {
+              targetW = builtPts[i].planWeight;
+              if (targetSets === null) targetSets = builtPts[i].planSets;
+              if (targetReps === null) targetReps = builtPts[i].planReps;
+              if (builtPts[i].targetRir !== null) targetRir = builtPts[i].targetRir;
+              break;
+            }
+          }
+        }
+
+        if (targetW !== null && targetW > 0) {
+          const effSets = (targetSets !== null && targetSets > 0) ? targetSets : 3;
+          const effReps = (targetReps !== null && targetReps > 0) ? targetReps : 1;
+          // Приводим цель к целевым повторениям и RIR 2 для единой шкалы с эквивалентным фактом
+          const eqTargetW = calcEqWeightEpley(targetW, effReps, effReps, targetRir, 2);
+          const baseTargetW = (eqTargetW !== null && Number.isFinite(eqTargetW) && eqTargetW > 0) ? eqTargetW : targetW;
+          targetTotalLoad += baseTargetW * effSets * effReps;
+        }
+
+        // Последняя выполненная тренировка по упражнению в сплите
+        let lastFactPt = null;
+        for (let i = builtPts.length - 1; i >= 0; i--) {
+          if (builtPts[i].hasFact && builtPts[i].factEqWeight !== null && Number.isFinite(builtPts[i].factEqWeight)) {
+            lastFactPt = builtPts[i];
+            break;
+          }
+        }
+
+        if (lastFactPt) {
+          const factSetsCount = (Array.isArray(lastFactPt.factSets) && lastFactPt.factSets.length > 0)
+            ? lastFactPt.factSets.length
+            : ((lastFactPt.planSets && lastFactPt.planSets > 0) ? lastFactPt.planSets : 3);
+          const goalRepsForLoad = (targetReps !== null && targetReps > 0)
+            ? targetReps
+            : ((lastFactPt.planReps !== null && lastFactPt.planReps > 0)
+                ? lastFactPt.planReps
+                : ((Array.isArray(lastFactPt.factSets) && lastFactPt.factSets.length > 0)
+                    ? (lastFactPt.factSets.reduce((a, b) => a + b, 0) / lastFactPt.factSets.length)
+                    : 1));
+          currentEquivalentLoad += lastFactPt.factEqWeight * factSetsCount * goalRepsForLoad;
+        }
+      });
+
+      let completionPercent = 0;
+      if (targetTotalLoad > 0) {
+        completionPercent = Math.round((currentEquivalentLoad / targetTotalLoad) * 1000) / 10;
+      }
+
+      const formattedPercent = Number.isInteger(completionPercent)
+        ? `${completionPercent}%`
+        : `${String(completionPercent).replace('.', ',')}%`;
+
+      return {
+        sessionsLabel: `${completedSessions} из ${plannedSessions}`,
+        remainingLabel: `${remainingSessions}`,
+        completionLabel: formattedPercent
+      };
+    }
+
     function renderAnalytics(data) {
       currentAnalyticsPayload = data || {};
-      const summary = currentAnalyticsPayload.summary || {};
-      document.getElementById('kpiSessions').textContent = summary.totalSessions ?? 0;
-      document.getElementById('kpiEntries').textContent = summary.totalEntries ?? 0;
-      document.getElementById('kpiVolume').textContent = summary.totalVolume ?? 0;
+      const metrics = computeSplitProgressMetrics(currentAnalyticsPayload);
+      document.getElementById('kpiSessions').textContent = metrics.sessionsLabel;
+      document.getElementById('kpiEntries').textContent = metrics.remainingLabel;
+      document.getElementById('kpiVolume').textContent = metrics.completionLabel;
 
       renderAnalyticsExerciseCharts(currentAnalyticsPayload);
 
