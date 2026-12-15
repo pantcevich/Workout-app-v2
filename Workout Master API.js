@@ -1,4 +1,4 @@
-const APP_VERSION = '2.20';
+const APP_VERSION = '2.21';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -341,8 +341,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
   const colDeloadPeriod = findCol(map, ['период разгрузки']);
   const colDeloadDepth = findCol(map, ['глубина разгрузки']);
-  const colWeekdays = findCol(map, ['дни недели', 'день недели']);
-  const colRestDays = findCol(map, ['дней отдыха после']);
+  const colWeekdays = findCol(map, ['день недели', 'дни недели']);
+  const colRestDays = findCol(map, ['дней отдыха', 'дней отдыха после']);
   const colMonths = findCol(map, ['срок (мес.)', 'срок', 'длительность (мес.)', 'месяцев']);
 
   let strategyStartDate = '';
@@ -564,6 +564,22 @@ function resolveHeaderValue(item, headerTitle, normHeaderMap) {
 
   if (normH === 'дата завершения' || normH === 'дата окончания' || normH === 'окончание') {
     const aliases = ['дата завершения', 'дата окончания', 'окончание', 'дата до'];
+    for (let i = 0; i < aliases.length; i++) {
+      const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
+      if (found !== undefined) return item[found];
+    }
+  }
+
+  if (normH === 'день недели' || normH === 'дни недели') {
+    const aliases = ['день недели', 'дни недели'];
+    for (let i = 0; i < aliases.length; i++) {
+      const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
+      if (found !== undefined) return item[found];
+    }
+  }
+
+  if (normH === 'дней отдыха' || normH === 'дней отдыха после') {
+    const aliases = ['дней отдыха', 'дней отдыха после'];
     for (let i = 0; i < aliases.length; i++) {
       const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
       if (found !== undefined) return item[found];
