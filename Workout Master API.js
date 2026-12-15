@@ -1,4 +1,4 @@
-const APP_VERSION = '2.21';
+const APP_VERSION = '2.20';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -341,8 +341,8 @@ function readStrategyFromSpreadsheet(userSpreadsheet) {
   const colStepWeight = findCol(map, ['шаг веса', 'шаг']);
   const colDeloadPeriod = findCol(map, ['период разгрузки']);
   const colDeloadDepth = findCol(map, ['глубина разгрузки']);
-  const colWeekdays = findCol(map, ['день недели', 'дни недели']);
-  const colRestDays = findCol(map, ['дней отдыха', 'дней отдыха после']);
+  const colWeekdays = findCol(map, ['дни недели', 'день недели']);
+  const colRestDays = findCol(map, ['дней отдыха после']);
   const colMonths = findCol(map, ['срок (мес.)', 'срок', 'длительность (мес.)', 'месяцев']);
 
   let strategyStartDate = '';
@@ -564,22 +564,6 @@ function resolveHeaderValue(item, headerTitle, normHeaderMap) {
 
   if (normH === 'дата завершения' || normH === 'дата окончания' || normH === 'окончание') {
     const aliases = ['дата завершения', 'дата окончания', 'окончание', 'дата до'];
-    for (let i = 0; i < aliases.length; i++) {
-      const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
-      if (found !== undefined) return item[found];
-    }
-  }
-
-  if (normH === 'день недели' || normH === 'дни недели') {
-    const aliases = ['день недели', 'дни недели'];
-    for (let i = 0; i < aliases.length; i++) {
-      const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
-      if (found !== undefined) return item[found];
-    }
-  }
-
-  if (normH === 'дней отдыха' || normH === 'дней отдыха после') {
-    const aliases = ['дней отдыха', 'дней отдыха после'];
     for (let i = 0; i < aliases.length; i++) {
       const found = Object.keys(item).find(k => normalizeHeader(k) === aliases[i]);
       if (found !== undefined) return item[found];
@@ -1021,16 +1005,6 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
   });
 
   const colFactDate = findCol(map, ['факт дата']);
-  const colWorkout = findCol(map, ['тренировка']);
-  const colExercise = findCol(map, ['упражнение']);
-  const colPlanWeight = findCol(map, ['план вес']);
-  const colPlanSets = findCol(map, ['план подходов']);
-  const colPlanReps = findCol(map, ['план повторений']);
-  const colPlanRir = findCol(map, ['план rir']);
-  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
-  const colCorrSets = findCol(map, ['коррект. план подходов', 'коррект план подходов']);
-  const colCorrReps = findCol(map, ['коррект. план повторений', 'коррект план повторений']);
-  const colCorrRir = findCol(map, ['коррект. план rir', 'коррект план rir']);
   const colFactRir = findCol(map, ['факт rir']);
 
   const defaultFactDate = formatDateRu(params.factDate) || formatDateRu(new Date());
@@ -1046,8 +1020,8 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
     if (colFactDate) {
       workoutsSheet.getRange(rowIndex, colFactDate).setValue(itemFactDate);
     }
-    if (colFactRir && factRirVal !== '') {
-      workoutsSheet.getRange(rowIndex, colFactRir).setValue(factRirVal);
+    if (colFactRir) {
+      workoutsSheet.getRange(rowIndex, colFactRir).setValue(factRirVal === '' ? '' : factRirVal);
     }
 
     const setValuesByNum = {};
@@ -1074,63 +1048,6 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
         workoutsSheet.getRange(rowIndex, targetCol).setValue(val === '' ? '' : parseNumberOrNull(val) ?? val);
       }
     });
-
-    const exName = colExercise ? stringifyCellValue(workoutsSheet.getRange(rowIndex, colExercise).getValue()) : stringifyCellValue(item.exercise);
-    const wName = colWorkout ? stringifyCellValue(workoutsSheet.getRange(rowIndex, colWorkout).getValue()) : stringifyCellValue(item.workout);
-    const strat =
-      strategy.byKey[wName.toLowerCase() + '::' + exName.toLowerCase()] ||
-      strategy.byKey['::' + exName.toLowerCase()] ||
-      null;
-
-    const currentWeight =
-      parseNumberOrNull(colCorrWeight ? workoutsSheet.getRange(rowIndex, colCorrWeight).getValue() : null) ??
-      parseNumberOrNull(colPlanWeight ? workoutsSheet.getRange(rowIndex, colPlanWeight).getValue() : null) ??
-      (strat ? strat.startWeight : 0) ?? 0;
-
-    const currentSets =
-      parseNumberOrNull(colCorrSets ? workoutsSheet.getRange(rowIndex, colCorrSets).getValue() : null) ??
-      parseNumberOrNull(colPlanSets ? workoutsSheet.getRange(rowIndex, colPlanSets).getValue() : null) ??
-      (strat ? strat.startSets : 3) ?? 3;
-
-    const currentReps =
-      parseNumberOrNull(colCorrReps ? workoutsSheet.getRange(rowIndex, colCorrReps).getValue() : null) ??
-      parseNumberOrNull(colPlanReps ? workoutsSheet.getRange(rowIndex, colPlanReps).getValue() : null) ??
-      (strat ? strat.startReps : 8) ?? 8;
-
-    const stepWeight = strat && strat.stepWeight ? strat.stepWeight : 2.5;
-    const numericReps = Object.values(setValuesByNum)
-      .map(v => parseNumberOrNull(v))
-      .filter(n => n !== null);
-    const minDoneReps = numericReps.length > 0 ? Math.min.apply(null, numericReps) : currentReps;
-
-    let nextWeight = currentWeight;
-    let nextReps = currentReps;
-    let nextRir = factRirVal !== '' && factRirVal !== null ? factRirVal : 2;
-
-    if (factRirVal !== '' && factRirVal !== null) {
-      if (factRirVal > 2) {
-        if (strat && strat.targetReps && currentReps < strat.targetReps) {
-          nextReps = currentReps + 1;
-        } else {
-          nextWeight = Number((currentWeight + stepWeight).toFixed(2));
-        }
-        nextRir = 2;
-      } else if (factRirVal < 2) {
-        if (minDoneReps < currentReps && currentReps > 4) {
-          nextReps = Math.max(4, minDoneReps);
-        } else if (currentWeight > stepWeight) {
-          nextWeight = Number(Math.max(0, currentWeight - stepWeight).toFixed(2));
-        }
-        nextRir = 2;
-      } else {
-        nextRir = 2;
-      }
-    }
-
-    if (colCorrWeight) workoutsSheet.getRange(rowIndex, colCorrWeight).setValue(nextWeight);
-    if (colCorrSets) workoutsSheet.getRange(rowIndex, colCorrSets).setValue(currentSets);
-    if (colCorrReps) workoutsSheet.getRange(rowIndex, colCorrReps).setValue(nextReps);
-    if (colCorrRir) workoutsSheet.getRange(rowIndex, colCorrRir).setValue(nextRir);
 
     updatedCount++;
   });
