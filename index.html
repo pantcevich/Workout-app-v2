@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.31</title>
+  <title>Дневник тренировок — v2.32</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -958,6 +958,90 @@
       font-style: italic;
       font-weight: 500;
     }
+
+    /* === Workout Journal Tab (v2.32) === */
+    .journal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .journal-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 260px;
+    }
+    .journal-filters select {
+      min-width: 155px;
+      width: auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .journal-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .journal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 680px;
+    }
+    .journal-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .journal-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+      color: var(--text);
+      vertical-align: top;
+    }
+    .journal-table tr:last-child td {
+      border-bottom: none;
+    }
+    .journal-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+    .journal-date-cell {
+      white-space: nowrap;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .journal-workout-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .journal-fact-cell {
+      color: #4ade80;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -965,7 +1049,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.31</span>
+        <span class="badge">v2.32</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -978,6 +1062,7 @@
       <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
       <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
       <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
+      <button type="button" class="tab-btn" data-tab="journal">Журнал тренировок</button>
     </div>
 
     <div id="mainGrid" class="main-grid two-col">
@@ -1112,12 +1197,32 @@
             </div>
           </div>
         </section>
+
+        <section id="tab-journal" class="card hidden">
+          <div class="exercise-header">
+            <h2 style="margin: 0;">Журнал тренировок</h2>
+            <span id="journalCountBadge" class="badge">Записей: 0</span>
+          </div>
+          <div class="journal-toolbar">
+            <div class="journal-filters">
+              <select id="journalWorkoutFilter" aria-label="Фильтр по тренировке">
+                <option value="__all__">Все тренировки</option>
+              </select>
+              <select id="journalSortSelect" aria-label="Сортировка журнала">
+                <option value="asc">По порядку (сначала ранние)</option>
+                <option value="desc">Сначала последние</option>
+              </select>
+            </div>
+            <button id="btnReloadJournal" type="button" class="primary">Обновить журнал</button>
+          </div>
+          <div id="journalContainer"></div>
+        </section>
       </div>
 
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.31 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.32 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1487,7 +1592,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.31';
+    const APP_VERSION = '2.32';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3465,6 +3570,158 @@
       };
     }
 
+    function parseRuDateTimestamp(dateStr) {
+      const clean = String(dateStr || '').trim();
+      if (!clean) return Number.MAX_SAFE_INTEGER;
+      const ru = parseDdMmYyyyToDate(clean);
+      if (ru) return ru.getTime();
+      const iso = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) {
+        return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])).getTime();
+      }
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    function fmtJournalPlanCell(pt) {
+      const w = fmtWeightVal(pt.planWeight);
+      const s = pt.planSets ? Math.round(pt.planSets) : 3;
+      const r = pt.planReps !== null ? Math.round(pt.planReps) : '—';
+      const rir = fmtRirVal(pt.targetRir);
+      if (w === '—' && r === '—') return '—';
+      return `${w} кг ${s}×${r} RIR${rir}`;
+    }
+
+    function fmtJournalCorrCell(pt) {
+      const wVal = pt.corrWeight !== null ? pt.corrWeight : pt.planWeight;
+      const w = fmtWeightVal(wVal);
+      const s = pt.corrSets ? Math.round(pt.corrSets) : (pt.planSets ? Math.round(pt.planSets) : 3);
+      const r = pt.corrReps !== null ? Math.round(pt.corrReps) : (pt.planReps !== null ? Math.round(pt.planReps) : '—');
+      const rir = fmtRirVal(pt.corrRir !== null ? pt.corrRir : pt.targetRir);
+      if (w === '—' && r === '—') return '—';
+      return `${w} кг ${s}×${r} RIR${rir}`;
+    }
+
+    function fmtJournalFactCell(pt) {
+      const workW = pt.corrWeight !== null ? pt.corrWeight : pt.planWeight;
+      const wStr = fmtWeightVal(workW);
+      const sets = pt.factSets || [];
+      const setCount = sets.length > 0 ? sets.length : 3;
+      let repsDisp = '—';
+      if (sets.length > 0) {
+        const allSame = sets.every(v => v === sets[0]);
+        repsDisp = allSame ? String(Math.round(sets[0])) : sets.map(v => String(Math.round(v))).join('/');
+      }
+      const rirStr = pt.factRir !== null ? `RIR${fmtRirVal(pt.factRir)}` : 'RIR2';
+      return `${wStr} кг ${setCount}×${repsDisp} ${rirStr}`;
+    }
+
+    function renderWorkoutJournal(data) {
+      const container = document.getElementById('journalContainer');
+      const countBadge = document.getElementById('journalCountBadge');
+      const workoutFilterEl = document.getElementById('journalWorkoutFilter');
+      const sortEl = document.getElementById('journalSortSelect');
+      if (!container) return;
+
+      const exercisesList = Array.isArray(data && data.exercises) ? data.exercises : [];
+      const completedEntries = [];
+      const workoutNames = [];
+
+      exercisesList.forEach((ex, exIdx) => {
+        const splitName = String(ex.split || '').trim() || 'Тренировка';
+        if (workoutNames.indexOf(splitName) === -1) {
+          workoutNames.push(splitName);
+        }
+        const exName = String(ex.exercise || '').trim() || `Упражнение ${exIdx + 1}`;
+        const builtPts = buildTrajectoryPoints(ex.points);
+
+        builtPts.forEach((pt, ptIdx) => {
+          if (!pt.hasFact) return;
+          const factDateStr = pt.factDate || pt.date || pt.planDate || '—';
+          completedEntries.push({
+            factDate: factDateStr,
+            sortTs: parseRuDateTimestamp(factDateStr),
+            ptIdx,
+            exIdx,
+            workout: splitName,
+            exercise: exName,
+            planText: fmtJournalPlanCell(pt),
+            corrText: fmtJournalCorrCell(pt),
+            factText: fmtJournalFactCell(pt)
+          });
+        });
+      });
+
+      if (workoutFilterEl) {
+        const prevFilter = workoutFilterEl.value || '__all__';
+        const optionsHtml = ['<option value="__all__">Все тренировки</option>']
+          .concat(workoutNames.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`))
+          .join('');
+        workoutFilterEl.innerHTML = optionsHtml;
+        if (prevFilter === '__all__' || workoutNames.indexOf(prevFilter) !== -1) {
+          workoutFilterEl.value = prevFilter;
+        } else {
+          workoutFilterEl.value = '__all__';
+        }
+      }
+
+      const selectedWorkout = workoutFilterEl ? workoutFilterEl.value : '__all__';
+      const sortOrder = sortEl ? sortEl.value : 'asc';
+
+      let filtered = selectedWorkout === '__all__'
+        ? completedEntries.slice()
+        : completedEntries.filter(item => item.workout === selectedWorkout);
+
+      filtered.sort((a, b) => {
+        if (a.sortTs !== b.sortTs) {
+          return sortOrder === 'desc' ? (b.sortTs - a.sortTs) : (a.sortTs - b.sortTs);
+        }
+        if (a.ptIdx !== b.ptIdx) {
+          return sortOrder === 'desc' ? (b.ptIdx - a.ptIdx) : (a.ptIdx - b.ptIdx);
+        }
+        return a.exIdx - b.exIdx;
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `Записей: ${filtered.length}`;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="meta-line">Выполненных тренировок пока нет. После сохранения тренировки записи появятся здесь в хронологическом порядке.</div>';
+        return;
+      }
+
+      const rowsHtml = filtered.map((row, idx) => `
+        <tr>
+          <td style="color: var(--muted); white-space: nowrap;">${idx + 1}</td>
+          <td class="journal-date-cell">${escapeHtml(row.factDate)}</td>
+          <td><span class="journal-workout-pill">${escapeHtml(row.workout)}</span></td>
+          <td style="font-weight: 600;">${escapeHtml(row.exercise)}</td>
+          <td>${escapeHtml(row.planText)}</td>
+          <td>${escapeHtml(row.corrText)}</td>
+          <td class="journal-fact-cell">${escapeHtml(row.factText)}</td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="journal-table-wrap">
+          <table class="journal-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Факт дата</th>
+                <th>Тренировка</th>
+                <th>Упражнение</th>
+                <th>План</th>
+                <th>Коррект. план</th>
+                <th>Факт</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderAnalytics(data) {
       currentAnalyticsPayload = data || {};
       const metrics = computeSplitProgressMetrics(currentAnalyticsPayload);
@@ -3473,6 +3730,7 @@
       document.getElementById('kpiVolume').textContent = metrics.completionLabel;
 
       renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+      renderWorkoutJournal(currentAnalyticsPayload);
     }
 
     async function loadProfile() {
@@ -4051,11 +4309,18 @@
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
         document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
         document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
+        document.getElementById('tab-journal').classList.toggle('hidden', tab !== 'journal');
         if (tab === 'analytics') {
           if (isLoggedIn()) {
             loadAnalytics();
           }
           requestAnimationFrame(() => redrawAnalyticsCharts());
+        } else if (tab === 'journal') {
+          if (isLoggedIn()) {
+            loadAnalytics();
+          } else if (currentAnalyticsPayload) {
+            renderWorkoutJournal(currentAnalyticsPayload);
+          }
         }
       });
     });
@@ -4069,6 +4334,13 @@
       }
     });
     document.getElementById('btnLoadAnalytics').addEventListener('click', loadAnalytics);
+    document.getElementById('btnReloadJournal').addEventListener('click', loadAnalytics);
+    document.getElementById('journalWorkoutFilter').addEventListener('change', () => {
+      renderWorkoutJournal(currentAnalyticsPayload || {});
+    });
+    document.getElementById('journalSortSelect').addEventListener('change', () => {
+      renderWorkoutJournal(currentAnalyticsPayload || {});
+    });
     document.getElementById('btnLoadProfile').addEventListener('click', loadProfile);
     document.getElementById('btnSaveProfile').addEventListener('click', saveProfile);
 
@@ -4104,7 +4376,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.31).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.32).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
