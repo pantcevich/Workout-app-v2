@@ -170,6 +170,15 @@
       border-color: var(--accent);
     }
 
+    .kpi-help-btn {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      font-size: 0.75rem;
+    }
+
     .hint-box {
       background: rgba(56, 189, 248, 0.08);
       border: 1px solid rgba(56, 189, 248, 0.28);
@@ -721,6 +730,7 @@
     }
 
     .kpi {
+      position: relative;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -805,7 +815,7 @@
     .hidden {
       display: none !important;
     }
-  
+
     /* === Exercise Progression Charts (v2.26) === */
     .analytics-toolbar {
       display: flex;
@@ -948,7 +958,6 @@
       font-style: italic;
       font-weight: 500;
     }
-
   </style>
 </head>
 <body>
@@ -1005,6 +1014,13 @@
               <div class="kpi-lbl">осталось тренировок</div>
             </div>
             <div class="kpi">
+              <button
+                id="btnCompletionHelp"
+                type="button"
+                class="help-btn kpi-help-btn"
+                title="Как рассчитывается % выполнения"
+                aria-label="Как рассчитывается % выполнения"
+              >?</button>
               <div id="kpiVolume" class="kpi-val">0%</div>
               <div class="kpi-lbl">% выполнения</div>
             </div>
@@ -1026,7 +1042,7 @@
             <span class="analytics-legend-item"><span class="legend-dot legend-dot-fact"></span>Факт (экв. вес при RIR2)</span>
           </div>
           <div id="analyticsChartsArea"></div>
-</section>
+        </section>
 
         <section id="tab-profile" class="card hidden">
           <h2>Пользователь</h2>
@@ -1107,6 +1123,29 @@
           <div id="logBox" class="log-box">Приложение v2.26 готово к работе.</div>
         </section>
       </aside>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Как рассчитывается % выполнения -->
+  <div id="completionPercentHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="completionPercentHelpTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="completionPercentHelpTitle">Как рассчитывается % выполнения</h3>
+        <button type="button" class="small" data-close-modal="completionPercentHelpModal">Закрыть</button>
+      </div>
+      <div class="hint-box" style="margin-bottom: 10px;">
+        <strong>100% — суммарная целевая нагрузка сплита:</strong> по каждому упражнению берётся целевая нагрузка (вес, подходы, повторения, целевой <strong>RIR</strong>) и приводится по формуле Эпли к целевым повторениям и ориентиру <strong>RIR 2</strong> для единой шкалы сравнения.
+      </div>
+      <div class="hint-box" style="margin-bottom: 10px;">
+        <strong>Текущий факт в эквиваленте:</strong> по последней выполненной тренировке каждого упражнения фактические подходы и <strong>RIR</strong> пересчитываются по формуле Эпли в эквивалентный вес на целевых повторениях и <strong>RIR 2</strong> (где <strong>RIR = 2</strong> — выполнение строго по скорректированному плану, <strong>RIR &gt; 2</strong> — запас сил выше плана, <strong>RIR &lt; 2</strong> — более тяжёлая работа).
+      </div>
+      <p class="meta-line" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0;">
+        Итоговое значение — отношение суммарного выполненного эквивалентного объёма к суммарной целевой нагрузке сплита, округлённое до <strong>0,1%</strong>.
+      </p>
+      <div class="modal-footer">
+        <div></div>
+        <button type="button" class="primary" data-close-modal="completionPercentHelpModal">Понятно</button>
+      </div>
     </div>
   </div>
 
@@ -1508,7 +1547,8 @@
     function logMsg(msg) {
       const box = document.getElementById('logBox');
       const now = new Date().toLocaleTimeString('ru-RU');
-      box.textContent = `[${now}] ${msg}\n` + box.textContent;
+      box.textContent = `[${now}] ${msg}
+` + box.textContent;
     }
 
     function setSyncStatus(text, type = '') {
@@ -2452,9 +2492,9 @@
       document.getElementById('wizStepWeight').value = item.stepWeight ?? 2.5;
 
       document.getElementById('wizTargetWeight').value = item.targetWeight ?? 0;
-      document.getElementById('wizTargetSets').value = item.targetSets ?? 3;
-      document.getElementById('wizTargetReps').value = item.targetReps ?? 10;
-      document.getElementById('wizTargetRir').value = item.targetRir ?? 2;
+      document.getElementById('wizTargetSets').value = item.targetSets ?? 0;
+      document.getElementById('wizTargetReps').value = item.targetReps ?? 0;
+      document.getElementById('wizTargetRir').value = item.targetRir ?? 0;
 
       setWizardStep(1);
       openModal('exerciseWizardModal');
@@ -3410,8 +3450,6 @@
       document.getElementById('kpiVolume').textContent = metrics.completionLabel;
 
       renderAnalyticsExerciseCharts(currentAnalyticsPayload);
-
-      // Блок списка упражнений под графиками удалён
     }
 
     async function loadProfile() {
@@ -3694,6 +3732,7 @@
       }
     });
 
+    document.getElementById('btnCompletionHelp').addEventListener('click', () => openModal('completionPercentHelpModal'));
     document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
     document.getElementById('btnConfigureSplitHeaderHelp').addEventListener('click', () => openModal('configureSplitInfoModal'));
     document.getElementById('btnSplitHelp').addEventListener('click', () => openModal('splitHelpModal'));
