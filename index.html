@@ -1139,9 +1139,15 @@
       <div class="hint-box" style="margin-bottom: 10px;">
         <strong>Текущий факт в эквиваленте:</strong> по последней выполненной тренировке каждого упражнения фактические подходы и <strong>RIR</strong> пересчитываются по формуле Эпли в эквивалентный вес на целевых повторениях и <strong>RIR 2</strong> (где <strong>RIR = 2</strong> — выполнение строго по скорректированному плану, <strong>RIR &gt; 2</strong> — запас сил выше плана, <strong>RIR &lt; 2</strong> — более тяжёлая работа).
       </div>
-      <p class="meta-line" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0;">
+      <p class="meta-line" style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">
         Итоговое значение — отношение суммарного выполненного эквивалентного объёма к суммарной целевой нагрузке сплита, округлённое до <strong>0,1%</strong>.
       </p>
+      <div id="completionCalcDetailsBox" class="sub-card" style="margin-bottom: 0; padding: 12px;">
+        <div style="font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 8px;">Расчёт в цифрах по текущим данным</div>
+        <div id="completionCalcDetailsBody" class="meta-line" style="margin-bottom: 0; color: #cbd5e1; font-size: 0.82rem;">
+          Нет данных аналитики для расчёта. Откройте вкладку «Аналитика» или нажмите «Обновить аналитику».
+        </div>
+      </div>
       <div class="modal-footer">
         <div></div>
         <button type="button" class="primary" data-close-modal="completionPercentHelpModal">Понятно</button>
@@ -3438,7 +3444,10 @@
       return {
         sessionsLabel: `${completedSessions} из ${plannedSessions}`,
         remainingLabel: `${remainingSessions}`,
-        completionLabel: formattedPercent
+        completionLabel: formattedPercent,
+        targetTotalLoad: Number(targetTotalLoad.toFixed(1)),
+        currentEquivalentLoad: Number(currentEquivalentLoad.toFixed(1)),
+        completionPercent
       };
     }
 
@@ -3732,7 +3741,126 @@
       }
     });
 
-    document.getElementById('btnCompletionHelp').addEventListener('click', () => openModal('completionPercentHelpModal'));
+    function fmtNumRu(val, dec = 1) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return '0';
+      const factor = Math.pow(10, dec);
+      const rounded = Math.round(val * factor) / factor;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace('.', ',');
+    }
+
+    function buildCompletionCalculationBreakdown(data) {
+      const payload = data || {};
+      const exercisesList = Array.isArray(payload.exercises) ? payload.exercises : [];
+      if (!exercisesList.length) {
+        return '<div class="meta-line" style="margin-bottom: 0;">Нет данных упражнений для расчёта. Нажмите «Обновить аналитику».</div>';
+      }
+
+      let targetTotalLoad = 0;
+      let currentEquivalentLoad = 0;
+      const rows = [];
+
+      exercisesList.forEach(ex => {
+        const pts = Array.isArray(ex.points) ? ex.points : [];
+        const builtPts = buildTrajectoryPoints(pts);
+
+        let targetW = toFiniteNumOrNull(ex.targetWeight);
+        let targetSets = toFiniteNumOrNull(ex.targetSets);
+        let targetReps = toFiniteNumOrNull(ex.targetReps);
+        let targetRir = toFiniteNumOrNull(ex.targetRir) ?? 2;
+
+        if (targetW === null && builtPts.length > 0) {
+          for (let i = builtPts.length - 1; i >= 0; i--) {
+            if (builtPts[i].planWeight !== null && builtPts[i].planWeight > 0) {
+              targetW = builtPts[i].planWeight;
+              if (targetSets === null) targetSets = builtPts[i].planSets;
+              if (targetReps === null) targetReps = builtPts[i].planReps;
+              if (builtPts[i].targetRir !== null) targetRir = builtPts[i].targetRir;
+              break;
+            }
+          }
+        }
+
+        let exTargetLoad = 0;
+        let baseTargetW = 0;
+        const effSets = (targetSets !== null && targetSets > 0) ? targetSets : 3;
+        const effReps = (targetReps !== null && targetReps > 0) ? targetReps : 1;
+
+        if (targetW !== null && targetW > 0) {
+          const eqTargetW = calcEqWeightEpley(targetW, effReps, effReps, targetRir, 2);
+          baseTargetW = (eqTargetW !== null && Number.isFinite(eqTargetW) && eqTargetW > 0) ? eqTargetW : targetW;
+          exTargetLoad = baseTargetW * effSets * effReps;
+          targetTotalLoad += exTargetLoad;
+        }
+
+        let lastFactPt = null;
+        for (let i = builtPts.length - 1; i >= 0; i--) {
+          if (builtPts[i].hasFact && builtPts[i].factEqWeight !== null && Number.isFinite(builtPts[i].factEqWeight)) {
+            lastFactPt = builtPts[i];
+            break;
+          }
+        }
+
+        let exFactLoad = 0;
+        let factSummaryText = 'факт: 0 кг';
+        if (lastFactPt) {
+          const factSetsCount = (Array.isArray(lastFactPt.factSets) && lastFactPt.factSets.length > 0)
+            ? lastFactPt.factSets.length
+            : ((lastFactPt.planSets && lastFactPt.planSets > 0) ? lastFactPt.planSets : 3);
+          const goalRepsForLoad = (targetReps !== null && targetReps > 0)
+            ? targetReps
+            : ((lastFactPt.planReps !== null && lastFactPt.planReps > 0)
+                ? lastFactPt.planReps
+                : ((Array.isArray(lastFactPt.factSets) && lastFactPt.factSets.length > 0)
+                    ? (lastFactPt.factSets.reduce((a, b) => a + b, 0) / lastFactPt.factSets.length)
+                    : 1));
+          exFactLoad = lastFactPt.factEqWeight * factSetsCount * goalRepsForLoad;
+          currentEquivalentLoad += exFactLoad;
+          factSummaryText = `факт экв.: ${fmtNumRu(lastFactPt.factEqWeight)} кг × ${fmtNumRu(factSetsCount, 0)} × ${fmtNumRu(goalRepsForLoad, 0)} = <strong>${fmtNumRu(exFactLoad)} кг</strong>`;
+        } else {
+          factSummaryText = 'факт: <strong>0 кг</strong> (нет выполненных тренировок)';
+        }
+
+        const splitLabel = String(ex.split || '').trim();
+        const exTitle = splitLabel ? `${escapeHtml(ex.exercise)} <span style="color: var(--muted);">(${escapeHtml(splitLabel)})</span>` : escapeHtml(ex.exercise);
+        rows.push(`
+          <div style="padding: 8px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 6px;">
+            <div style="font-weight: 700; color: var(--text); margin-bottom: 3px;">${exTitle}</div>
+            <div>Цель: ${fmtNumRu(baseTargetW)} кг × ${fmtNumRu(effSets, 0)} × ${fmtNumRu(effReps, 0)} = <strong>${fmtNumRu(exTargetLoad)} кг</strong></div>
+            <div>${factSummaryText}</div>
+          </div>
+        `);
+      });
+
+      const pct = targetTotalLoad > 0 ? Math.round((currentEquivalentLoad / targetTotalLoad) * 1000) / 10 : 0;
+
+      return `
+        <div style="padding: 9px 11px; border-radius: 9px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); margin-bottom: 10px; color: var(--text);">
+          <div><strong>Суммарная цель сплита (100%):</strong> ${fmtNumRu(targetTotalLoad)} кг</div>
+          <div><strong>Суммарный эквивалентный факт:</strong> ${fmtNumRu(currentEquivalentLoad)} кг</div>
+          <div style="margin-top: 4px;"><strong>Итог:</strong> ${fmtNumRu(currentEquivalentLoad)} / ${fmtNumRu(targetTotalLoad)} × 100% = <strong style="color: var(--accent);">${fmtNumRu(pct)}%</strong></div>
+        </div>
+        <div style="max-height: 220px; overflow-y: auto; padding-right: 2px;">
+          ${rows.join('')}
+        </div>
+      `;
+    }
+
+    function openCompletionPercentHelpModal() {
+      let sourceData = currentAnalyticsPayload;
+      if (!sourceData || !Array.isArray(sourceData.exercises) || !sourceData.exercises.length) {
+        try {
+          const cached = localStorage.getItem(STORAGE_KEYS.analytics);
+          if (cached) sourceData = JSON.parse(cached);
+        } catch (_) {}
+      }
+      const detailsBody = document.getElementById('completionCalcDetailsBody');
+      if (detailsBody) {
+        detailsBody.innerHTML = buildCompletionCalculationBreakdown(sourceData);
+      }
+      openModal('completionPercentHelpModal');
+    }
+
+    document.getElementById('btnCompletionHelp').addEventListener('click', openCompletionPercentHelpModal);
     document.getElementById('btnStrategyHelp').addEventListener('click', () => openModal('strategyHelpModal'));
     document.getElementById('btnConfigureSplitHeaderHelp').addEventListener('click', () => openModal('configureSplitInfoModal'));
     document.getElementById('btnSplitHelp').addEventListener('click', () => openModal('splitHelpModal'));
