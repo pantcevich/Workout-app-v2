@@ -1,4 +1,4 @@
-const APP_VERSION = '2.22';
+const APP_VERSION = '2.23';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1091,6 +1091,7 @@ function handleAnalytics(userSpreadsheet, params, auth) {
     return {
       user: auth.username,
       summary: { totalSessions: 0, totalEntries: 0, totalVolume: 0 },
+      exercises: [],
       byExercise: {},
       sessions: []
     };
@@ -1101,21 +1102,43 @@ function handleAnalytics(userSpreadsheet, params, auth) {
   const colFactDate = findCol(map, ['факт дата']);
   const colWorkout = findCol(map, ['тренировка']);
   const colExercise = findCol(map, ['упражнение']);
-  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
   const colPlanWeight = findCol(map, ['план вес']);
+  const colPlanSets = findCol(map, ['план подходов']);
+  const colPlanReps = findCol(map, ['план повторений']);
+  const colPlanRir = findCol(map, ['план rir']);
+  const colCorrWeight = findCol(map, ['коррект. план вес', 'коррект план вес']);
+  const colCorrSets = findCol(map, ['коррект. план подходов', 'коррект план подходов']);
+  const colCorrReps = findCol(map, ['коррект. план повторений', 'коррект план повторений']);
+  const colCorrRir = findCol(map, ['коррект. план rir', 'коррект план rir']);
   const colFactRir = findCol(map, ['факт rir']);
 
   const rows = workoutsSheet.getRange(2, 1, lastRow - 1, workoutsSheet.getLastColumn()).getValues();
   const byExercise = {};
+  const groupsOrder = [];
+  const groupsMap = {};
   const sessionMap = {};
   let totalVolume = 0;
   let totalEntries = 0;
 
-  rows.forEach(r => {
+  rows.forEach((r, idx) => {
+    const rowIndex = idx + 2;
     const exercise = colExercise ? stringifyCellValue(r[colExercise - 1]) : '';
     const workout = colWorkout ? stringifyCellValue(r[colWorkout - 1]) : '';
-    const factDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
     const planDate = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+    const factDate = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+
+    if (!exercise) return;
+    if (!planDate && !factDate) return;
+
+    const planWeight = parseNumberOrNull(colPlanWeight ? r[colPlanWeight - 1] : null);
+    const planSets = parseNumberOrNull(colPlanSets ? r[colPlanSets - 1] : null);
+    const planReps = parseNumberOrNull(colPlanReps ? r[colPlanReps - 1] : null);
+    const targetRir = parseNumberOrNull(colPlanRir ? r[colPlanRir - 1] : null);
+
+    const corrWeight = parseNumberOrNull(colCorrWeight ? r[colCorrWeight - 1] : null);
+    const corrSets = parseNumberOrNull(colCorrSets ? r[colCorrSets - 1] : null);
+    const corrReps = parseNumberOrNull(colCorrReps ? r[colCorrReps - 1] : null);
+    const corrRir = parseNumberOrNull(colCorrRir ? r[colCorrRir - 1] : null);
 
     const setReps = factCols.map(fc => {
       const n = parseNumberOrNull(r[fc.colIndex - 1]);
@@ -1125,48 +1148,95 @@ function handleAnalytics(userSpreadsheet, params, auth) {
       };
     });
 
-    const completedSets = setReps.filter(s => s.reps !== null && s.reps > 0);
-    if (!exercise || (!factDate && completedSets.length === 0)) return;
-
-    const weight =
-      parseNumberOrNull(colCorrWeight ? r[colCorrWeight - 1] : null) ??
-      parseNumberOrNull(colPlanWeight ? r[colPlanWeight - 1] : null) ?? 0;
-
-    const sumReps = completedSets.reduce((acc, s) => acc + s.reps, 0);
-    const volume = Number((weight * sumReps).toFixed(2));
     const factRir = parseNumberOrNull(colFactRir ? r[colFactRir - 1] : null);
+    const completedSets = setReps.filter(s => s.reps !== null && s.reps > 0);
+    const hasFact = Boolean(factDate) || completedSets.length > 0 || (factRir !== null && factRir > 0);
+
     const dateLabel = factDate || planDate;
+    const activeWeight = corrWeight ?? planWeight ?? 0;
 
-    totalEntries++;
-    totalVolume = Number((totalVolume + volume).toFixed(2));
+    if (hasFact) {
+      const sumReps = completedSets.reduce((acc, s) => acc + s.reps, 0);
+      const volume = Number((activeWeight * sumReps).toFixed(2));
+      totalEntries++;
+      totalVolume = Number((totalVolume + volume).toFixed(2));
 
-    if (!byExercise[exercise]) {
-      byExercise[exercise] = [];
-    }
-    byExercise[exercise].push({
-      date: dateLabel,
-      workout,
-      weight,
-      sets: setReps,
-      totalReps: sumReps,
-      volume,
-      rir: factRir
-    });
+      const sessionKey = dateLabel + '::' + workout;
+      if (!sessionMap[sessionKey]) {
+        sessionMap[sessionKey] = {
+          date: dateLabel,
+          workout,
+          exercisesCount: 0,
+          volume: 0
+        };
+      }
+      sessionMap[sessionKey].exercisesCount++;
+      sessionMap[sessionKey].volume = Number((sessionMap[sessionKey].volume + volume).toFixed(2));
 
-    const sessionKey = dateLabel + '::' + workout;
-    if (!sessionMap[sessionKey]) {
-      sessionMap[sessionKey] = {
+      if (!byExercise[exercise]) {
+        byExercise[exercise] = [];
+      }
+      byExercise[exercise].push({
+        rowIndex,
         date: dateLabel,
+        planDate,
+        factDate,
         workout,
-        exercisesCount: 0,
-        volume: 0
-      };
+        weight: activeWeight,
+        planWeight,
+        planSets,
+        planReps,
+        targetRir,
+        corrWeight,
+        corrSets,
+        corrReps,
+        corrRir,
+        sets: setReps,
+        factSet1: setReps[0] ? setReps[0].reps : null,
+        factSet2: setReps[1] ? setReps[1].reps : null,
+        factSet3: setReps[2] ? setReps[2].reps : null,
+        totalReps: sumReps,
+        volume,
+        rir: factRir,
+        isCompleted: true
+      });
     }
-    sessionMap[sessionKey].exercisesCount++;
-    sessionMap[sessionKey].volume = Number((sessionMap[sessionKey].volume + volume).toFixed(2));
+
+    const groupKey = workout + '::' + exercise;
+    if (!groupsMap[groupKey]) {
+      groupsMap[groupKey] = {
+        split: workout,
+        exercise: exercise,
+        points: []
+      };
+      groupsOrder.push(groupKey);
+    }
+
+    groupsMap[groupKey].points.push({
+      rowIndex,
+      date: dateLabel,
+      planDate,
+      factDate,
+      workout,
+      planWeight,
+      planSets,
+      planReps,
+      targetRir,
+      corrWeight,
+      corrSets,
+      corrReps,
+      corrRir,
+      factSet1: setReps[0] ? setReps[0].reps : null,
+      factSet2: setReps[1] ? setReps[1].reps : null,
+      factSet3: setReps[2] ? setReps[2].reps : null,
+      sets: setReps,
+      rir: factRir,
+      isCompleted: hasFact
+    });
   });
 
   const sessions = Object.keys(sessionMap).map(k => sessionMap[k]);
+  const exercises = groupsOrder.map(k => groupsMap[k]);
 
   return {
     user: auth.username,
@@ -1176,6 +1246,7 @@ function handleAnalytics(userSpreadsheet, params, auth) {
       totalEntries,
       totalVolume
     },
+    exercises,
     byExercise,
     sessions
   };

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.22</title>
+  <title>Дневник тренировок — v2.23</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -805,6 +805,150 @@
     .hidden {
       display: none !important;
     }
+  
+    /* === Exercise Progression Charts (v2.23) === */
+    .analytics-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .analytics-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 220px;
+    }
+    .analytics-toolbar-left label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .analytics-toolbar-left select {
+      flex: 1 1 160px;
+      min-width: 140px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .analytics-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .analytics-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .legend-dot-plan { background: #38bdf8; }
+    .legend-dot-corr { background: #f59e0b; }
+    .legend-dot-fact { background: #22c55e; }
+
+    .ex-chart-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .ex-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ex-chart-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ex-chart-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ex-chart-date-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .ex-chart-canvas-wrap {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      margin-bottom: 8px;
+    }
+    .ex-chart-canvas {
+      width: 100%;
+      height: 205px;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .ex-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .ex-stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .ex-stat-box.fact-box {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .ex-stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ex-stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .ex-stat-val.muted-empty {
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 500;
+    }
+
   </style>
 </head>
 <body>
@@ -812,7 +956,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.22</span>
+        <span class="badge">v2.23</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -865,10 +1009,24 @@
               <div class="kpi-lbl">Суммарный тоннаж</div>
             </div>
           </div>
-          <div class="row" style="margin-bottom: 10px;">
-            <button id="btnLoadAnalytics" type="button" class="primary">Загрузить аналитику</button>
+          <div class="analytics-toolbar">
+            <div class="analytics-toolbar-left">
+              <label for="analyticsSplitSelect">Тренировка:</label>
+              <select id="analyticsSplitSelect" aria-label="Выбор тренировки для аналитики">
+                <option value="Тренировка А">Тренировка А</option>
+                <option value="Тренировка Б">Тренировка Б</option>
+                <option value="Тренировка В">Тренировка В</option>
+              </select>
+            </div>
+            <button id="btnLoadAnalytics" type="button" class="primary">Обновить аналитику</button>
           </div>
-          <div id="analyticsList"></div>
+          <div class="analytics-legend" aria-label="Легенда графиков">
+            <span class="analytics-legend-item"><span class="legend-dot legend-dot-plan"></span>Жёсткий план</span>
+            <span class="analytics-legend-item"><span class="legend-dot legend-dot-corr"></span>Корр. план (до след. тренировки)</span>
+            <span class="analytics-legend-item"><span class="legend-dot legend-dot-fact"></span>Факт (экв. вес при RIR2)</span>
+          </div>
+          <div id="analyticsChartsArea"></div>
+          <div id="analyticsList" style="margin-top: 12px;"></div>
         </section>
 
         <section id="tab-profile" class="card hidden">
@@ -947,7 +1105,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.22 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.23 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1295,7 +1453,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.22';
+    const APP_VERSION = '2.23';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -1311,11 +1469,11 @@
     ];
 
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_22',
-      draft: 'workout_pwa_draft_v2_22',
-      nextWorkout: 'workout_pwa_next_v2_22',
-      analytics: 'workout_pwa_analytics_v2_22',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_22'
+      session: 'workout_pwa_session_v2_23',
+      draft: 'workout_pwa_draft_v2_23',
+      nextWorkout: 'workout_pwa_next_v2_23',
+      analytics: 'workout_pwa_analytics_v2_23',
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_23'
     };
 
     const state = {
@@ -2585,6 +2743,7 @@
         setSyncStatus('Сохранено и пересчитано', 'ok');
         logMsg(`Тренировка сохранена. Обновлено строк: ${res.updatedRows}, столбцов факта: ${res.factColumnsCount}.`);
         await loadNextWorkout();
+        await loadAnalytics();
       } catch (err) {
         if (reqGen !== state.authGeneration) return;
         setSyncStatus('Ошибка сохранения (черновик сохранён)', 'warn');
@@ -2614,18 +2773,504 @@
       }
     }
 
+        let analyticsChartInstances = [];
+    let currentAnalyticsPayload = null;
+
+    function toFiniteNumOrNull(v) {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = Number(String(v).replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fmtWeightVal(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+      return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+    }
+
+    function fmtRirVal(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '2';
+      return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+    }
+
+    // Приведение веса и повторений к целевым повторениям и RIR 2 по формуле Эпли
+    function calcEqWeightEpley(weight, reps, targetReps, rirVal = 2, targetRir = 2) {
+      if (!Number.isFinite(weight) || weight <= 0) return null;
+      const actReps = Number.isFinite(reps) && reps > 0 ? reps : targetReps;
+      const goalReps = Number.isFinite(targetReps) && targetReps > 0 ? targetReps : actReps;
+      if (!Number.isFinite(actReps) || actReps <= 0 || !Number.isFinite(goalReps) || goalReps <= 0) {
+        return weight;
+      }
+      const effAct = Math.max(1, actReps + ((Number.isFinite(rirVal) ? rirVal : 2) - 2));
+      const effGoal = Math.max(1, goalReps + ((Number.isFinite(targetRir) ? targetRir : 2) - 2));
+      const oneRm = weight * (1 + effAct / 30);
+      return Number((oneRm / (1 + effGoal / 30)).toFixed(2));
+    }
+
+    function ptHasFact(pt) {
+      if (!pt || typeof pt !== 'object') return false;
+      if (pt.isCompleted === true) return true;
+      if (pt.factDate && String(pt.factDate).trim() !== '') return true;
+      const s1 = toFiniteNumOrNull(pt.factSet1);
+      const s2 = toFiniteNumOrNull(pt.factSet2);
+      const s3 = toFiniteNumOrNull(pt.factSet3);
+      if (s1 !== null || s2 !== null || s3 !== null) return true;
+      if (Array.isArray(pt.sets) && pt.sets.some(s => toFiniteNumOrNull(s && s.reps) !== null)) return true;
+      return false;
+    }
+
+    function buildTrajectoryPoints(rawPoints) {
+      const list = Array.isArray(rawPoints) ? rawPoints : [];
+      let lastCompletedIdx = -1;
+      for (let i = 0; i < list.length; i++) {
+        if (ptHasFact(list[i])) {
+          lastCompletedIdx = i;
+        }
+      }
+      // Корректируемый план рассчитывается до следующей по очереди тренировки включительно
+      const maxCorrIdx = lastCompletedIdx + 1;
+
+      return list.map((pt, idx) => {
+        const planW = toFiniteNumOrNull(pt.planWeight);
+        const planSets = toFiniteNumOrNull(pt.planSets) ?? 3;
+        const planReps = toFiniteNumOrNull(pt.planReps);
+        const targetRir = toFiniteNumOrNull(pt.targetRir) ?? 2;
+
+        const corrW = toFiniteNumOrNull(pt.corrWeight);
+        const corrSets = toFiniteNumOrNull(pt.corrSets) ?? planSets;
+        const corrReps = toFiniteNumOrNull(pt.corrReps);
+        const corrRir = toFiniteNumOrNull(pt.corrRir) ?? targetRir;
+
+        const hasFact = ptHasFact(pt);
+        const rawSets = [
+          toFiniteNumOrNull(pt.factSet1),
+          toFiniteNumOrNull(pt.factSet2),
+          toFiniteNumOrNull(pt.factSet3)
+        ];
+        if (Array.isArray(pt.sets)) {
+          pt.sets.forEach((s, sIdx) => {
+            if (sIdx >= 3) {
+              const extraN = toFiniteNumOrNull(s && s.reps);
+              if (extraN !== null) rawSets.push(extraN);
+            }
+          });
+        }
+        const factSets = rawSets.filter(v => v !== null);
+        const factRir = toFiniteNumOrNull(pt.rir);
+
+        let corrEqWeight = null;
+        let hasCorrPlan = false;
+        if (idx <= maxCorrIdx && (hasFact || corrW !== null || corrReps !== null)) {
+          const effCorrW = corrW !== null ? corrW : planW;
+          const effCorrReps = corrReps !== null ? corrReps : planReps;
+          corrEqWeight = calcEqWeightEpley(
+            effCorrW,
+            effCorrReps,
+            planReps !== null ? planReps : effCorrReps,
+            corrRir,
+            2
+          );
+          hasCorrPlan = corrEqWeight !== null;
+        }
+
+        let factEqWeight = null;
+        if (hasFact && factSets.length > 0) {
+          const workW = corrW !== null ? corrW : planW;
+          const avgReps = factSets.reduce((a, b) => a + b, 0) / factSets.length;
+          const goalReps = planReps !== null ? planReps : (corrReps !== null ? corrReps : avgReps);
+          factEqWeight = calcEqWeightEpley(
+            workW,
+            avgReps,
+            goalReps,
+            factRir !== null ? factRir : 2,
+            2
+          );
+        }
+
+        const dateStr = String(pt.factDate || pt.planDate || pt.date || '').trim();
+        return {
+          date: dateStr,
+          planDate: String(pt.planDate || '').trim(),
+          factDate: String(pt.factDate || '').trim(),
+          planWeight: planW,
+          planSets,
+          planReps,
+          targetRir,
+          corrWeight: corrW,
+          corrSets,
+          corrReps,
+          corrRir,
+          corrEqWeight,
+          hasCorrPlan,
+          hasFact,
+          factSets,
+          factRir,
+          factEqWeight
+        };
+      });
+    }
+
+    function findDefaultActivePoint(points) {
+      if (!Array.isArray(points) || !points.length) return -1;
+      for (let i = points.length - 1; i >= 0; i--) {
+        if (points[i].hasFact) return i;
+      }
+      for (let i = points.length - 1; i >= 0; i--) {
+        if (points[i].hasCorrPlan) return i;
+      }
+      return 0;
+    }
+
+    function fmtHardPlanLine(pt) {
+      const w = fmtWeightVal(pt.planWeight);
+      const s = pt.planSets ? Math.round(pt.planSets) : 3;
+      const r = pt.planReps !== null ? Math.round(pt.planReps) : '—';
+      const rir = fmtRirVal(pt.targetRir);
+      if (w === '—' && r === '—') return '—';
+      return `${w} кг ${s}×${r} RIR${rir}`;
+    }
+
+    function fmtCorrPlanLine(pt) {
+      if (!pt.hasCorrPlan || pt.corrEqWeight === null) {
+        return '— (рассчитывается после выполнения предыдущей тренировки)';
+      }
+      const w = fmtWeightVal(pt.corrWeight !== null ? pt.corrWeight : pt.planWeight);
+      const s = pt.corrSets ? Math.round(pt.corrSets) : 3;
+      const r = pt.corrReps !== null ? Math.round(pt.corrReps) : (pt.planReps !== null ? Math.round(pt.planReps) : '—');
+      const rir = fmtRirVal(pt.corrRir);
+      const eqStr = fmtWeightVal(pt.corrEqWeight);
+      const goalR = pt.planReps !== null ? Math.round(pt.planReps) : r;
+      return `${w} кг ${s}×${r} RIR${rir} (экв. ${eqStr} кг 3×${goalR} RIR2)`;
+    }
+
+    function fmtFactLine(pt) {
+      if (!pt || !pt.hasFact) {
+        return { text: 'Ещё не выполнено', empty: true };
+      }
+      const workW = pt.corrWeight !== null ? pt.corrWeight : pt.planWeight;
+      const wStr = fmtWeightVal(workW);
+      const sets = pt.factSets || [];
+      const setCount = sets.length > 0 ? sets.length : 3;
+      let repsDisp = '—';
+      if (sets.length > 0) {
+        const allSame = sets.every(v => v === sets[0]);
+        repsDisp = allSame ? String(Math.round(sets[0])) : sets.map(v => String(Math.round(v))).join('/');
+      }
+      const rirStr = pt.factRir !== null ? `RIR${fmtRirVal(pt.factRir)}` : 'RIR2';
+      let base = `${wStr} кг ${setCount}×${repsDisp} ${rirStr}`;
+      if (pt.factEqWeight !== null && Number.isFinite(pt.factEqWeight)) {
+        const goalR = pt.planReps !== null ? Math.round(pt.planReps) : (pt.corrReps !== null ? Math.round(pt.corrReps) : repsDisp);
+        base += ` (экв. ${fmtWeightVal(pt.factEqWeight)} кг 3×${goalR} RIR2)`;
+      }
+      return { text: base, empty: false };
+    }
+
+    function updateChartPointInfo(inst) {
+      const datePill = document.getElementById(`exChartDate_${inst.idx}`);
+      const hardEl = document.getElementById(`exStatHard_${inst.idx}`);
+      const corrEl = document.getElementById(`exStatCorr_${inst.idx}`);
+      const factEl = document.getElementById(`exStatFact_${inst.idx}`);
+      if (!hardEl || !corrEl || !factEl) return;
+
+      if (!inst.points.length || inst.activeIndex < 0) {
+        if (datePill) datePill.textContent = '—';
+        hardEl.textContent = '—';
+        corrEl.textContent = '—';
+        factEl.textContent = 'Ещё не выполнено';
+        factEl.className = 'ex-stat-val muted-empty';
+        return;
+      }
+
+      const pt = inst.points[inst.activeIndex];
+      if (datePill) {
+        const labelDate = pt.factDate ? `${pt.date} (факт)` : (pt.planDate ? `${pt.date} (план)` : (pt.date || '—'));
+        datePill.textContent = labelDate;
+      }
+      hardEl.textContent = fmtHardPlanLine(pt);
+      corrEl.textContent = fmtCorrPlanLine(pt);
+      const factInfo = fmtFactLine(pt);
+      factEl.textContent = factInfo.text;
+      factEl.className = factInfo.empty ? 'ex-stat-val muted-empty' : 'ex-stat-val';
+    }
+
+    function drawExerciseTrajectoryCanvas(inst) {
+      const canvas = document.getElementById(`exChartCanvas_${inst.idx}`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(240, Math.floor(rect.width || canvas.parentElement.clientWidth - 12 || 320));
+      const height = 205;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const points = inst.points || [];
+      if (!points.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Нет точек плана или факта для построения графика', width / 2, height / 2);
+        ctx.restore();
+        return;
+      }
+
+      const padLeft = 40;
+      const padRight = 12;
+      const padTop = 14;
+      const padBottom = 26;
+      const plotW = Math.max(40, width - padLeft - padRight);
+      const plotH = Math.max(40, height - padTop - padBottom);
+
+      const vals = [];
+      points.forEach(p => {
+        if (p.planWeight !== null && Number.isFinite(p.planWeight)) vals.push(p.planWeight);
+        if (p.corrEqWeight !== null && Number.isFinite(p.corrEqWeight)) vals.push(p.corrEqWeight);
+        if (p.factEqWeight !== null && Number.isFinite(p.factEqWeight)) vals.push(p.factEqWeight);
+      });
+
+      let minV = vals.length ? Math.min(...vals) : 0;
+      let maxV = vals.length ? Math.max(...vals) : 50;
+      if (minV === maxV) {
+        minV = Math.max(0, minV - 5);
+        maxV = maxV + 5;
+      } else {
+        const span = maxV - minV;
+        minV = Math.max(0, Math.floor((minV - span * 0.08) / 2.5) * 2.5);
+        maxV = Math.ceil((maxV + span * 0.08) / 2.5) * 2.5;
+      }
+
+      const yTicks = 4;
+      ctx.font = '10px sans-serif';
+      ctx.textBaseline = 'middle';
+      for (let t = 0; t <= yTicks; t++) {
+        const ratio = t / yTicks;
+        const yVal = maxV - ratio * (maxV - minV);
+        const y = padTop + ratio * plotH;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.fillText(fmtWeightVal(yVal), padLeft - 6, y);
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'left';
+      ctx.fillText('кг', 4, padTop - 4);
+
+      const count = points.length;
+      const getX = (i) => (count === 1 ? padLeft + plotW / 2 : padLeft + (i / (count - 1)) * plotW);
+      const getY = (val) => padTop + ((maxV - val) / (maxV - minV)) * plotH;
+
+      const maxXLabels = Math.max(3, Math.floor(plotW / 54));
+      const step = Math.max(1, Math.ceil(count / maxXLabels));
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      let lastX = -Infinity;
+      for (let i = 0; i < count; i += step) {
+        const x = getX(i);
+        const dStr = points[i].date || '';
+        const shortD = dStr.length >= 5 ? dStr.slice(0, 5) : dStr;
+        ctx.fillText(shortD, x, padTop + plotH + 6);
+        lastX = x;
+      }
+      if (count > 1 && (count - 1) % step !== 0) {
+        const endX = getX(count - 1);
+        if (endX - lastX >= 36) {
+          const dStr = points[count - 1].date || '';
+          const shortD = dStr.length >= 5 ? dStr.slice(0, 5) : dStr;
+          ctx.fillText(shortD, endX, padTop + plotH + 6);
+        }
+      }
+
+      function drawSeries(getter, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        let started = false;
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const val = getter(points[i]);
+          if (val === null || !Number.isFinite(val)) {
+            started = false;
+            continue;
+          }
+          const x = getX(i);
+          const y = getY(val);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < count; i++) {
+          const val = getter(points[i]);
+          if (val === null || !Number.isFinite(val)) continue;
+          const x = getX(i);
+          const y = getY(val);
+          ctx.fillStyle = i === inst.activeIndex ? '#ffffff' : color;
+          ctx.beginPath();
+          ctx.arc(x, y, i === inst.activeIndex ? 4 : 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      drawSeries(p => p.planWeight, '#38bdf8');
+      drawSeries(p => p.corrEqWeight, '#f59e0b');
+      drawSeries(p => p.factEqWeight, '#22c55e');
+
+      if (inst.activeIndex >= 0 && inst.activeIndex < count) {
+        const ax = getX(inst.activeIndex);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(ax, padTop);
+        ctx.lineTo(ax, padTop + plotH);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function renderAnalyticsExerciseCharts(data) {
+      const area = document.getElementById('analyticsChartsArea');
+      const selectEl = document.getElementById('analyticsSplitSelect');
+      if (!area || !selectEl) return;
+
+      const exercisesList = Array.isArray(data && data.exercises) ? data.exercises : [];
+      const availableSplits = [];
+      exercisesList.forEach(ex => {
+        const sp = String(ex.split || '').trim();
+        if (sp && availableSplits.indexOf(sp) === -1) {
+          availableSplits.push(sp);
+        }
+      });
+
+      const fallbackSplits = ['Тренировка А', 'Тренировка Б', 'Тренировка В'];
+      const splitOptions = availableSplits.length ? availableSplits : fallbackSplits;
+      const prevSelected = selectEl.value;
+      selectEl.innerHTML = splitOptions.map(sp => `<option value="${escapeHtml(sp)}">${escapeHtml(sp)}</option>`).join('');
+      if (prevSelected && splitOptions.indexOf(prevSelected) !== -1) {
+        selectEl.value = prevSelected;
+      } else {
+        selectEl.value = splitOptions[0];
+      }
+
+      const selectedSplit = selectEl.value;
+      const filtered = exercisesList.filter(ex => String(ex.split || '').trim() === selectedSplit);
+      const itemsToRender = filtered.length ? filtered : exercisesList;
+
+      if (!itemsToRender.length) {
+        area.innerHTML = '<div class="meta-line">Нет данных плана и выполненных тренировок для построения графиков.</div>';
+        analyticsChartInstances = [];
+        return;
+      }
+
+      area.innerHTML = itemsToRender.map((ex, idx) => `
+        <div class="ex-chart-card">
+          <div class="ex-chart-head">
+            <div class="ex-chart-title-wrap">
+              <h3 class="ex-chart-title">${idx + 1}. ${escapeHtml(ex.exercise)}</h3>
+              <span id="exChartDate_${idx}" class="ex-chart-date-pill">—</span>
+            </div>
+          </div>
+          <div class="ex-chart-canvas-wrap">
+            <canvas id="exChartCanvas_${idx}" class="ex-chart-canvas"></canvas>
+          </div>
+          <div class="ex-stats-grid">
+            <div class="ex-stat-box">
+              <div class="ex-stat-lbl">Жёсткий план (до даты завершения)</div>
+              <div id="exStatHard_${idx}" class="ex-stat-val">—</div>
+            </div>
+            <div class="ex-stat-box">
+              <div class="ex-stat-lbl">Корр. план и планируемый уровень</div>
+              <div id="exStatCorr_${idx}" class="ex-stat-val">—</div>
+            </div>
+            <div class="ex-stat-box fact-box">
+              <div class="ex-stat-lbl">Фактически выполненная нагрузка</div>
+              <div id="exStatFact_${idx}" class="ex-stat-val">—</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      analyticsChartInstances = itemsToRender.map((ex, idx) => {
+        const pts = buildTrajectoryPoints(ex.points);
+        const inst = {
+          idx,
+          exercise: ex.exercise,
+          points: pts,
+          activeIndex: findDefaultActivePoint(pts)
+        };
+        const canvas = document.getElementById(`exChartCanvas_${idx}`);
+        if (canvas) {
+          const pickPoint = (clientX) => {
+            if (!inst.points.length) return;
+            const rect = canvas.getBoundingClientRect();
+            const padLeft = 40;
+            const padRight = 12;
+            const plotW = Math.max(40, rect.width - padLeft - padRight);
+            const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
+            const cnt = inst.points.length;
+            const picked = cnt === 1 ? 0 : Math.round((relX / plotW) * (cnt - 1));
+            if (picked !== inst.activeIndex) {
+              inst.activeIndex = picked;
+              updateChartPointInfo(inst);
+              drawExerciseTrajectoryCanvas(inst);
+            }
+          };
+          canvas.addEventListener('pointerdown', (e) => pickPoint(e.clientX));
+          canvas.addEventListener('pointermove', (e) => {
+            if (e.buttons > 0 || e.pointerType === 'touch') {
+              pickPoint(e.clientX);
+            }
+          });
+        }
+        updateChartPointInfo(inst);
+        drawExerciseTrajectoryCanvas(inst);
+        return inst;
+      });
+    }
+
+    function redrawAnalyticsCharts() {
+      analyticsChartInstances.forEach(inst => {
+        updateChartPointInfo(inst);
+        drawExerciseTrajectoryCanvas(inst);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      redrawAnalyticsCharts();
+    });
+
     function renderAnalytics(data) {
-      const summary = data.summary || {};
+      currentAnalyticsPayload = data || {};
+      const summary = currentAnalyticsPayload.summary || {};
       document.getElementById('kpiSessions').textContent = summary.totalSessions ?? 0;
       document.getElementById('kpiEntries').textContent = summary.totalEntries ?? 0;
       document.getElementById('kpiVolume').textContent = summary.totalVolume ?? 0;
 
+      renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+
       const list = document.getElementById('analyticsList');
       list.innerHTML = '';
-      const byEx = data.byExercise || {};
+      const byEx = currentAnalyticsPayload.byExercise || {};
       const keys = Object.keys(byEx);
       if (keys.length === 0) {
-        list.innerHTML = '<div class="meta-line">Нет выполненных записей для аналитики.</div>';
         return;
       }
 
@@ -2871,6 +3516,7 @@
         logMsg(`Вход выполнен: ${state.username}`);
         await loadNextWorkout();
         await loadProfile();
+        await loadAnalytics();
       } catch (err) {
         const msg = err && err.message ? err.message : 'Ошибка входа';
         setAuthModalError(msg);
@@ -3116,12 +3762,23 @@
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
         document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
         document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
+        if (tab === 'analytics') {
+          if (isLoggedIn()) {
+            loadAnalytics();
+          }
+          requestAnimationFrame(() => redrawAnalyticsCharts());
+        }
       });
     });
 
     document.getElementById('btnReloadWorkout').addEventListener('click', loadNextWorkout);
     document.getElementById('btnSaveDraft').addEventListener('click', saveDraftLocal);
     document.getElementById('btnSubmitWorkout').addEventListener('click', submitWorkout);
+    document.getElementById('analyticsSplitSelect').addEventListener('change', () => {
+      if (currentAnalyticsPayload) {
+        renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+      }
+    });
     document.getElementById('btnLoadAnalytics').addEventListener('click', loadAnalytics);
     document.getElementById('btnLoadProfile').addEventListener('click', loadProfile);
     document.getElementById('btnSaveProfile').addEventListener('click', saveProfile);
@@ -3139,9 +3796,16 @@
         renderExercises(parsedNext);
         setSyncStatus('Загружен кэш', 'ok');
       }
+      const cachedAnalytics = localStorage.getItem(STORAGE_KEYS.analytics);
+      if (cachedAnalytics) {
+        try {
+          renderAnalytics(JSON.parse(cachedAnalytics));
+        } catch (_) {}
+      }
       if (WEB_APP_URL) {
         loadNextWorkout();
         loadProfile();
+        loadAnalytics();
       }
     } else {
       clearWorkoutAndAnalyticsUi();
@@ -3151,7 +3815,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.22).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.23).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
