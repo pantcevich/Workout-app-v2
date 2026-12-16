@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.60</title>
+  <title>Дневник тренировок — v2.61</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1254,12 +1254,35 @@
   
     /* === Responsive Containment & Narrow Viewport Fix (v2.41) === */
     html, body {
-      max-width: 100vw;
-      overflow-x: clip;
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      box-sizing: border-box;
     }
-    .app-shell, .card, .sub-card, .topbar, .tabs, .exercise-item, .journal-session-box, .journal-session-body {
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    .app-shell, .card, .sub-card, .topbar, .tabs, .exercise-item, .journal-session-box, .journal-session-body, .row, .exercise-header, .sets-grid {
       max-width: 100%;
       min-width: 0;
+    }
+
+    .row {
+      flex-wrap: wrap;
+    }
+
+    .exercise-title {
+      min-width: 0;
+      flex: 1 1 160px;
+      overflow-wrap: anywhere;
+    }
+
+    .exercise-header .badge {
+      max-width: 100%;
+      white-space: normal;
+      text-align: right;
     }
     .journal-table-wrap {
       max-width: 100%;
@@ -1374,17 +1397,20 @@
 
     @keyframes exInfoMarqueeScroll {
       0% {
-        transform: translate3d(0, 0, 0);
+        transform: translateX(0);
       }
       100% {
-        transform: translate3d(calc(-1 * var(--marquee-shift, 50%)), 0, 0);
+        transform: translateX(var(--marquee-shift, -50%));
       }
     }
 
     .ex-info-marquee {
       position: relative;
+      display: block;
       overflow: hidden;
+      max-width: 100%;
       width: 100%;
+      min-width: 0;
       margin: 2px 0 8px 0;
       padding: 3px 8px;
       border-radius: 7px;
@@ -1395,7 +1421,7 @@
 
     .ex-info-track {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       width: 100%;
       white-space: nowrap;
     }
@@ -1414,14 +1440,13 @@
       display: none;
     }
 
-    .ex-info-marquee.is-overflowing {
-      mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
-      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
-    }
-
     .ex-info-marquee.is-overflowing .ex-info-track {
+      display: inline-flex;
       width: max-content;
-      animation: exInfoMarqueeScroll var(--marquee-duration, 14s) linear infinite;
+      animation-name: exInfoMarqueeScroll;
+      animation-duration: var(--marquee-duration, 12s);
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
       will-change: transform;
     }
 
@@ -1433,7 +1458,7 @@
     .ex-info-marquee.is-overflowing .ex-info-segment {
       width: auto;
       justify-content: flex-start;
-      padding-right: 36px;
+      margin-right: 36px;
     }
 
     .ex-info-marquee.is-overflowing .ex-info-clone {
@@ -1465,7 +1490,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.60</span>
+        <span class="badge">v2.61</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1661,7 +1686,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.60 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.61 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2048,7 +2073,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.60';
+    const APP_VERSION = '2.61';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3394,32 +3419,68 @@
       });
 
       applyCompletedDateLockState();
-      requestAnimationFrame(updateExerciseInfoMarquees);
+      scheduleExerciseInfoMarquees();
     }
+
+    let exMarqueeResizeObserver = null;
 
     function updateExerciseInfoMarquees() {
       document.querySelectorAll('.ex-info-marquee').forEach(box => {
         box.classList.remove('is-overflowing');
+        box.style.removeProperty('--marquee-shift');
+        box.style.removeProperty('--marquee-duration');
+
+        const track = box.querySelector('.ex-info-track');
         const primary = box.querySelector('.ex-info-segment:not(.ex-info-clone)');
         if (!primary) return;
-        const containerW = box.clientWidth;
-        const contentW = primary.scrollWidth;
-        if (containerW > 0 && contentW > containerW + 2) {
+        if (track) {
+          track.style.animation = 'none';
+        }
+
+        const styles = getComputedStyle(box);
+        const padL = parseFloat(styles.paddingLeft) || 0;
+        const padR = parseFloat(styles.paddingRight) || 0;
+        const innerW = Math.max(0, box.clientWidth - padL - padR);
+        const primaryRect = primary.getBoundingClientRect();
+        const contentW = Math.max(primary.scrollWidth, primaryRect.width);
+
+        if (innerW > 0 && contentW > innerW + 1) {
           box.classList.add('is-overflowing');
-          const shiftPx = primary.offsetWidth;
-          const durationSec = Math.max(8, Number((shiftPx / 32).toFixed(2)));
-          box.style.setProperty('--marquee-shift', `${shiftPx}px`);
+          const segStyles = getComputedStyle(primary);
+          const marginR = parseFloat(segStyles.marginRight) || 36;
+          const shiftPx = Math.ceil(contentW + marginR);
+          const durationSec = Math.max(6, Number((shiftPx / 36).toFixed(2)));
+          box.style.setProperty('--marquee-shift', `-${shiftPx}px`);
           box.style.setProperty('--marquee-duration', `${durationSec}s`);
-        } else {
-          box.style.removeProperty('--marquee-shift');
-          box.style.removeProperty('--marquee-duration');
+          if (track) {
+            track.style.animation = '';
+            void track.offsetWidth;
+          }
+        } else if (track) {
+          track.style.animation = '';
         }
       });
     }
 
-    window.addEventListener('resize', () => {
-      updateExerciseInfoMarquees();
-    });
+    function scheduleExerciseInfoMarquees() {
+      requestAnimationFrame(() => {
+        updateExerciseInfoMarquees();
+        setTimeout(updateExerciseInfoMarquees, 120);
+      });
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      exMarqueeResizeObserver = new ResizeObserver(() => {
+        scheduleExerciseInfoMarquees();
+      });
+      document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('exercisesContainer');
+        if (container) exMarqueeResizeObserver.observe(container);
+      });
+    }
+
+    window.addEventListener('resize', scheduleExerciseInfoMarquees);
+    window.addEventListener('orientationchange', scheduleExerciseInfoMarquees);
 
     let workoutEditUnlockedDateKey = '';
 
@@ -5719,7 +5780,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.60).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.61).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
