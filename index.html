@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.43</title>
+  <title>Дневник тренировок — v2.44</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1231,7 +1231,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.43</span>
+        <span class="badge">v2.44</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1427,7 +1427,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.43 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.44 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3393,7 +3393,9 @@
         if (!byRow[rowIndex]) {
           byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factWeight: '', factRir: '' };
         }
-        byRow[rowIndex].factWeight = inp.value;
+        const rawW = String(inp.value ?? '').trim();
+        const fallbackW = rawW !== '' ? rawW : String(inp.getAttribute('placeholder') ?? '').trim();
+        byRow[rowIndex].factWeight = fallbackW;
       });
 
       document.querySelectorAll('.rir-input').forEach(inp => {
@@ -5073,7 +5075,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.43).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.44).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
