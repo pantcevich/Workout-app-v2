@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.64</title>
+  <title>Дневник тренировок — v2.65</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -628,9 +628,21 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
       margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .tab-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 8px 6px;
+      font-size: clamp(0.74rem, 3.1vw, 0.9rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
     }
 
     .tab-btn.active {
@@ -1525,7 +1537,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.64</span>
+        <span class="badge">v2.65</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1537,7 +1549,7 @@
       <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
       <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
       <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
-      <button type="button" class="tab-btn" data-tab="journal">Журнал тренировок</button>
+      <button type="button" class="tab-btn" data-tab="journal">Журнал</button>
     </div>
 
     <div id="mainGrid" class="main-grid two-col">
@@ -1721,7 +1733,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.64 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.65 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2108,7 +2120,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.64';
+    const APP_VERSION = '2.65';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5815,7 +5827,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.64).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.65).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
