@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.44</title>
+  <title>Дневник тренировок — v2.46</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1225,27 +1225,31 @@
       }
     }
 
-    .refresh-icon-btn {
+        .refresh-icon-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 34px;
+      height: 34px;
       min-width: 34px;
-      padding: 7px 9px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       line-height: 1;
+      flex-shrink: 0;
     }
-    .refresh-icon-btn.small {
-      min-width: 28px;
-      padding: 5px 7px;
+    .refresh-icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      filter: brightness(1.06);
     }
     .refresh-icon {
       width: 16px;
       height: 16px;
       display: block;
       flex-shrink: 0;
-    }
-    .refresh-icon-btn.small .refresh-icon {
-      width: 14px;
-      height: 14px;
     }
     @keyframes chromeReloadSpin {
       from { transform: rotate(0deg); }
@@ -1255,7 +1259,6 @@
     .refresh-icon.is-spinning {
       animation: chromeReloadSpin 0.75s linear infinite;
     }
-
 </style>
 </head>
 <body>
@@ -1263,7 +1266,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.44</span>
+        <span class="badge">v2.46</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1286,7 +1289,7 @@
             <h2 style="margin: 0;">Текущая тренировка</h2>
             <div class="row">
               <span id="workoutMeta" class="badge">План не загружен</span>
-              <button id="btnReloadWorkout" type="button" class="small refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+              <button id="btnReloadWorkout" type="button" class="refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
             </div>
           </div>
           <div class="workout-date-block">
@@ -1357,7 +1360,7 @@
                 <option value="Тренировка В">Тренировка В</option>
               </select>
             </div>
-            <button id="btnLoadAnalytics" type="button" class="primary refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+            <button id="btnLoadAnalytics" type="button" class="refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
           </div>
 
           <div id="analyticsChartsArea"></div>
@@ -1450,7 +1453,7 @@
                 <option value="desc">Сначала последние</option>
               </select>
             </div>
-            <button id="btnReloadJournal" type="button" class="primary refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+            <button id="btnReloadJournal" type="button" class="refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
           </div>
           <div id="journalContainer"></div>
         </section>
@@ -1459,7 +1462,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.44 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.46 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1829,7 +1832,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.43';
+    const APP_VERSION = '2.46';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5147,7 +5150,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.44).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.46).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
