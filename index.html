@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.62</title>
+  <title>Дневник тренировок — v2.63</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1285,10 +1285,10 @@
 
     @keyframes exInfoMarqueeContinuous {
       0% {
-        transform: translate3d(0, 0, 0);
+        transform: translateX(0px);
       }
       100% {
-        transform: translate3d(-50%, 0, 0);
+        transform: translateX(calc(-1 * var(--marquee-shift, 0px)));
       }
     }
 
@@ -1525,7 +1525,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.62</span>
+        <span class="badge">v2.63</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1541,7 +1541,7 @@
     </div>
 
     <div id="mainGrid" class="main-grid two-col">
-      <div>
+      <div style="min-width: 0; max-width: 100%;">
         <section id="tab-workout" class="card">
           <div class="exercise-header">
             <h2 style="margin: 0;">Текущая тренировка</h2>
@@ -1721,7 +1721,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.62 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.63 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2108,7 +2108,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.62';
+    const APP_VERSION = '2.63';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3466,6 +3466,7 @@
     function updateExerciseInfoMarquees() {
       document.querySelectorAll('.ex-info-marquee').forEach(box => {
         box.classList.remove('is-overflowing');
+        box.style.removeProperty('--marquee-shift');
         box.style.removeProperty('--marquee-duration');
 
         const track = box.querySelector('.ex-info-track');
@@ -3473,19 +3474,28 @@
         if (!primary || !track) return;
 
         track.style.animation = 'none';
+        track.style.transform = 'translateX(0px)';
+
         const styles = getComputedStyle(box);
         const padL = parseFloat(styles.paddingLeft) || 0;
         const padR = parseFloat(styles.paddingRight) || 0;
         const innerW = Math.max(0, box.clientWidth - padL - padR);
-        const primaryW = Math.max(primary.scrollWidth, primary.getBoundingClientRect().width);
+        const primaryW = Math.ceil(primary.getBoundingClientRect().width);
 
         if (innerW > 0 && primaryW > innerW + 1) {
-          box.classList.add('is-overflowing');
-          const durationSec = Math.max(8, Number((primaryW / 34).toFixed(2)));
+          const durationSec = Math.max(7, Number((primaryW / 38).toFixed(2)));
+          box.style.setProperty('--marquee-shift', `${primaryW}px`);
           box.style.setProperty('--marquee-duration', `${durationSec}s`);
+          box.classList.add('is-overflowing');
+          track.style.transform = '';
           track.style.animation = '';
           void track.offsetWidth;
         } else {
+          track.style.transform = '';
+          track.style.animation = '';
+        }
+      });
+    } else {
           track.style.animation = '';
         }
       });
@@ -5809,7 +5819,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.62).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.63).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
