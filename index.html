@@ -5361,10 +5361,10 @@
 
     document.getElementById('btnReloadWorkout').addEventListener('click', loadNextWorkout);
     let pendingHoldActionKey = null;
-    let holdRafId = null;
-    let holdStartTime = 0;
-    let holdCompleted = false;
-    const HOLD_CONFIRM_DURATION_MS = 1200;
+    let modalHoldRafId = null;
+    let modalHoldStartTime = 0;
+    let modalHoldCompleted = false;
+    const MODAL_HOLD_CONFIRM_MS = 1200;
 
     function deleteWorkoutDraftAndRefresh() {
       if (typeof clearWorkoutDraftFromStorage === 'function') {
@@ -5406,12 +5406,12 @@
     };
 
     function resetHoldConfirmationState() {
-      if (holdRafId) {
-        cancelAnimationFrame(holdRafId);
-        holdRafId = null;
+      if (modalHoldRafId) {
+        cancelAnimationFrame(modalHoldRafId);
+        modalHoldRafId = null;
       }
-      holdStartTime = 0;
-      holdCompleted = false;
+      modalHoldStartTime = 0;
+      modalHoldCompleted = false;
       const bar = document.getElementById('holdConfirmProgress');
       if (bar) bar.style.width = '0%';
     }
@@ -5433,14 +5433,14 @@
     }
 
     function stepHoldConfirmation(now) {
-      if (!holdStartTime || holdCompleted) return;
-      const elapsed = now - holdStartTime;
-      const pct = Math.min(100, (elapsed / HOLD_CONFIRM_DURATION_MS) * 100);
+      if (!modalHoldStartTime || modalHoldCompleted) return;
+      const elapsed = now - modalHoldStartTime;
+      const pct = Math.min(100, (elapsed / MODAL_HOLD_CONFIRM_MS) * 100);
       const bar = document.getElementById('holdConfirmProgress');
       if (bar) bar.style.width = pct.toFixed(1) + '%';
 
-      if (elapsed >= HOLD_CONFIRM_DURATION_MS) {
-        holdCompleted = true;
+      if (elapsed >= MODAL_HOLD_CONFIRM_MS) {
+        modalHoldCompleted = true;
         const actionKey = pendingHoldActionKey;
         pendingHoldActionKey = null;
         resetHoldConfirmationState();
@@ -5450,7 +5450,7 @@
         }
         return;
       }
-      holdRafId = requestAnimationFrame(stepHoldConfirmation);
+      modalHoldRafId = requestAnimationFrame(stepHoldConfirmation);
     }
 
     function startHoldConfirmation(e) {
@@ -5458,15 +5458,15 @@
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
       resetHoldConfirmationState();
-      holdStartTime = performance.now();
+      modalHoldStartTime = performance.now();
       const labelEl = document.getElementById('holdConfirmLabel');
       if (labelEl) labelEl.textContent = 'Продолжайте удерживать...';
-      holdRafId = requestAnimationFrame(stepHoldConfirmation);
+      modalHoldRafId = requestAnimationFrame(stepHoldConfirmation);
     }
 
     function cancelHoldConfirmation() {
-      if (holdCompleted) return;
-      if (holdStartTime) {
+      if (modalHoldCompleted) return;
+      if (modalHoldStartTime) {
         resetHoldConfirmationState();
         const labelEl = document.getElementById('holdConfirmLabel');
         if (labelEl) labelEl.textContent = 'Удерживайте для подтверждения';
