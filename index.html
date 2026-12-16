@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.51</title>
+  <title>Дневник тренировок — v2.52</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1342,7 +1342,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.51</span>
+        <span class="badge">v2.52</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1537,7 +1537,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.51 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.52 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1907,7 +1907,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.51';
+    const APP_VERSION = '2.52';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3556,44 +3556,60 @@
     }
 
 
-    function getWorkoutDraftStorageKey(workoutData) {
-      const user = (typeof state !== 'undefined' && state && state.user) ? state.user : 'guest';
-      const wName = (workoutData && workoutData.workoutName) ? workoutData.workoutName : 'default';
-      const pDate = (workoutData && workoutData.planDate) ? workoutData.planDate : '';
-      return `${STORAGE_KEYS.draft}::${user}::${wName}::${pDate}`;
+    function getWorkoutDraftScopedKey(workoutData) {
+      const activeWorkout = workoutData || (typeof state !== 'undefined' ? state.workoutData : null);
+      const userKey = (typeof state !== 'undefined' && state && state.username) ? String(state.username).trim() : 'guest';
+      const wName = (activeWorkout && activeWorkout.workoutName) ? String(activeWorkout.workoutName).trim() : 'default';
+      const pDate = (activeWorkout && activeWorkout.planDate) ? String(activeWorkout.planDate).trim() : '';
+      return `${STORAGE_KEYS.draft}::${userKey}::${wName}::${pDate}`;
+    }
+
+    function buildCurrentWorkoutDraftObject() {
+      const payload = typeof collectWorkoutPayload === 'function'
+        ? collectWorkoutPayload()
+        : { factDate: '', exercises: [] };
+      const mapByRow = {};
+      (payload.exercises || []).forEach(item => {
+        if (item && item.rowIndex !== undefined && item.rowIndex !== null) {
+          mapByRow[String(item.rowIndex)] = item;
+        }
+      });
+      return {
+        factDate: payload.factDate || '',
+        exercises: mapByRow
+      };
     }
 
     function saveWorkoutDraftToStorage(workoutData) {
       try {
-        const activeWorkout = workoutData || (typeof state !== 'undefined' ? state.workoutData : null);
-        const key = getWorkoutDraftStorageKey(activeWorkout);
-        const items = typeof collectWorkoutPayload === 'function' ? collectWorkoutPayload() : [];
-        const factDateEl = document.getElementById('factDateInput');
-        const factDateRaw = factDateEl ? factDateEl.value : '';
-        const draftObj = {
-          updatedAt: Date.now(),
-          factDateRaw,
-          items
-        };
-        localStorage.setItem(key, JSON.stringify(draftObj));
-        localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(Object.assign({ key }, draftObj)));
+        const draftObj = buildCurrentWorkoutDraftObject();
+        const serialized = JSON.stringify(draftObj);
+        localStorage.setItem(STORAGE_KEYS.draft, serialized);
+        localStorage.setItem(getWorkoutDraftScopedKey(workoutData), serialized);
       } catch (_) {}
     }
 
     function loadWorkoutDraftFromStorage(workoutData) {
       try {
-        const activeWorkout = workoutData || (typeof state !== 'undefined' ? state.workoutData : null);
-        const key = getWorkoutDraftStorageKey(activeWorkout);
-        const raw = localStorage.getItem(key);
-        if (raw) {
-          return JSON.parse(raw);
-        }
-        const fallbackRaw = localStorage.getItem(STORAGE_KEYS.draft);
-        if (fallbackRaw) {
-          const parsedFallback = JSON.parse(fallbackRaw);
-          if (!parsedFallback.key || parsedFallback.key === key) {
-            return parsedFallback;
+        const rawMain = localStorage.getItem(STORAGE_KEYS.draft);
+        if (rawMain) {
+          const parsed = JSON.parse(rawMain);
+          if (parsed && typeof parsed === 'object') {
+            if (!parsed.exercises && Array.isArray(parsed.items)) {
+              const converted = {};
+              parsed.items.forEach(it => {
+                if (it && it.rowIndex !== undefined && it.rowIndex !== null) {
+                  converted[String(it.rowIndex)] = it;
+                }
+              });
+              return { factDate: parsed.factDate || '', exercises: converted };
+            }
+            return parsed;
           }
+        }
+        const scopedRaw = localStorage.getItem(getWorkoutDraftScopedKey(workoutData));
+        if (scopedRaw) {
+          return JSON.parse(scopedRaw);
         }
         return null;
       } catch (_) {
@@ -3603,39 +3619,32 @@
 
     function clearWorkoutDraftFromStorage(workoutData) {
       try {
-        const activeWorkout = workoutData || (typeof state !== 'undefined' ? state.workoutData : null);
-        localStorage.removeItem(getWorkoutDraftStorageKey(activeWorkout));
-        clearWorkoutDraftFromStorage(state.workoutData);
+        localStorage.removeItem(STORAGE_KEYS.draft);
+        localStorage.removeItem(getWorkoutDraftScopedKey(workoutData));
       } catch (_) {}
     }
 
     function applyDraftToWorkoutInputs(workoutData) {
       const draft = loadWorkoutDraftFromStorage(workoutData);
-      if (!draft || !Array.isArray(draft.items)) return;
+      if (!draft || !draft.exercises || typeof draft.exercises !== 'object') return;
 
-      if (draft.factDateRaw) {
+      if (draft.factDate) {
         const dateInput = document.getElementById('factDateInput');
         const pickerEl = document.getElementById('factDatePicker');
-        if (dateInput && !dateInput.value) {
-          dateInput.value = draft.factDateRaw;
+        const ruDate = typeof isoToDdMmYyyy === 'function' ? isoToDdMmYyyy(draft.factDate) : draft.factDate;
+        if (dateInput && ruDate) {
+          dateInput.value = ruDate;
         }
         if (pickerEl && typeof normalizeDateKey === 'function') {
-          const iso = normalizeDateKey(draft.factDateRaw);
+          const iso = normalizeDateKey(draft.factDate);
           if (iso) pickerEl.value = iso;
         }
       }
 
-      const byRow = {};
-      draft.items.forEach(item => {
-        if (item && item.rowIndex !== undefined && item.rowIndex !== null) {
-          byRow[String(item.rowIndex)] = item;
-        }
-      });
-
       document.querySelectorAll('.exercise-item').forEach(card => {
         if (card.classList.contains('fact-locked')) return;
         const rowKey = card.getAttribute('data-row-index');
-        const saved = rowKey ? byRow[rowKey] : null;
+        const saved = rowKey ? draft.exercises[rowKey] : null;
         if (!saved) return;
 
         if (saved.sets && typeof saved.sets === 'object') {
@@ -3675,8 +3684,12 @@
       if (datePicker) {
         datePicker.addEventListener('change', handler);
       }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) handler();
+      });
+      window.addEventListener('pagehide', handler);
+      window.addEventListener('beforeunload', handler);
     }
-
     function collectWorkoutPayload() {
       const factDate = getFactDateInputIso() || document.getElementById('factDateInput').value.trim();
       const byRow = {};
@@ -3741,6 +3754,7 @@
         state.workoutData = res;
         localStorage.setItem(STORAGE_KEYS.nextWorkout, JSON.stringify(res));
         renderExercises(res);
+        applyDraftToWorkoutInputs(res);
         setSyncStatus('Синхронизировано с Google Таблицей', 'ok');
         logMsg(`Загружена тренировка: ${res.workoutName || 'нет активных'} (упражнений: ${(res.exercises || []).length}).`);
       } catch (err) {
@@ -5390,7 +5404,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.51).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.52).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
