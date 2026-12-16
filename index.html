@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.46</title>
+  <title>Дневник тренировок — v2.47</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -44,60 +44,105 @@
       margin: 0 auto;
     }
 
+
+    .top-status-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      margin: 0 0 10px 0;
+      border-radius: 10px;
+      background: rgba(22, 101, 52, 0.32);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #4ade80;
+      font-size: 0.82rem;
+      font-weight: 600;
+      overflow: hidden;
+      box-sizing: border-box;
+      backdrop-filter: blur(8px);
+    }
+    .top-status-bar.warn {
+      background: rgba(146, 64, 14, 0.32);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fbbf24;
+    }
+    .top-status-bar.err {
+      background: rgba(153, 27, 27, 0.35);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+    .top-status-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .top-status-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .top-status-marquee.is-scrolling {
+      padding-left: 100%;
+      animation: statusTickerScroll var(--ticker-duration, 10s) linear infinite;
+    }
+    @keyframes statusTickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
     .topbar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 16px;
+      padding: 12px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       margin-bottom: 14px;
+      min-height: 58px;
+      box-sizing: border-box;
     }
-
-    .brand {
+    .topbar .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
-
-    .brand h1 {
+    .topbar .brand h1 {
       margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.12rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-    .badge {
-      display: inline-flex;
+    .topbar .brand .badge {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .topbar .row {
+      display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
     }
-
-    .status-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+    #headerUsernameBadge {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 1;
     }
-
-    .status-pill.ok {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.4);
-    }
-
-    .status-pill.warn {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.4);
+    #btnHeaderAuth {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .main-grid {
@@ -1263,11 +1308,16 @@
 </head>
 <body>
   <div class="app-shell">
+    <div id="topStatusBar" class="top-status-bar ok" role="status" aria-live="polite">
+      <div class="top-status-viewport">
+        <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
+      </div>
+    </div>
+
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.46</span>
-        <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
+        <span class="badge">v2.47</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1462,7 +1512,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.46 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.47 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1832,7 +1882,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.46';
+    const APP_VERSION = '2.47';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -1902,12 +1952,32 @@
       el.setAttribute('aria-busy', busy ? 'true' : 'false');
     }
 
+    function updateStatusTicker() {
+      const bar = document.getElementById('topStatusBar');
+      const viewport = bar ? bar.querySelector('.top-status-viewport') : null;
+      const el = document.getElementById('syncStatus');
+      if (!viewport || !el) return;
+
+      el.classList.remove('is-scrolling');
+      el.style.removeProperty('--ticker-duration');
+
+      const textWidth = el.scrollWidth;
+      const boxWidth = viewport.clientWidth;
+      if (textWidth > boxWidth + 2 && boxWidth > 0) {
+        const distance = textWidth + boxWidth;
+        const speedPxPerSec = 55;
+        const duration = Math.max(6, Math.min(24, distance / speedPxPerSec));
+        el.style.setProperty('--ticker-duration', duration.toFixed(1) + 's');
+        el.classList.add('is-scrolling');
+      }
+    }
+
     function setActiveSyncAnimation(active) {
       activeSyncOpsCount = Math.max(0, activeSyncOpsCount + (active ? 1 : -1));
       const isBusy = activeSyncOpsCount > 0;
-      const syncEl = document.getElementById('syncStatus');
-      if (syncEl) {
-        syncEl.classList.toggle('is-loading', isBusy);
+      const bar = document.getElementById('topStatusBar');
+      if (bar) {
+        bar.classList.toggle('is-loading', isBusy);
       }
       if (!isBusy) {
         ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile'].forEach(id => {
@@ -1916,11 +1986,30 @@
       }
     }
 
-    function setSyncStatus(text, type = '') {
+    function setSyncStatus(text, type = 'ok') {
+      const bar = document.getElementById('topStatusBar');
       const el = document.getElementById('syncStatus');
-      el.textContent = text;
-      el.className = 'status-pill ' + type;
+      if (!el) return;
+      el.textContent = String(text ?? '');
+      if (bar) {
+        const cls = ['top-status-bar'];
+        if (type === 'warn' || type === 'err' || type === 'error') {
+          cls.push(type === 'error' ? 'err' : type);
+        } else {
+          cls.push('ok');
+        }
+        if (activeSyncOpsCount > 0) cls.push('is-loading');
+        bar.className = cls.join(' ');
+      }
+      requestAnimationFrame(updateStatusTicker);
     }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(updateStatusTicker);
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(updateStatusTicker);
+    });
 
     function setAuthModalError(message = '') {
       const errBox = document.getElementById('authModalError');
@@ -5150,7 +5239,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.46).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.47).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
