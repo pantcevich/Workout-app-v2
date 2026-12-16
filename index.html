@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.61</title>
+  <title>Дневник тренировок — v2.62</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -650,10 +650,12 @@
     .exercise-header {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px 10px;
+      margin-bottom: 6px;
+      max-width: 100%;
+      min-width: 0;
     }
 
     .exercise-title {
@@ -667,12 +669,6 @@
       margin-bottom: 8px;
     }
 
-    .sets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-      gap: 8px;
-      margin-bottom: 8px;
-    }
 
     .split-workouts-list {
       display: flex;
@@ -1275,14 +1271,134 @@
 
     .exercise-title {
       min-width: 0;
-      flex: 1 1 160px;
+      flex: 0 1 auto;
       overflow-wrap: anywhere;
     }
 
     .exercise-header .badge {
+      flex: 0 1 auto;
       max-width: 100%;
       white-space: normal;
-      text-align: right;
+      text-align: left;
+      margin-left: auto;
+    }
+
+    @keyframes exInfoMarqueeContinuous {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .ex-info-marquee {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      max-width: 100%;
+      width: 100%;
+      min-width: 0;
+      margin: 2px 0 8px 0;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.42);
+      white-space: nowrap;
+    }
+
+    .ex-info-track {
+      display: inline-flex;
+      align-items: baseline;
+      width: max-content;
+      white-space: nowrap;
+    }
+
+    .ex-info-segment {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 16px;
+      padding-right: 36px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .ex-info-marquee.is-overflowing .ex-info-track {
+      animation: exInfoMarqueeContinuous var(--marquee-duration, 14s) linear infinite;
+      will-change: transform;
+    }
+
+    .ex-info-marquee.is-overflowing:hover .ex-info-track,
+    .ex-info-marquee.is-overflowing:active .ex-info-track {
+      animation-play-state: paused;
+    }
+
+    .sets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .set-field-label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 82px;
+      flex: 0 0 auto;
+    }
+
+    .input-with-suffix {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-with-suffix input {
+      width: 100%;
+      min-width: 0;
+      padding-right: 38px;
+    }
+
+    .input-with-suffix.suffix-kg input {
+      padding-right: 28px;
+    }
+
+    .input-unit-suffix {
+      position: absolute;
+      right: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .ex-bottom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: flex-start;
+      gap: 8px 10px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .fact-weight-label {
+      width: 90px;
+      flex: 0 0 auto;
+    }
+
+    .fact-rir-label {
+      width: 70px;
+      flex: 0 0 auto;
+    }
+
+    .fill-plan-btn {
+      flex: 0 1 auto;
+      margin-left: auto;
+      white-space: nowrap;
+      max-width: 100%;
     }
     .journal-table-wrap {
       max-width: 100%;
@@ -1395,88 +1511,7 @@
       overflow-wrap: normal;
     }
 
-    @keyframes exInfoMarqueeScroll {
-      0% {
-        transform: translateX(0);
-      }
-      100% {
-        transform: translateX(var(--marquee-shift, -50%));
-      }
-    }
 
-    .ex-info-marquee {
-      position: relative;
-      display: block;
-      overflow: hidden;
-      max-width: 100%;
-      width: 100%;
-      min-width: 0;
-      margin: 2px 0 8px 0;
-      padding: 3px 8px;
-      border-radius: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(15, 23, 42, 0.42);
-      white-space: nowrap;
-    }
-
-    .ex-info-track {
-      display: flex;
-      align-items: baseline;
-      width: 100%;
-      white-space: nowrap;
-    }
-
-    .ex-info-segment {
-      display: inline-flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      width: 100%;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
-    .ex-info-clone {
-      display: none;
-    }
-
-    .ex-info-marquee.is-overflowing .ex-info-track {
-      display: inline-flex;
-      width: max-content;
-      animation-name: exInfoMarqueeScroll;
-      animation-duration: var(--marquee-duration, 12s);
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-      will-change: transform;
-    }
-
-    .ex-info-marquee.is-overflowing:hover .ex-info-track,
-    .ex-info-marquee.is-overflowing:active .ex-info-track {
-      animation-play-state: paused;
-    }
-
-    .ex-info-marquee.is-overflowing .ex-info-segment {
-      width: auto;
-      justify-content: flex-start;
-      margin-right: 36px;
-    }
-
-    .ex-info-marquee.is-overflowing .ex-info-clone {
-      display: inline-flex;
-    }
-
-    .ex-initial-plan-line {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.2;
-      margin: 0;
-      white-space: nowrap;
-    }
-
-    .ex-info-marquee .ex-last-done-right {
-      margin: 0;
-      white-space: nowrap;
-    }
 </style>
 </head>
 <body>
@@ -1490,7 +1525,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.61</span>
+        <span class="badge">v2.62</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1686,7 +1721,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.61 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.62 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2073,7 +2108,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.61';
+    const APP_VERSION = '2.62';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3320,9 +3355,12 @@
           const draftVal = exDraft && exDraft.sets && exDraft.sets[s] !== undefined ? exDraft.sets[s] : '';
           const val = draftVal !== '' ? draftVal : (fromFact ? fromFact.value : '');
           setInputsHtml += `
-            <label>
-              Подход ${s} (повт.)
-              <input type="number" step="1" min="0" data-row="${ex.rowIndex}" data-set="${s}" class="set-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(planReps ?? '')}" />
+            <label class="set-field-label">
+              <span>Подход ${s}</span>
+              <div class="input-with-suffix">
+                <input type="number" step="1" min="0" data-row="${ex.rowIndex}" data-set="${s}" class="set-input" value="${escapeHtml(val)}" placeholder="${escapeHtml(planReps ?? '')}" />
+                <span class="input-unit-suffix">повт.</span>
+              </div>
             </label>
           `;
         }
@@ -3361,17 +3399,18 @@
             </div>
           </div>
           <div class="sets-grid">${setInputsHtml}</div>
-          <div class="row" style="justify-content: space-between; align-items: flex-end; gap: 10px;">
-            <div class="row" style="gap: 10px; flex-wrap: wrap;">
-              <label style="max-width: 145px;">
-                Факт вес (кг)
+          <div class="ex-bottom-controls">
+            <label class="fact-weight-label">
+              <span>Факт вес</span>
+              <div class="input-with-suffix suffix-kg">
                 <input type="number" step="0.5" min="0" data-row="${ex.rowIndex}" class="weight-input" value="${escapeHtml(weightVal)}" placeholder="${escapeHtml(planW ?? '')}" />
-              </label>
-              <label style="max-width: 135px;">
-                Факт RIR
-                <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
-              </label>
-            </div>
+                <span class="input-unit-suffix">кг</span>
+              </div>
+            </label>
+            <label class="fact-rir-label">
+              <span>Факт RIR</span>
+              <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
+            </label>
             <button
               type="button"
               class="small fill-plan-btn"
@@ -3427,36 +3466,26 @@
     function updateExerciseInfoMarquees() {
       document.querySelectorAll('.ex-info-marquee').forEach(box => {
         box.classList.remove('is-overflowing');
-        box.style.removeProperty('--marquee-shift');
         box.style.removeProperty('--marquee-duration');
 
         const track = box.querySelector('.ex-info-track');
         const primary = box.querySelector('.ex-info-segment:not(.ex-info-clone)');
-        if (!primary) return;
-        if (track) {
-          track.style.animation = 'none';
-        }
+        if (!primary || !track) return;
 
+        track.style.animation = 'none';
         const styles = getComputedStyle(box);
         const padL = parseFloat(styles.paddingLeft) || 0;
         const padR = parseFloat(styles.paddingRight) || 0;
         const innerW = Math.max(0, box.clientWidth - padL - padR);
-        const primaryRect = primary.getBoundingClientRect();
-        const contentW = Math.max(primary.scrollWidth, primaryRect.width);
+        const primaryW = Math.max(primary.scrollWidth, primary.getBoundingClientRect().width);
 
-        if (innerW > 0 && contentW > innerW + 1) {
+        if (innerW > 0 && primaryW > innerW + 1) {
           box.classList.add('is-overflowing');
-          const segStyles = getComputedStyle(primary);
-          const marginR = parseFloat(segStyles.marginRight) || 36;
-          const shiftPx = Math.ceil(contentW + marginR);
-          const durationSec = Math.max(6, Number((shiftPx / 36).toFixed(2)));
-          box.style.setProperty('--marquee-shift', `-${shiftPx}px`);
+          const durationSec = Math.max(8, Number((primaryW / 34).toFixed(2)));
           box.style.setProperty('--marquee-duration', `${durationSec}s`);
-          if (track) {
-            track.style.animation = '';
-            void track.offsetWidth;
-          }
-        } else if (track) {
+          track.style.animation = '';
+          void track.offsetWidth;
+        } else {
           track.style.animation = '';
         }
       });
@@ -5780,7 +5809,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.61).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.62).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
