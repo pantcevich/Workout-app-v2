@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.42</title>
+  <title>Дневник тренировок — v2.43</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1231,7 +1231,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.42</span>
+        <span class="badge">v2.43</span>
         <span id="syncStatus" class="status-pill">Оффлайн / Локально</span>
       </div>
       <div class="row">
@@ -1427,7 +1427,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.42 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.43 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1797,7 +1797,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.42';
+    const APP_VERSION = '2.43';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2983,9 +2983,15 @@
           `;
         }
 
+        const weightVal = exDraft && exDraft.factWeight !== undefined && exDraft.factWeight !== ''
+          ? exDraft.factWeight
+          : (ex.factWeight !== '' && ex.factWeight != null ? ex.factWeight : (planW ?? ''));
         const rirVal = exDraft && exDraft.factRir !== undefined && exDraft.factRir !== '' ? exDraft.factRir : (ex.factRir !== '' && ex.factRir != null ? ex.factRir : (planRir ?? 2));
+        const lastDoneWeightPart = (ex.lastDone && ex.lastDone.factWeight !== undefined && ex.lastDone.factWeight !== null && ex.lastDone.factWeight !== '')
+          ? `${ex.lastDone.factWeight} кг • `
+          : '';
         const lastDoneText = ex.lastDone
-          ? `Прошлый факт (${ex.lastDone.factDate || '—'}): [${(ex.lastDone.sets || []).join(', ')}], RIR ${ex.lastDone.factRir || '—'}`
+          ? `Прошлый факт (${ex.lastDone.factDate || '—'}): ${lastDoneWeightPart}[${(ex.lastDone.sets || []).join(', ')}], RIR ${ex.lastDone.factRir || '—'}`
           : 'Прошлый факт: нет данных';
 
         const card = document.createElement('div');
@@ -2999,15 +3005,22 @@
           </div>
           <div class="meta-line">${escapeHtml(lastDoneText)}</div>
           <div class="sets-grid">${setInputsHtml}</div>
-          <div class="row" style="justify-content: space-between; align-items: flex-end;">
-            <label style="max-width: 160px;">
-              Факт RIR
-              <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
-            </label>
+          <div class="row" style="justify-content: space-between; align-items: flex-end; gap: 10px;">
+            <div class="row" style="gap: 10px; flex-wrap: wrap;">
+              <label style="max-width: 145px;">
+                Факт вес (кг)
+                <input type="number" step="0.5" min="0" data-row="${ex.rowIndex}" class="weight-input" value="${escapeHtml(weightVal)}" placeholder="${escapeHtml(planW ?? '')}" />
+              </label>
+              <label style="max-width: 135px;">
+                Факт RIR
+                <input type="number" step="0.5" min="0" max="10" data-row="${ex.rowIndex}" class="rir-input" value="${escapeHtml(rirVal)}" />
+              </label>
+            </div>
             <button
               type="button"
               class="small fill-plan-btn"
               data-row="${ex.rowIndex}"
+              data-target-weight="${escapeHtml(planW ?? '')}"
               data-target-reps="${escapeHtml(planReps ?? '')}"
               data-target-rir="${escapeHtml(planRir ?? 2)}"
             >Подставить план${planReps !== '' && planReps !== null && planReps !== undefined ? ` (${escapeHtml(planReps)})` : ''}</button>
@@ -3020,11 +3033,16 @@
         bindPressFeedback(btn);
         btn.addEventListener('click', () => {
           const rowIdx = btn.getAttribute('data-row');
+          const weightTargetVal = btn.getAttribute('data-target-weight');
           const repsVal = btn.getAttribute('data-target-reps');
           const rirTargetVal = btn.getAttribute('data-target-rir');
           const cardEl = btn.closest('.exercise-item');
           if (!cardEl) return;
 
+          const weightInp = cardEl.querySelector('.weight-input');
+          if (weightInp && weightTargetVal !== '' && weightTargetVal !== null && weightTargetVal !== undefined) {
+            weightInp.value = weightTargetVal;
+          }
           if (repsVal !== '' && repsVal !== null && repsVal !== undefined) {
             cardEl.querySelectorAll('.set-input').forEach(inp => {
               inp.value = repsVal;
@@ -3112,13 +3130,18 @@
       if (cand.factSet2 !== undefined && cand.factSet2 !== null && cand.factSet2 !== '') setsMap[2] = String(cand.factSet2);
       if (cand.factSet3 !== undefined && cand.factSet3 !== null && cand.factSet3 !== '') setsMap[3] = String(cand.factSet3);
 
+      const weightVal = (cand.factWeight !== undefined && cand.factWeight !== null && cand.factWeight !== '')
+        ? String(cand.factWeight)
+        : ((cand.weight !== undefined && cand.weight !== null && cand.weight !== '') ? String(cand.weight) : '');
+
       const rirVal = (cand.factRir !== undefined && cand.factRir !== null && cand.factRir !== '')
         ? String(cand.factRir)
         : ((cand.rir !== undefined && cand.rir !== null && cand.rir !== '') ? String(cand.rir) : '');
 
-      if (Object.keys(setsMap).length > 0 || rirVal !== '') {
+      if (Object.keys(setsMap).length > 0 || rirVal !== '' || weightVal !== '') {
         return {
           sets: setsMap,
+          factWeight: weightVal,
           factRir: rirVal,
           factDate: cand.factDate || fallbackDate || ''
         };
@@ -3284,6 +3307,13 @@
             }
             inp.disabled = shouldLock;
           });
+          const weightInp = card.querySelector('.weight-input');
+          if (weightInp) {
+            if (savedFact.factWeight !== undefined && savedFact.factWeight !== '') {
+              weightInp.value = savedFact.factWeight;
+            }
+            weightInp.disabled = shouldLock;
+          }
           const rirInp = card.querySelector('.rir-input');
           if (rirInp) {
             if (savedFact.factRir !== '') {
@@ -3299,6 +3329,8 @@
           card.querySelectorAll('.set-input').forEach(inp => {
             inp.disabled = false;
           });
+          const weightInp = card.querySelector('.weight-input');
+          if (weightInp) weightInp.disabled = false;
           const rirInp = card.querySelector('.rir-input');
           if (rirInp) rirInp.disabled = false;
           card.querySelectorAll('.fill-plan-btn').forEach(btn => {
@@ -3351,15 +3383,23 @@
         const rowIndex = inp.getAttribute('data-row');
         const setNum = inp.getAttribute('data-set');
         if (!byRow[rowIndex]) {
-          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factRir: '' };
+          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factWeight: '', factRir: '' };
         }
         byRow[rowIndex].sets[setNum] = inp.value;
+      });
+
+      document.querySelectorAll('.weight-input').forEach(inp => {
+        const rowIndex = inp.getAttribute('data-row');
+        if (!byRow[rowIndex]) {
+          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factWeight: '', factRir: '' };
+        }
+        byRow[rowIndex].factWeight = inp.value;
       });
 
       document.querySelectorAll('.rir-input').forEach(inp => {
         const rowIndex = inp.getAttribute('data-row');
         if (!byRow[rowIndex]) {
-          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factRir: '' };
+          byRow[rowIndex] = { rowIndex: Number(rowIndex), sets: {}, factWeight: '', factRir: '' };
         }
         byRow[rowIndex].factRir = inp.value;
       });
@@ -3553,9 +3593,10 @@
           hasCorrPlan = corrEqWeight !== null;
         }
 
+        const factW = toFiniteNumOrNull(pt.factWeight);
         let factEqWeight = null;
         if (hasFact && factSets.length > 0) {
-          const workW = corrW !== null ? corrW : planW;
+          const workW = factW !== null ? factW : (corrW !== null ? corrW : planW);
           const avgReps = factSets.reduce((a, b) => a + b, 0) / factSets.length;
           const goalReps = planReps !== null ? planReps : (corrReps !== null ? corrReps : avgReps);
           factEqWeight = calcEqWeightEpley(
@@ -3570,6 +3611,7 @@
         const dateStr = String(pt.factDate || pt.planDate || pt.date || '').trim();
         return {
           date: dateStr,
+          factWeight: factW,
           planDate: String(pt.planDate || '').trim(),
           factDate: String(pt.factDate || '').trim(),
           planWeight: planW,
@@ -3627,7 +3669,9 @@
       if (!pt || !pt.hasFact) {
         return { text: 'Ещё не выполнено', empty: true };
       }
-      const workW = pt.corrWeight !== null ? pt.corrWeight : pt.planWeight;
+      const workW = (pt.factWeight !== null && pt.factWeight !== undefined)
+        ? pt.factWeight
+        : (pt.corrWeight !== null ? pt.corrWeight : pt.planWeight);
       const wStr = fmtWeightVal(workW);
       const sets = pt.factSets || [];
       const setCount = sets.length > 0 ? sets.length : 3;
@@ -4118,7 +4162,9 @@
     }
 
     function fmtJournalFactCell(pt) {
-      const workW = pt.corrWeight !== null ? pt.corrWeight : pt.planWeight;
+      const workW = pt.factWeight !== null && pt.factWeight !== undefined
+        ? pt.factWeight
+        : (pt.corrWeight !== null ? pt.corrWeight : pt.planWeight);
       const wStr = fmtWeightVal(workW);
       const sets = pt.factSets || [];
       const setCount = sets.length > 0 ? sets.length : 3;
@@ -5027,7 +5073,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.42).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.43).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
