@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.54</title>
+  <title>Дневник тренировок — v2.55</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1329,6 +1329,35 @@
     .refresh-icon.is-spinning {
       animation: chromeReloadSpin 0.75s linear infinite;
     }
+
+    .workout-action-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .workout-action-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hold-confirm-btn {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .hold-confirm-progress {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+      transition: none;
+    }
 </style>
 </head>
 <body>
@@ -1342,7 +1371,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.54</span>
+        <span class="badge">v2.55</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1397,9 +1426,10 @@
             </div>
           </div>
           <div id="exercisesContainer"></div>
-          <div class="row" style="margin-top: 12px;">
-            <button id="btnSaveDraft" type="button">Сохранить черновик локально</button>
-            <button id="btnSubmitWorkout" type="button" class="success">Сохранить тренировку и пересчитать план</button>
+          <div class="workout-action-bar" style="margin-top: 12px;">
+            <button id="btnSaveDraft" type="button" class="workout-action-btn">сохранить черновик</button>
+            <button id="btnDeleteDraft" type="button" class="workout-action-btn danger">удалить черновик</button>
+            <button id="btnSubmitWorkout" type="button" class="workout-action-btn success">отправить тренировку</button>
           </div>
         </section>
 
@@ -1537,7 +1567,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.54 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.55 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1906,8 +1936,27 @@
     </div>
   </div>
 
+
+  <!-- Модальное окно: подтверждение действия удержанием -->
+  <div id="actionConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle">
+    <div class="modal-window" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="actionConfirmTitle">Подтверждение действия</h3>
+        <button type="button" class="small" data-close-modal="actionConfirmModal">Закрыть</button>
+      </div>
+      <div id="actionConfirmWarning" class="hint-box"></div>
+      <div class="modal-footer">
+        <button id="btnCancelHoldAction" type="button" data-close-modal="actionConfirmModal">Отмена</button>
+        <button id="btnConfirmHoldAction" type="button" class="hold-confirm-btn primary">
+          <span id="holdConfirmProgress" class="hold-confirm-progress"></span>
+          <span id="holdConfirmLabel">Удерживайте для подтверждения</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.54';
+    const APP_VERSION = '2.55';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5312,8 +5361,140 @@
     });
 
     document.getElementById('btnReloadWorkout').addEventListener('click', loadNextWorkout);
-    document.getElementById('btnSaveDraft').addEventListener('click', saveDraftLocal);
-    document.getElementById('btnSubmitWorkout').addEventListener('click', submitWorkout);
+    let pendingHoldActionKey = null;
+    let holdRafId = null;
+    let holdStartTime = 0;
+    let holdCompleted = false;
+    const HOLD_CONFIRM_DURATION_MS = 1200;
+
+    function deleteWorkoutDraftAndRefresh() {
+      if (typeof clearWorkoutDraftFromStorage === 'function') {
+        clearWorkoutDraftFromStorage(typeof state !== 'undefined' ? state.workoutData : null);
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEYS.draft);
+      } catch (_) {}
+      if (typeof state !== 'undefined' && state.workoutData && typeof renderExercises === 'function') {
+        renderExercises(state.workoutData);
+      }
+      if (typeof setSyncStatus === 'function') {
+        setSyncStatus('Черновик удалён', 'ok');
+      }
+      if (typeof logMsg === 'function') {
+        logMsg('Локальный черновик тренировки удалён.');
+      }
+    }
+
+    const HOLD_ACTION_MAP = {
+      saveDraft: {
+        title: 'Сохранить черновик',
+        warning: 'Текущие введённые значения будут сохранены в локальный черновик. Удерживайте кнопку подтверждения.',
+        btnClass: 'hold-confirm-btn primary',
+        run: () => saveDraftLocal()
+      },
+      deleteDraft: {
+        title: 'Удалить черновик',
+        warning: 'Внимание: локальный черновик введённых значений будет удалён. Удерживайте кнопку подтверждения.',
+        btnClass: 'hold-confirm-btn danger',
+        run: () => deleteWorkoutDraftAndRefresh()
+      },
+      submitWorkout: {
+        title: 'Отправить тренировку',
+        warning: 'Внимание: данные тренировки будут отправлены в таблицу и запустят пересчёт плана. Удерживайте кнопку подтверждения.',
+        btnClass: 'hold-confirm-btn success',
+        run: () => submitWorkout()
+      }
+    };
+
+    function resetHoldConfirmationState() {
+      if (holdRafId) {
+        cancelAnimationFrame(holdRafId);
+        holdRafId = null;
+      }
+      holdStartTime = 0;
+      holdCompleted = false;
+      const bar = document.getElementById('holdConfirmProgress');
+      if (bar) bar.style.width = '0%';
+    }
+
+    function openHoldConfirmationModal(actionKey) {
+      const cfg = HOLD_ACTION_MAP[actionKey];
+      if (!cfg) return;
+      pendingHoldActionKey = actionKey;
+      resetHoldConfirmationState();
+      const titleEl = document.getElementById('actionConfirmTitle');
+      const warnEl = document.getElementById('actionConfirmWarning');
+      const holdBtn = document.getElementById('btnConfirmHoldAction');
+      const labelEl = document.getElementById('holdConfirmLabel');
+      if (titleEl) titleEl.textContent = cfg.title;
+      if (warnEl) warnEl.textContent = cfg.warning;
+      if (holdBtn) holdBtn.className = cfg.btnClass;
+      if (labelEl) labelEl.textContent = 'Удерживайте для подтверждения';
+      openModal('actionConfirmModal');
+    }
+
+    function stepHoldConfirmation(now) {
+      if (!holdStartTime || holdCompleted) return;
+      const elapsed = now - holdStartTime;
+      const pct = Math.min(100, (elapsed / HOLD_CONFIRM_DURATION_MS) * 100);
+      const bar = document.getElementById('holdConfirmProgress');
+      if (bar) bar.style.width = pct.toFixed(1) + '%';
+
+      if (elapsed >= HOLD_CONFIRM_DURATION_MS) {
+        holdCompleted = true;
+        const actionKey = pendingHoldActionKey;
+        pendingHoldActionKey = null;
+        resetHoldConfirmationState();
+        closeModal('actionConfirmModal');
+        if (actionKey && HOLD_ACTION_MAP[actionKey]) {
+          HOLD_ACTION_MAP[actionKey].run();
+        }
+        return;
+      }
+      holdRafId = requestAnimationFrame(stepHoldConfirmation);
+    }
+
+    function startHoldConfirmation(e) {
+      if (!pendingHoldActionKey) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      resetHoldConfirmationState();
+      holdStartTime = performance.now();
+      const labelEl = document.getElementById('holdConfirmLabel');
+      if (labelEl) labelEl.textContent = 'Продолжайте удерживать...';
+      holdRafId = requestAnimationFrame(stepHoldConfirmation);
+    }
+
+    function cancelHoldConfirmation() {
+      if (holdCompleted) return;
+      if (holdStartTime) {
+        resetHoldConfirmationState();
+        const labelEl = document.getElementById('holdConfirmLabel');
+        if (labelEl) labelEl.textContent = 'Удерживайте для подтверждения';
+      }
+    }
+
+    document.getElementById('btnSaveDraft').addEventListener('click', () => openHoldConfirmationModal('saveDraft'));
+    const btnDeleteDraftEl = document.getElementById('btnDeleteDraft');
+    if (btnDeleteDraftEl) {
+      btnDeleteDraftEl.addEventListener('click', () => openHoldConfirmationModal('deleteDraft'));
+    }
+    document.getElementById('btnSubmitWorkout').addEventListener('click', () => openHoldConfirmationModal('submitWorkout'));
+
+    const holdConfirmBtnEl = document.getElementById('btnConfirmHoldAction');
+    if (holdConfirmBtnEl) {
+      holdConfirmBtnEl.addEventListener('pointerdown', startHoldConfirmation);
+      holdConfirmBtnEl.addEventListener('pointerup', cancelHoldConfirmation);
+      holdConfirmBtnEl.addEventListener('pointercancel', cancelHoldConfirmation);
+      holdConfirmBtnEl.addEventListener('pointerleave', cancelHoldConfirmation);
+    }
+    const cancelHoldBtnEl = document.getElementById('btnCancelHoldAction');
+    if (cancelHoldBtnEl) {
+      cancelHoldBtnEl.addEventListener('click', () => {
+        pendingHoldActionKey = null;
+        resetHoldConfirmationState();
+      });
+    }
     document.getElementById('analyticsSplitSelect').addEventListener('change', () => {
       if (currentAnalyticsPayload) {
         renderAnalyticsExerciseCharts(currentAnalyticsPayload);
@@ -5406,7 +5587,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.54).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.55).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
