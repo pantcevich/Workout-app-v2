@@ -1224,6 +1224,38 @@
         gap: 5px;
       }
     }
+
+    .refresh-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 7px 9px;
+      line-height: 1;
+    }
+    .refresh-icon-btn.small {
+      min-width: 28px;
+      padding: 5px 7px;
+    }
+    .refresh-icon {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .refresh-icon-btn.small .refresh-icon {
+      width: 14px;
+      height: 14px;
+    }
+    @keyframes chromeReloadSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .refresh-icon-btn.is-refreshing .refresh-icon,
+    .refresh-icon.is-spinning {
+      animation: chromeReloadSpin 0.75s linear infinite;
+    }
+
 </style>
 </head>
 <body>
@@ -1254,7 +1286,7 @@
             <h2 style="margin: 0;">Текущая тренировка</h2>
             <div class="row">
               <span id="workoutMeta" class="badge">План не загружен</span>
-              <button id="btnReloadWorkout" type="button" class="small">Обновить план</button>
+              <button id="btnReloadWorkout" type="button" class="small refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
             </div>
           </div>
           <div class="workout-date-block">
@@ -1325,7 +1357,7 @@
                 <option value="Тренировка В">Тренировка В</option>
               </select>
             </div>
-            <button id="btnLoadAnalytics" type="button" class="primary">Обновить аналитику</button>
+            <button id="btnLoadAnalytics" type="button" class="primary refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
           </div>
 
           <div id="analyticsChartsArea"></div>
@@ -1355,7 +1387,7 @@
               </label>
             </div>
             <div class="row">
-              <button id="btnLoadProfile" type="button">Загрузить профиль</button>
+              <button id="btnLoadProfile" type="button" class="refresh-icon-btn" title="Обновить профиль" aria-label="Обновить профиль"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
               <button id="btnSaveProfile" type="button" class="primary">Сохранить профиль</button>
             </div>
           </div>
@@ -1418,7 +1450,7 @@
                 <option value="desc">Сначала последние</option>
               </select>
             </div>
-            <button id="btnReloadJournal" type="button" class="primary">Обновить журнал</button>
+            <button id="btnReloadJournal" type="button" class="primary refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
           </div>
           <div id="journalContainer"></div>
         </section>
@@ -1855,6 +1887,30 @@
       const now = new Date().toLocaleTimeString('ru-RU');
       box.textContent = `[${now}] ${msg}
 ` + box.textContent;
+    }
+
+    
+    let activeSyncOpsCount = 0;
+
+    function setRefreshButtonBusy(btnOrId, busy) {
+      const el = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
+      if (!el) return;
+      el.classList.toggle('is-refreshing', Boolean(busy));
+      el.setAttribute('aria-busy', busy ? 'true' : 'false');
+    }
+
+    function setActiveSyncAnimation(active) {
+      activeSyncOpsCount = Math.max(0, activeSyncOpsCount + (active ? 1 : -1));
+      const isBusy = activeSyncOpsCount > 0;
+      const syncEl = document.getElementById('syncStatus');
+      if (syncEl) {
+        syncEl.classList.toggle('is-loading', isBusy);
+      }
+      if (!isBusy) {
+        ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile'].forEach(id => {
+          setRefreshButtonBusy(id, false);
+        });
+      }
     }
 
     function setSyncStatus(text, type = '') {
@@ -2932,17 +2988,22 @@
         token: credToken
       }, payload);
 
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
+      setActiveSyncAnimation(true);
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
 
-      const data = await response.json();
-      if (!data.ok) {
-        throw new Error(data.error || 'Ошибка API');
+        const data = await response.json();
+        if (!data.ok) {
+          throw new Error(data.error || 'Ошибка API');
+        }
+        return data;
+      } finally {
+        setActiveSyncAnimation(false);
       }
-      return data;
     }
 
     function renderExercises(data) {
@@ -3432,6 +3493,7 @@
         return;
       }
       const reqGen = state.authGeneration;
+      setRefreshButtonBusy('btnReloadWorkout', true);
       try {
         const res = await callApi('nextWorkout');
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
@@ -3450,6 +3512,8 @@
           setSyncStatus('Оффлайн-кэш', 'warn');
         }
         logMsg('Ошибка загрузки тренировки: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnReloadWorkout', false);
       }
     }
 
@@ -3480,6 +3544,8 @@
         return;
       }
       const reqGen = state.authGeneration;
+      setRefreshButtonBusy('btnLoadAnalytics', true);
+      setRefreshButtonBusy('btnReloadJournal', true);
       try {
         const res = await callApi('analytics');
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
@@ -3494,6 +3560,9 @@
           renderAnalytics(JSON.parse(cached));
         }
         logMsg('Ошибка аналитики: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnLoadAnalytics', false);
+        setRefreshButtonBusy('btnReloadJournal', false);
       }
     }
 
@@ -4396,6 +4465,7 @@
         return;
       }
       const reqGen = state.authGeneration;
+      setRefreshButtonBusy('btnLoadProfile', true);
       try {
         const res = await callApi('getProfile');
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
@@ -4414,6 +4484,8 @@
       } catch (err) {
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         logMsg('Ошибка загрузки профиля: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnLoadProfile', false);
       }
     }
 
