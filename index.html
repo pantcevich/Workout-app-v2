@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.48</title>
+  <title>Дневник тренировок — v2.49</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -47,32 +47,38 @@
 
     .top-status-bar {
       position: static;
-      width: 50%;
-      min-width: 190px;
+      width: 100%;
       max-width: 100%;
-      height: 32px;
+      height: 18px;
       display: flex;
       align-items: center;
-      padding: 0 12px;
-      margin: 0 0 10px 0;
-      border-radius: 10px;
-      background: rgba(22, 101, 52, 0.32);
-      border: 1px solid rgba(74, 222, 128, 0.5);
-      color: #4ade80;
-      font-size: 0.82rem;
-      font-weight: 600;
+      padding: 0 10px;
+      margin: 0 0 8px 0;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: rgba(148, 163, 184, 0.65);
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       overflow: hidden;
       box-sizing: border-box;
+      opacity: 0.78;
+    }
+    .top-status-bar.ok {
+      background: rgba(148, 163, 184, 0.06);
+      border-color: rgba(148, 163, 184, 0.14);
+      color: rgba(148, 163, 184, 0.68);
     }
     .top-status-bar.warn {
-      background: rgba(146, 64, 14, 0.32);
-      border-color: rgba(251, 191, 36, 0.5);
-      color: #fbbf24;
+      background: rgba(148, 163, 184, 0.07);
+      border-color: rgba(251, 191, 36, 0.22);
+      color: rgba(217, 180, 92, 0.72);
     }
     .top-status-bar.err {
-      background: rgba(153, 27, 27, 0.35);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fca5a5;
+      background: rgba(148, 163, 184, 0.07);
+      border-color: rgba(248, 113, 113, 0.24);
+      color: rgba(214, 138, 138, 0.75);
     }
     .top-status-viewport {
       position: relative;
@@ -1316,7 +1322,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Дневник тренировок</h1>
-        <span class="badge">v2.48</span>
+        <span class="badge">v2.49</span>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -1511,7 +1517,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.48 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.49 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -1881,7 +1887,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.48';
+    const APP_VERSION = '2.49';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5238,7 +5244,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.48).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.49).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
