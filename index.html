@@ -1936,7 +1936,6 @@
     </div>
   </div>
 
-
   <!-- Модальное окно: подтверждение действия удержанием -->
   <div id="actionConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle">
     <div class="modal-window" style="max-width: 440px;">
@@ -5474,12 +5473,14 @@
       }
     }
 
-    document.getElementById('btnSaveDraft').addEventListener('click', () => openHoldConfirmationModal('saveDraft'));
+    const btnSaveDraftEl = document.getElementById('btnSaveDraft');
+    if (btnSaveDraftEl) btnSaveDraftEl.addEventListener('click', () => openHoldConfirmationModal('saveDraft'));
+
     const btnDeleteDraftEl = document.getElementById('btnDeleteDraft');
-    if (btnDeleteDraftEl) {
-      btnDeleteDraftEl.addEventListener('click', () => openHoldConfirmationModal('deleteDraft'));
-    }
-    document.getElementById('btnSubmitWorkout').addEventListener('click', () => openHoldConfirmationModal('submitWorkout'));
+    if (btnDeleteDraftEl) btnDeleteDraftEl.addEventListener('click', () => openHoldConfirmationModal('deleteDraft'));
+
+    const btnSubmitWorkoutEl = document.getElementById('btnSubmitWorkout');
+    if (btnSubmitWorkoutEl) btnSubmitWorkoutEl.addEventListener('click', () => openHoldConfirmationModal('submitWorkout'));
 
     const holdConfirmBtnEl = document.getElementById('btnConfirmHoldAction');
     if (holdConfirmBtnEl) {
@@ -5488,6 +5489,7 @@
       holdConfirmBtnEl.addEventListener('pointercancel', cancelHoldConfirmation);
       holdConfirmBtnEl.addEventListener('pointerleave', cancelHoldConfirmation);
     }
+
     const cancelHoldBtnEl = document.getElementById('btnCancelHoldAction');
     if (cancelHoldBtnEl) {
       cancelHoldBtnEl.addEventListener('click', () => {
