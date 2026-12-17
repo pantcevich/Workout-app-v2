@@ -1,4 +1,4 @@
-const APP_VERSION = '2.81';
+const APP_VERSION = '2.82';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1308,6 +1308,44 @@ function getMeasurementsSheetFlexible(userSpreadsheet) {
   );
 }
 
+function isBodyFatHeader(headerName) {
+  const norm = normalizeHeader(headerName);
+  return norm === 'примерный процент жира' || norm === 'процент жира';
+}
+
+function normalizeDateComparable(val) {
+  const s = formatDateRu(val).trim();
+  if (!s) return '';
+  const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  if (mRu) {
+    return mRu[3] + '-' + ('0' + mRu[2]).slice(-2) + '-' + ('0' + mRu[1]).slice(-2);
+  }
+  const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (mIso) {
+    return mIso[1] + '-' + ('0' + mIso[2]).slice(-2) + '-' + ('0' + mIso[3]).slice(-2);
+  }
+  return s;
+}
+
+function findLastFilledMeasurementRowIndex(sheet, headers, bodyFatColIdx) {
+  const lastRow = sheet.getLastRow();
+  const lastCol = Math.max(headers.length, 1);
+  if (lastRow < 2) return 1;
+
+  const values = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  for (let i = values.length - 1; i >= 0; i--) {
+    const row = values[i];
+    for (let c = 0; c < row.length; c++) {
+      if ((c + 1) === bodyFatColIdx) continue;
+      const cell = row[c];
+      if (cell !== '' && cell !== null && cell !== undefined && String(cell).trim() !== '') {
+        return i + 2;
+      }
+    }
+  }
+  return 1;
+}
+
 function handleGetMeasurements(userSpreadsheet, params, auth) {
   const sheet = getMeasurementsSheetFlexible(userSpreadsheet);
   if (!sheet) {
@@ -1324,7 +1362,7 @@ function handleGetMeasurements(userSpreadsheet, params, auth) {
 
   rawRows.forEach(r => {
     const obj = {};
-    let hasAny = false;
+    let hasInputData = false;
     headers.forEach((h, idx) => {
       if (!h) return;
       let val = r[idx];
@@ -1335,10 +1373,12 @@ function handleGetMeasurements(userSpreadsheet, params, auth) {
       } else {
         val = '';
       }
-      if (val !== '') hasAny = true;
+      if (!isBodyFatHeader(h) && val !== '') {
+        hasInputData = true;
+      }
       obj[h] = val;
     });
-    if (hasAny) rows.push(obj);
+    if (hasInputData) rows.push(obj);
   });
 
   return { user: auth.username, rows };
@@ -1353,21 +1393,48 @@ function handleSaveMeasurement(userSpreadsheet, params, auth) {
   const lastCol = Math.max(sheet.getLastColumn(), 1);
   const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
   const normHeaderMap = {};
-  headers.forEach(h => {
-    if (h) normHeaderMap[normalizeHeader(h)] = true;
+  let dateColIdx = -1;
+  let bodyFatColIdx = -1;
+
+  headers.forEach((h, idx) => {
+    const norm = normalizeHeader(h);
+    if (norm) normHeaderMap[norm] = true;
+    if (norm === 'дата' && dateColIdx === -1) dateColIdx = idx + 1;
+    if (isBodyFatHeader(h) && bodyFatColIdx === -1) bodyFatColIdx = idx + 1;
   });
 
-  const rowValues = headers.map(h => {
-    if (!h) return '';
-    return resolveHeaderValue(item, h, normHeaderMap);
-  });
+  const incomingDateRaw = resolveHeaderValue(item, 'дата', normHeaderMap);
+  const incomingDateKey = normalizeDateComparable(incomingDateRaw);
 
-  const nextRow = sheet.getLastRow() + 1;
-  if (nextRow > sheet.getMaxRows()) {
+  let targetRow = -1;
+  const currentLastRow = sheet.getLastRow();
+  if (currentLastRow >= 2 && dateColIdx !== -1 && incomingDateKey) {
+    const dateVals = sheet.getRange(2, dateColIdx, currentLastRow - 1, 1).getValues();
+    for (let i = 0; i < dateVals.length; i++) {
+      if (normalizeDateComparable(dateVals[i][0]) === incomingDateKey) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (targetRow === -1) {
+    const lastFilledRow = findLastFilledMeasurementRowIndex(sheet, headers, bodyFatColIdx);
+    targetRow = Math.max(2, lastFilledRow + 1);
+  }
+
+  if (targetRow > sheet.getMaxRows()) {
     sheet.insertRowAfter(sheet.getMaxRows());
   }
-  sheet.getRange(nextRow, 1, 1, rowValues.length).setValues([rowValues]);
+
+  for (let col = 1; col <= headers.length; col++) {
+    const h = headers[col - 1];
+    if (!h || isBodyFatHeader(h)) continue;
+    const val = resolveHeaderValue(item, h, normHeaderMap);
+    sheet.getRange(targetRow, col).setValue(val === undefined || val === null ? '' : val);
+  }
+
   SpreadsheetApp.flush();
 
-  return { user: auth.username, saved: true, rowIndex: nextRow };
+  return { user: auth.username, saved: true, rowIndex: targetRow };
 }
