@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.68</title>
+  <title>Дневник тренировок — v2.69</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -642,39 +642,118 @@
       cursor: not-allowed;
     }
 
+    .tabs-scroll-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin-bottom: 12px;
+    }
+
     .tabs {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: nowrap;
-      margin-bottom: 12px;
       width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      margin-bottom: 0;
+      padding: 2px 0;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .tab-btn {
-      flex: 0 1 auto;
+      flex: 1 0 auto;
+      flex-shrink: 0;
       min-width: 0;
-      padding: 8px 7px;
-      font-size: clamp(0.68rem, 2.75vw, 0.88rem);
+      padding: 8px 14px;
+      font-size: 0.88rem;
       white-space: nowrap;
       overflow: visible;
       text-overflow: clip;
       text-align: center;
     }
 
-    .tab-btn[data-tab="workout"] {
-      flex: 1.15 1 auto;
+    .tabs-fade {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 2;
     }
 
-    .tab-btn[data-tab="analytics"] {
-      flex: 1.05 1 auto;
+    .tabs-fade-left {
+      left: 0;
+      background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
     }
 
-    .tab-btn[data-tab="profile"] {
-      flex: 1.25 1 auto;
+    .tabs-fade-right {
+      right: 0;
+      background: linear-gradient(270deg, var(--bg) 0%, transparent 100%);
     }
 
-    .tab-btn[data-tab="journal"] {
-      flex: 0.85 1 auto;
+    .tabs-scroll-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, background 0.15s ease;
+      z-index: 3;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .tabs-scroll-arrow:hover {
+      background: rgba(30, 41, 59, 0.96);
+    }
+
+    .tabs-scroll-arrow svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .tabs-scroll-arrow.left {
+      left: 2px;
+    }
+
+    .tabs-scroll-arrow.right {
+      right: 2px;
+    }
+
+    .tabs-scroll-wrap.can-scroll-left .tabs-fade-left,
+    .tabs-scroll-wrap.can-scroll-left .tabs-scroll-arrow.left {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tabs-scroll-wrap.can-scroll-right .tabs-fade-right,
+    .tabs-scroll-wrap.can-scroll-right .tabs-scroll-arrow.right {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .tab-btn.active {
@@ -1587,7 +1666,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.68</span>
+      <span class="top-status-version">v2.69</span>
     </div>
 
     <header class="topbar">
@@ -1600,11 +1679,22 @@
       </div>
     </header>
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
-      <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
-      <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
-      <button type="button" class="tab-btn" data-tab="journal">Журнал</button>
+    <div id="tabsScrollWrap" class="tabs-scroll-wrap">
+      <div class="tabs-fade tabs-fade-left" aria-hidden="true"></div>
+      <button id="tabsScrollLeft" type="button" class="tabs-scroll-arrow left" aria-label="Прокрутить вкладки влево">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <div id="tabsRow" class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
+        <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
+        <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
+        <button type="button" class="tab-btn" data-tab="journal">Журнал</button>
+        <button type="button" class="tab-btn" data-tab="measurements">Замеры</button>
+      </div>
+      <button id="tabsScrollRight" type="button" class="tabs-scroll-arrow right" aria-label="Прокрутить вкладки вправо">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <div class="tabs-fade tabs-fade-right" aria-hidden="true"></div>
     </div>
 
     <div id="mainGrid" class="main-grid two-col">
@@ -1782,12 +1872,20 @@
           </div>
           <div id="journalContainer"></div>
         </section>
+
+        <section id="tab-measurements" class="card hidden">
+          <div class="exercise-header">
+            <h2 style="margin: 0;">Замеры</h2>
+            <span class="badge">В разработке</span>
+          </div>
+          <p class="muted" style="margin: 8px 0 0 0;">Раздел для учёта антропометрических замеров тела и динамики.</p>
+        </section>
       </div>
 
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.68 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.69 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2174,7 +2272,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.68';
+    const APP_VERSION = '2.69';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5636,6 +5734,9 @@
         document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
         document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
         document.getElementById('tab-journal').classList.toggle('hidden', tab !== 'journal');
+        const tabMeasurementsEl = document.getElementById('tab-measurements');
+        if (tabMeasurementsEl) tabMeasurementsEl.classList.toggle('hidden', tab !== 'measurements');
+        btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
         if (tab === 'analytics') {
           if (isLoggedIn()) {
             loadAnalytics();
@@ -5881,12 +5982,47 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.68).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.69).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
       });
     }
+  
+    // Горизонтальная прокрутка строки вкладок с угасанием и стрелками
+    function updateTabsScrollUI() {
+      const wrap = document.getElementById('tabsScrollWrap');
+      const row = document.getElementById('tabsRow');
+      if (!wrap || !row) return;
+      const maxScroll = Math.max(0, row.scrollWidth - row.clientWidth);
+      const canLeft = row.scrollLeft > 2;
+      const canRight = row.scrollLeft < maxScroll - 2;
+      wrap.classList.toggle('can-scroll-left', canLeft);
+      wrap.classList.toggle('can-scroll-right', canRight);
+    }
+
+    (function initTabsScroll() {
+      const row = document.getElementById('tabsRow');
+      const btnLeft = document.getElementById('tabsScrollLeft');
+      const btnRight = document.getElementById('tabsScrollRight');
+      if (!row) return;
+      if (btnLeft) {
+        btnLeft.addEventListener('click', () => {
+          row.scrollBy({ left: -160, behavior: 'smooth' });
+        });
+      }
+      if (btnRight) {
+        btnRight.addEventListener('click', () => {
+          row.scrollBy({ left: 160, behavior: 'smooth' });
+        });
+      }
+      row.addEventListener('scroll', updateTabsScrollUI, { passive: true });
+      window.addEventListener('resize', updateTabsScrollUI);
+      window.addEventListener('load', updateTabsScrollUI);
+      requestAnimationFrame(updateTabsScrollUI);
+      setTimeout(updateTabsScrollUI, 150);
+    })();
+
   </script>
 </body>
 </html>
