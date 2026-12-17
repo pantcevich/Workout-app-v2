@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.87</title>
+  <title>Дневник тренировок — v2.88</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.87) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.88) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -1487,16 +1487,47 @@
 
     .measurements-table th,
     .measurements-table td {
-      padding: 8px 10px;
+      padding: 7px 6px;
       border-bottom: 1px solid var(--border);
-      text-align: left;
+      border-right: 1px solid rgba(148, 163, 184, 0.14);
       white-space: nowrap;
     }
 
-    .measurements-table th {
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--muted);
+    .measurements-table th:last-child,
+    .measurements-table td:last-child {
+      border-right: none;
+    }
+
+    .measurements-table td {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .measurements-table td:first-child {
+      text-align: left;
+    }
+
+    .measurements-table thead th.meas-vth {
+      height: 122px;
+      padding: 8px 4px;
+      vertical-align: bottom;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.92);
+      color: #e2e8f0;
+      font-size: 0.78rem;
       font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .measurements-table thead th.meas-vth .meas-vth-inner {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      max-height: 108px;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .measurements-table tr:last-child td {
@@ -2238,7 +2269,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.87</span>
+      <span class="top-status-version">v2.88</span>
     </div>
 
     <header class="topbar">
@@ -2644,7 +2675,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.87 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.88 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3184,7 +3215,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.87';
+    const APP_VERSION = '2.88';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7329,7 +7360,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.87).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.88).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8023,8 +8054,21 @@
       }
 
       const headers = [
-        'дата', 'Рост', 'вес', 'талия (пупок)', 'грудь', 'бедро', 'таз', 'шея', 'бицепс',
-        'живот', 'подвздошная', 'складка грудь', 'складка бедро', 'трицепс', 'примерный процент жира'
+        'дата',
+        'Рост',
+        'вес',
+        'обхват талии по пупку',
+        'обхват груди',
+        'обхват бедра',
+        'обхват таза',
+        'обхват шеи',
+        'обхват плеча (бицепс)',
+        'складка на животе',
+        'складка на подвздошной',
+        'складка на груди',
+        'складка на бедре',
+        'складка на трицепсе',
+        'примерный процент жира'
       ];
 
       const htmlRows = list.map(r => {
@@ -8051,7 +8095,7 @@
       container.innerHTML = `
         <div class="measurements-table-wrap">
           <table class="measurements-table">
-            <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+            <thead><tr>${headers.map(h => `<th class="meas-vth"><span class="meas-vth-inner">${escapeHtml(h)}</span></th>`).join('')}</tr></thead>
             <tbody>${htmlRows}</tbody>
           </table>
         </div>
