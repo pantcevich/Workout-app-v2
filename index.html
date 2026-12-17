@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.79</title>
+  <title>Дневник тренировок — v2.80</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1846,6 +1846,15 @@
       padding-right: 28px;
     }
 
+    .input-with-suffix.suffix-cm input,
+    .input-with-suffix.suffix-mm input {
+      padding-right: 30px;
+    }
+
+    .measurements-grid > label {
+      min-width: 0;
+    }
+
     .input-unit-suffix {
       position: absolute;
       right: 8px;
@@ -2007,7 +2016,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.79</span>
+      <span class="top-status-version">v2.80</span>
     </div>
 
     <header class="topbar">
@@ -2213,6 +2222,13 @@
 
           <div class="sub-card">
             <h3 style="margin-top: 0;">Новый замер</h3>
+            <div id="measDateStatusBanner" class="fact-date-banner hidden" style="margin-bottom: 12px;">
+              <span id="measDateStatusText"></span>
+              <div class="row" style="gap: 8px;">
+                <button id="btnEditCompletedMeasurement" type="button" class="small">Изменить</button>
+                <button id="btnCancelEditCompletedMeasurement" type="button" class="small hidden">Отмена</button>
+              </div>
+            </div>
             <div class="measurements-grid">
               <label>
                 дата
@@ -2229,58 +2245,97 @@
                 </span>
               </label>
               <label>
-                Рост (см)
-                <input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" />
+                Рост
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
               </label>
               <label>
-                вес (кг)
-                <input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" />
-              </label>
-
-              <label>
-                обхват талии по пупку (см)
-                <input id="measWaist" type="number" step="0.1" min="0" max="250" />
-              </label>
-              <label>
-                обхват груди (см)
-                <input id="measChest" type="number" step="0.1" min="0" max="250" />
-              </label>
-              <label>
-                обхват бедра (см)
-                <input id="measThigh" type="number" step="0.1" min="0" max="250" />
-              </label>
-              <label>
-                обхват таза (см)
-                <input id="measHips" type="number" step="0.1" min="0" max="250" />
-              </label>
-              <label>
-                обхват шеи (см)
-                <input id="measNeck" type="number" step="0.1" min="0" max="150" />
-              </label>
-              <label>
-                обхват плеча (бицепс) (см)
-                <input id="measBicep" type="number" step="0.1" min="0" max="150" />
+                вес
+                <span class="input-with-suffix suffix-kg">
+                  <input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" />
+                  <span class="input-unit-suffix">кг</span>
+                </span>
               </label>
 
               <label>
-                складка на животе (мм)
-                <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" />
+                обхват талии по пупку
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measWaist" type="number" step="0.1" min="0" max="250" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
               </label>
               <label>
-                складка на подвздошной (мм)
-                <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" />
+                обхват груди
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measChest" type="number" step="0.1" min="0" max="250" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
               </label>
               <label>
-                складка на груди (мм)
-                <input id="measFoldChest" type="number" step="0.1" min="0" max="200" />
+                обхват бедра
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measThigh" type="number" step="0.1" min="0" max="250" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
               </label>
               <label>
-                складка на бедре (мм)
-                <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" />
+                обхват таза
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measHips" type="number" step="0.1" min="0" max="250" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
               </label>
               <label>
-                складка на трицепсе (мм)
-                <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" />
+                обхват шеи
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measNeck" type="number" step="0.1" min="0" max="150" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
+              </label>
+              <label>
+                обхват плеча (бицепс)
+                <span class="input-with-suffix suffix-cm">
+                  <input id="measBicep" type="number" step="0.1" min="0" max="150" />
+                  <span class="input-unit-suffix">см</span>
+                </span>
+              </label>
+
+              <label>
+                складка на животе
+                <span class="input-with-suffix suffix-mm">
+                  <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" />
+                  <span class="input-unit-suffix">мм</span>
+                </span>
+              </label>
+              <label>
+                складка на подвздошной
+                <span class="input-with-suffix suffix-mm">
+                  <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" />
+                  <span class="input-unit-suffix">мм</span>
+                </span>
+              </label>
+              <label>
+                складка на груди
+                <span class="input-with-suffix suffix-mm">
+                  <input id="measFoldChest" type="number" step="0.1" min="0" max="200" />
+                  <span class="input-unit-suffix">мм</span>
+                </span>
+              </label>
+              <label>
+                складка на бедре
+                <span class="input-with-suffix suffix-mm">
+                  <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" />
+                  <span class="input-unit-suffix">мм</span>
+                </span>
+              </label>
+              <label>
+                складка на трицепсе
+                <span class="input-with-suffix suffix-mm">
+                  <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" />
+                  <span class="input-unit-suffix">мм</span>
+                </span>
               </label>
             </div>
 
@@ -2314,7 +2369,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.79 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.80 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2788,7 +2843,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.79';
+    const APP_VERSION = '2.80';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6512,7 +6567,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.79).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.80).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6875,8 +6930,48 @@
     // === РАЗДЕЛ «ЗАМЕРЫ» ===
     let measurementsHistoryRows = [];
     let sheetBodyFatPercentValue = null;
+    let measurementEditUnlockedDateKey = '';
 
     const BODY_FAT_EXPLANATION_TEXT = 'Ориентировочный % жира (округление до 0,1%).\n\nРассчитывается из методов:\n\nКалиперометрии по 3 складкам (Джексон и Поллок).\nС переводом плотности в % жира по уравнениям Сири и Брожека.\nОценки по окружностям и массе / росту (формула YMCA по талии и весу.\nМетод окружностей ВМС США по талии / шее / росту\nОтношение роста к талии\nИМТ с возрастом по методу Дёренберга\nОтношение таза к росту в степени 1,5\n\nЧерез коэффициенты k_складки и k_имт плавно перераспределяет веса 7 составляющих, сглаживая перекосы при тонких складках или изменении ИМТ\n\nДаёт ориентир динамики, а не лабораторную точность.';
+
+    const MEAS_EDITABLE_INPUT_IDS = [
+      'measHeight', 'measWeight', 'measWaist', 'measChest', 'measThigh',
+      'measHips', 'measNeck', 'measBicep', 'measFoldAbdomen', 'measFoldSuprailiac',
+      'measFoldChest', 'measFoldThigh', 'measFoldTricep'
+    ];
+
+    function normalizeMeasurementDateKey(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (mRu) {
+        return `${mRu[3]}-${String(mRu[2]).padStart(2, '0')}-${String(mRu[1]).padStart(2, '0')}`;
+      }
+      if (typeof parseDdMmYyyyToDate === 'function' && typeof formatDateIsoLocal === 'function') {
+        const dt = parseDdMmYyyyToDate(s);
+        if (dt) return formatDateIsoLocal(dt);
+      }
+      return s;
+    }
+
+    function formatMeasurementDisplayDate(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return '';
+      if (/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return s;
+      const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (mIso) return `${mIso[3]}.${mIso[2]}.${mIso[1]}`;
+      const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (mRu) return `${String(mRu[1]).padStart(2, '0')}.${String(mRu[2]).padStart(2, '0')}.${mRu[3]}`;
+      return s;
+    }
+
+    function findMeasurementRowByDateKey(dateKey) {
+      if (!dateKey || !Array.isArray(measurementsHistoryRows)) return null;
+      const matches = measurementsHistoryRows.filter(r => normalizeMeasurementDateKey(r['дата']) === dateKey);
+      if (matches.length === 0) return null;
+      return matches[matches.length - 1];
+    }
 
     function parseNumInput(id) {
       const el = document.getElementById(id);
@@ -6987,7 +7082,7 @@
       disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
     }
 
-    function fillMeasurementInputsFromRow(row, overwrite = false) {
+    function fillMeasurementInputsFromRow(row, overwrite = true) {
       if (!row || typeof row !== 'object') return;
       const fieldMap = [
         ['measHeight', 'Рост'],
@@ -7009,17 +7104,97 @@
         const el = document.getElementById(elId);
         if (!el) return;
         const valStr = normalizeSheetNumStr(row[colKey]);
-        if (valStr !== '' && (overwrite || String(el.value || '').trim() === '')) {
+        if (overwrite) {
+          el.value = valStr;
+        } else if (valStr !== '' && String(el.value || '').trim() === '') {
           el.value = valStr;
         }
       });
 
       const sheetPct = getSheetBodyFatFromRow(row);
-      if (sheetPct !== null) {
-        sheetBodyFatPercentValue = sheetPct;
+      sheetBodyFatPercentValue = sheetPct;
+      updateEstimatedBodyFatDisplay();
+    }
+
+    function clearDetailMeasurementFields() {
+      ['measWaist', 'measChest', 'measThigh', 'measHips', 'measNeck', 'measBicep',
+       'measFoldAbdomen', 'measFoldSuprailiac', 'measFoldChest', 'measFoldThigh', 'measFoldTricep']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+      const profH = document.getElementById('profHeight');
+      const hEl = document.getElementById('measHeight');
+      if (hEl && profH && profH.value.trim()) hEl.value = profH.value.trim();
+      const profW = document.getElementById('profWeight');
+      const wEl = document.getElementById('measWeight');
+      if (wEl && profW && profW.value.trim()) wEl.value = profW.value.trim();
+      sheetBodyFatPercentValue = null;
+      updateEstimatedBodyFatDisplay();
+    }
+
+    function applyMeasurementDateState(options = {}) {
+      const shouldPopulate = Boolean(options.populate);
+      const dateEl = document.getElementById('measDate');
+      const banner = document.getElementById('measDateStatusBanner');
+      const bannerText = document.getElementById('measDateStatusText');
+      const btnEdit = document.getElementById('btnEditCompletedMeasurement');
+      const btnCancelEdit = document.getElementById('btnCancelEditCompletedMeasurement');
+      const btnSave = document.getElementById('btnSaveMeasurement');
+      const btnClear = document.getElementById('btnClearMeasurementForm');
+
+      const rawDateVal = dateEl ? dateEl.value.trim() : '';
+      const dateKey = normalizeMeasurementDateKey(rawDateVal);
+      const dispDate = formatMeasurementDisplayDate(rawDateVal) || dateKey;
+      const existingRow = findMeasurementRowByDateKey(dateKey);
+
+      if (existingRow) {
+        if (shouldPopulate) {
+          fillMeasurementInputsFromRow(existingRow, true);
+        }
+        const isUnlocked = Boolean(dateKey && measurementEditUnlockedDateKey === dateKey);
+        const shouldLock = !isUnlocked;
+
+        MEAS_EDITABLE_INPUT_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = shouldLock;
+        });
+        if (btnSave) btnSave.disabled = shouldLock;
+        if (btnClear) btnClear.disabled = shouldLock;
+
+        if (banner && bannerText && btnEdit) {
+          banner.classList.remove('hidden');
+          if (isUnlocked) {
+            banner.classList.add('editing-mode');
+            bannerText.textContent = `Редактирование замера за ${dispDate}. После правок нажмите «Сохранить замер».`;
+            btnEdit.classList.add('hidden');
+            if (btnCancelEdit) btnCancelEdit.classList.remove('hidden');
+          } else {
+            banner.classList.remove('editing-mode');
+            bannerText.textContent = `За ${dispDate} уже есть сохранённый замер. Поля заблокированы для защиты от случайного перезаписывания.`;
+            btnEdit.classList.remove('hidden');
+            if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
+          }
+        }
+        return;
       }
 
-      updateEstimatedBodyFatDisplay();
+      if (shouldPopulate) {
+        clearDetailMeasurementFields();
+      }
+      MEAS_EDITABLE_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+      });
+      if (btnSave) btnSave.disabled = false;
+      if (btnClear) btnClear.disabled = false;
+
+      if (banner) {
+        banner.classList.add('hidden');
+        banner.classList.remove('editing-mode');
+      }
+      if (btnEdit) btnEdit.classList.remove('hidden');
+      if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
     }
 
     function prefillMeasurementsDefaultsFromProfile() {
@@ -7044,6 +7219,7 @@
         wEl.value = profW.value.trim();
       }
       updateEstimatedBodyFatDisplay();
+      applyMeasurementDateState({ populate: true });
     }
 
     function renderMeasurementsHistory(rows) {
@@ -7104,9 +7280,7 @@
         const res = await callApi('getMeasurements', {});
         measurementsHistoryRows = Array.isArray(res.rows) ? res.rows : [];
         renderMeasurementsHistory(measurementsHistoryRows);
-        if (measurementsHistoryRows.length > 0) {
-          fillMeasurementInputsFromRow(measurementsHistoryRows[measurementsHistoryRows.length - 1], false);
-        }
+        applyMeasurementDateState({ populate: true });
         logMsg(`Загружено замеров: ${measurementsHistoryRows.length}.`);
       } catch (err) {
         logMsg('Ошибка загрузки замеров: ' + err.message);
@@ -7146,6 +7320,7 @@
 
       try {
         await callApi('saveMeasurement', { row: payloadRow });
+        measurementEditUnlockedDateKey = '';
         logMsg('Замер сохранён в лист «Замеры».');
         await loadMeasurements();
       } catch (err) {
@@ -7186,12 +7361,7 @@
         });
       }
 
-      const inputIds = [
-        'measHeight', 'measWeight', 'measWaist', 'measChest', 'measThigh',
-        'measHips', 'measNeck', 'measBicep', 'measFoldAbdomen', 'measFoldSuprailiac',
-        'measFoldChest', 'measFoldThigh', 'measFoldTricep'
-      ];
-      inputIds.forEach(id => {
+      MEAS_EDITABLE_INPUT_IDS.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('input', () => {
@@ -7229,6 +7399,8 @@
         measDatePickerEl.addEventListener('change', () => {
           if (!measDatePickerEl.value) return;
           measDateTextEl.value = isoToDdMmYyyy(measDatePickerEl.value);
+          measurementEditUnlockedDateKey = '';
+          applyMeasurementDateState({ populate: true });
         });
       }
 
@@ -7238,6 +7410,32 @@
           if (parsed) {
             measDatePickerEl.value = formatDateIsoLocal(parsed);
           }
+          measurementEditUnlockedDateKey = '';
+          applyMeasurementDateState({ populate: true });
+        });
+      }
+
+      const btnEditMeas = document.getElementById('btnEditCompletedMeasurement');
+      if (btnEditMeas) {
+        btnEditMeas.addEventListener('click', () => {
+          const rawDateVal = measDateTextEl ? measDateTextEl.value.trim() : '';
+          const dateKey = normalizeMeasurementDateKey(rawDateVal);
+          measurementEditUnlockedDateKey = dateKey;
+          applyMeasurementDateState({ populate: false });
+          const dispDate = formatMeasurementDisplayDate(rawDateVal) || dateKey;
+          logMsg(`Разблокировано редактирование замера за ${dispDate}.`);
+        });
+      }
+
+      const btnCancelEditMeas = document.getElementById('btnCancelEditCompletedMeasurement');
+      if (btnCancelEditMeas) {
+        btnCancelEditMeas.addEventListener('click', () => {
+          const rawDateVal = measDateTextEl ? measDateTextEl.value.trim() : '';
+          const dateKey = normalizeMeasurementDateKey(rawDateVal);
+          measurementEditUnlockedDateKey = '';
+          applyMeasurementDateState({ populate: true });
+          const dispDate = formatMeasurementDisplayDate(rawDateVal) || dateKey;
+          logMsg(`Изменения замера за ${dispDate} отменены, поля снова заблокированы.`);
         });
       }
 
@@ -7250,14 +7448,7 @@
       const btnClear = document.getElementById('btnClearMeasurementForm');
       if (btnClear) {
         btnClear.addEventListener('click', () => {
-          ['measWaist', 'measChest', 'measThigh', 'measHips', 'measNeck', 'measBicep',
-           'measFoldAbdomen', 'measFoldSuprailiac', 'measFoldChest', 'measFoldThigh', 'measFoldTricep']
-            .forEach(id => {
-              const el = document.getElementById(id);
-              if (el) el.value = '';
-            });
-          sheetBodyFatPercentValue = null;
-          updateEstimatedBodyFatDisplay();
+          clearDetailMeasurementFields();
         });
       }
 
