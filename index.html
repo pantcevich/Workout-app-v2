@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.80</title>
+  <title>Дневник тренировок — v2.81</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1250,6 +1250,15 @@
       color: var(--text);
     }
 
+    .measurements-grid input.meas-auto-filled {
+      color: var(--muted);
+    }
+
+    .measurement-calc-value.meas-auto-filled {
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
     .measurements-table-wrap {
       overflow-x: auto;
       margin-top: 12px;
@@ -2016,7 +2025,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.80</span>
+      <span class="top-status-version">v2.81</span>
     </div>
 
     <header class="topbar">
@@ -2369,7 +2378,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.80 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.81 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2843,7 +2852,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.80';
+    const APP_VERSION = '2.81';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6567,7 +6576,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.80).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.81).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6973,6 +6982,29 @@
       return matches[matches.length - 1];
     }
 
+    function getLatestMeasurementRow() {
+      if (!Array.isArray(measurementsHistoryRows) || measurementsHistoryRows.length === 0) return null;
+      return measurementsHistoryRows[measurementsHistoryRows.length - 1];
+    }
+
+    function setMeasurementAutoStyle(el, isAuto) {
+      if (!el) return;
+      if (isAuto) {
+        el.classList.add('meas-auto-filled');
+      } else {
+        el.classList.remove('meas-auto-filled');
+      }
+    }
+
+    function markAllMeasurementInputsAuto(isAuto) {
+      MEAS_EDITABLE_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        setMeasurementAutoStyle(el, isAuto && Boolean(el && String(el.value || '').trim() !== ''));
+      });
+      const disp = document.getElementById('measEstimatedFatDisplay');
+      setMeasurementAutoStyle(disp, isAuto && Boolean(disp && disp.textContent.trim() !== '—'));
+    }
+
     function parseNumInput(id) {
       const el = document.getElementById(id);
       if (!el) return null;
@@ -7082,7 +7114,7 @@
       disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
     }
 
-    function fillMeasurementInputsFromRow(row, overwrite = true) {
+    function fillMeasurementInputsFromRow(row, isAuto = false) {
       if (!row || typeof row !== 'object') return;
       const fieldMap = [
         ['measHeight', 'Рост'],
@@ -7104,33 +7136,28 @@
         const el = document.getElementById(elId);
         if (!el) return;
         const valStr = normalizeSheetNumStr(row[colKey]);
-        if (overwrite) {
-          el.value = valStr;
-        } else if (valStr !== '' && String(el.value || '').trim() === '') {
-          el.value = valStr;
-        }
+        el.value = valStr;
+        setMeasurementAutoStyle(el, Boolean(isAuto && valStr !== ''));
       });
 
       const sheetPct = getSheetBodyFatFromRow(row);
       sheetBodyFatPercentValue = sheetPct;
       updateEstimatedBodyFatDisplay();
+      const disp = document.getElementById('measEstimatedFatDisplay');
+      setMeasurementAutoStyle(disp, Boolean(isAuto && disp && disp.textContent.trim() !== '—'));
     }
 
     function clearDetailMeasurementFields() {
-      ['measWaist', 'measChest', 'measThigh', 'measHips', 'measNeck', 'measBicep',
-       'measFoldAbdomen', 'measFoldSuprailiac', 'measFoldChest', 'measFoldThigh', 'measFoldTricep']
-        .forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
-        });
-      const profH = document.getElementById('profHeight');
-      const hEl = document.getElementById('measHeight');
-      if (hEl && profH && profH.value.trim()) hEl.value = profH.value.trim();
-      const profW = document.getElementById('profWeight');
-      const wEl = document.getElementById('measWeight');
-      if (wEl && profW && profW.value.trim()) wEl.value = profW.value.trim();
+      MEAS_EDITABLE_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = '';
+          setMeasurementAutoStyle(el, false);
+        }
+      });
       sheetBodyFatPercentValue = null;
       updateEstimatedBodyFatDisplay();
+      setMeasurementAutoStyle(document.getElementById('measEstimatedFatDisplay'), false);
     }
 
     function applyMeasurementDateState(options = {}) {
@@ -7150,7 +7177,7 @@
 
       if (existingRow) {
         if (shouldPopulate) {
-          fillMeasurementInputsFromRow(existingRow, true);
+          fillMeasurementInputsFromRow(existingRow, false);
         }
         const isUnlocked = Boolean(dateKey && measurementEditUnlockedDateKey === dateKey);
         const shouldLock = !isUnlocked;
@@ -7180,8 +7207,26 @@
       }
 
       if (shouldPopulate) {
-        clearDetailMeasurementFields();
+        const latestRow = getLatestMeasurementRow();
+        if (latestRow) {
+          fillMeasurementInputsFromRow(latestRow, true);
+        } else {
+          clearDetailMeasurementFields();
+          const profH = document.getElementById('profHeight');
+          const hEl = document.getElementById('measHeight');
+          if (hEl && profH && profH.value.trim()) {
+            hEl.value = profH.value.trim();
+            setMeasurementAutoStyle(hEl, true);
+          }
+          const profW = document.getElementById('profWeight');
+          const wEl = document.getElementById('measWeight');
+          if (wEl && profW && profW.value.trim()) {
+            wEl.value = profW.value.trim();
+            setMeasurementAutoStyle(wEl, true);
+          }
+        }
       }
+
       MEAS_EDITABLE_INPUT_IDS.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.disabled = false;
@@ -7207,16 +7252,6 @@
         if (pickerEl && typeof formatDateIsoLocal === 'function') {
           pickerEl.value = formatDateIsoLocal(now);
         }
-      }
-      const hEl = document.getElementById('measHeight');
-      const profH = document.getElementById('profHeight');
-      if (hEl && !hEl.value.trim() && profH && profH.value.trim()) {
-        hEl.value = profH.value.trim();
-      }
-      const wEl = document.getElementById('measWeight');
-      const profW = document.getElementById('profWeight');
-      if (wEl && !wEl.value.trim() && profW && profW.value.trim()) {
-        wEl.value = profW.value.trim();
       }
       updateEstimatedBodyFatDisplay();
       applyMeasurementDateState({ populate: true });
@@ -7365,12 +7400,16 @@
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('input', () => {
+            setMeasurementAutoStyle(el, false);
             sheetBodyFatPercentValue = null;
             updateEstimatedBodyFatDisplay();
+            setMeasurementAutoStyle(document.getElementById('measEstimatedFatDisplay'), false);
           });
           el.addEventListener('change', () => {
+            setMeasurementAutoStyle(el, false);
             sheetBodyFatPercentValue = null;
             updateEstimatedBodyFatDisplay();
+            setMeasurementAutoStyle(document.getElementById('measEstimatedFatDisplay'), false);
           });
         }
       });
@@ -7422,6 +7461,7 @@
           const dateKey = normalizeMeasurementDateKey(rawDateVal);
           measurementEditUnlockedDateKey = dateKey;
           applyMeasurementDateState({ populate: false });
+          markAllMeasurementInputsAuto(false);
           const dispDate = formatMeasurementDisplayDate(rawDateVal) || dateKey;
           logMsg(`Разблокировано редактирование замера за ${dispDate}.`);
         });
