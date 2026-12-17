@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.121</title>
+  <title>LifeLog — v2.122</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M196%20156v136h112v-42h-70v-94z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpath%20d=%27M156%20320l86-74%2052%2030%2098-114%27%20fill=%27none%27%20stroke=%27%2338bdf8%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M196%20156v136h112v-42h-70v-94z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpath%20d=%27M156%20320l86-74%2052%2030%2098-114%27%20fill=%27none%27%20stroke=%27%2338bdf8%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f172a;
@@ -154,10 +154,92 @@
     }
     .topbar .brand h1 {
       margin: 0;
-      font-size: 1.12rem;
+      font-size: 1.16rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .lifelog-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      box-shadow: 0 2px 10px rgba(2, 6, 23, 0.45);
+      overflow: visible;
+    }
+    .lifelog-logo-svg {
+      width: 28px;
+      height: 28px;
+      overflow: visible;
+      display: block;
+    }
+    .lifelog-node-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lifelogClimbAndFlare 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    }
+    .lifelog-flare {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lifelogFlareBurst 4.2s ease-out infinite;
+    }
+    @keyframes lifelogClimbAndFlare {
+      0% {
+        transform: translate(-18px, 16px) scale(0.88);
+      }
+      18% {
+        transform: translate(-9.6px, 8.6px) scale(0.94);
+      }
+      36% {
+        transform: translate(-4.4px, 11.6px) scale(0.96);
+      }
+      72% {
+        transform: translate(0px, 0px) scale(1);
+      }
+      80% {
+        transform: translate(0px, 0px) scale(1.22);
+      }
+      90% {
+        transform: translate(0px, 0px) scale(1.06);
+      }
+      100% {
+        transform: translate(-18px, 16px) scale(0.88);
+      }
+    }
+    @keyframes lifelogFlareBurst {
+      0%, 69% {
+        opacity: 0;
+        transform: scale(0.35);
+      }
+      79% {
+        opacity: 0.95;
+        transform: scale(1.45);
+      }
+      92% {
+        opacity: 0.25;
+        transform: scale(1.85);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lifelog-node-group,
+      .lifelog-flare {
+        animation: none;
+      }
+      .lifelog-flare {
+        opacity: 0.55;
+      }
     }
     .topbar .brand .badge {
       flex-shrink: 0;
@@ -1169,7 +1251,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.121) === */
+    /* === Measurement Trend Deltas (v2.122) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1300,7 +1382,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.121) === */
+    /* === Collapsible Measurement History Blocks (v2.122) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1444,7 +1526,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.121) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.122) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2777,12 +2859,45 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.121</span>
+      <span class="top-status-version">v2.122</span>
     </div>
 
     <header class="topbar">
       <div class="brand">
-        <h1>Дневник тренировок</h1>
+        <span class="lifelog-logo-wrap" aria-hidden="true">
+          <svg class="lifelog-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="llAxisGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#3b82f6" />
+              </linearGradient>
+              <linearGradient id="llLetterGrad" x1="22" y1="16" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="55%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+              <radialGradient id="llFlareGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                <stop offset="35%" stop-color="#bae6fd" stop-opacity="0.9" />
+                <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <!-- Coordinate axis frame (first L) -->
+            <path d="M12 11V53H53" stroke="url(#llAxisGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Inner L monogram -->
+            <path d="M24 18V39H39V33.5H29.8V18H24Z" fill="url(#llLetterGrad)" />
+            <!-- Trend line along which the point climbs -->
+            <path d="M18 42L28.6 32.4L34.8 36.2L47.8 20.2" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Animated node climbing from bottom-left along trend line to top-right -->
+            <g class="lifelog-node-group">
+              <circle class="lifelog-flare" cx="47.8" cy="20.2" r="11.5" fill="url(#llFlareGlow)" />
+              <circle cx="47.8" cy="20.2" r="4.2" fill="#e0f2fe" />
+              <circle cx="47.8" cy="20.2" r="2.2" fill="#ffffff" />
+            </g>
+          </svg>
+        </span>
+        <h1>LifeLog</h1>
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
@@ -3224,7 +3339,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.121 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.122 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3811,7 +3926,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.121';
+    const APP_VERSION = '2.122';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8062,7 +8177,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.121).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.122).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
