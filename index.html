@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.117</title>
+  <title>Дневник тренировок — v2.118</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1169,7 +1169,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.117) === */
+    /* === Measurement Trend Deltas (v2.118) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1300,7 +1300,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.117) === */
+    /* === Collapsible Measurement History Blocks (v2.118) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1444,7 +1444,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.117) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.118) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2417,9 +2417,10 @@
     }
     .workout-date-block {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 5px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin: 8px 0 10px;
     }
     .workout-date-label {
@@ -2427,13 +2428,16 @@
       color: var(--muted);
       line-height: 1.2;
       margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .workout-date-control {
       position: relative;
       display: inline-flex;
       align-items: center;
-      width: 240px;
-      max-width: 100%;
+      flex: 0 0 auto;
+      width: 170px;
+      max-width: 58%;
     }
     .workout-date-control .date-text-input {
       width: 100%;
@@ -2765,7 +2769,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.117</span>
+      <span class="top-status-version">v2.118</span>
     </div>
 
     <header class="topbar">
@@ -2798,17 +2802,19 @@
     <div id="mainGrid" class="main-grid two-col">
       <div style="min-width: 0; max-width: 100%;">
         <section id="tab-workout" class="card">
-          <div class="workout-subtabs" role="tablist" aria-label="Разделы тренировки">
-            <button id="btnWorkoutSubtabToday" type="button" class="workout-subtab-btn active" data-workout-subtab="today" role="tab" aria-selected="true">Тренировка</button>
-            <button id="btnWorkoutSubtabJournal" type="button" class="workout-subtab-btn" data-workout-subtab="journal" role="tab" aria-selected="false">История</button>
-            <button id="btnWorkoutSubtabDynamics" type="button" class="workout-subtab-btn" data-workout-subtab="dynamics" role="tab" aria-selected="false">Графики</button>
+          <div class="meas-subtabs-row">
+            <div class="workout-subtabs meas-subtabs-compact" role="tablist" aria-label="Разделы тренировки">
+              <button id="btnWorkoutSubtabToday" type="button" class="workout-subtab-btn active" data-workout-subtab="today" role="tab" aria-selected="true">Тренировка</button>
+              <button id="btnWorkoutSubtabJournal" type="button" class="workout-subtab-btn" data-workout-subtab="journal" role="tab" aria-selected="false">История</button>
+              <button id="btnWorkoutSubtabDynamics" type="button" class="workout-subtab-btn" data-workout-subtab="dynamics" role="tab" aria-selected="false">Графики</button>
+            </div>
+            <button id="btnReloadWorkout" type="button" class="refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
           </div>
 
           <div id="workoutSubtabToday">
 <div class="exercise-header">
             <div class="row">
               <span id="workoutMeta" class="badge">План не загружен</span>
-              <button id="btnReloadWorkout" type="button" class="refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
             </div>
             <button id="btnOpenStrategyModal" type="button" class="primary small">Настроить</button>
           </div>
@@ -3221,7 +3227,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.117 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.118 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3804,7 +3810,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.117';
+    const APP_VERSION = '2.118';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8055,7 +8061,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.117).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.118).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
