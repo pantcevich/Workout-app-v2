@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.72</title>
+  <title>Дневник тренировок — v2.73</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -361,25 +361,57 @@
 
     .strategy-footer-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
       margin-top: 14px;
     }
 
     .hold-save-group {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
     }
 
     .split-action-group {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .strategy-footer-actions .hold-btn {
+      min-width: 0;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .strategy-footer-actions .split-action-group > button:not(.help-btn) {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .strategy-footer-actions {
+        gap: 6px;
+      }
+      .strategy-footer-actions .hold-btn,
+      .strategy-footer-actions .split-action-group > button:not(.help-btn) {
+        padding: 8px 9px;
+        font-size: 0.8rem;
+      }
+      .strategy-footer-actions .help-btn {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        font-size: 0.78rem;
+      }
     }
 
     .hold-btn {
@@ -1796,7 +1828,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.72</span>
+      <span class="top-status-version">v2.73</span>
     </div>
 
     <header class="topbar">
@@ -1992,7 +2024,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.72 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.73 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2455,7 +2487,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.72';
+    const APP_VERSION = '2.73';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3256,8 +3288,13 @@
       });
     }
 
+    let modalZCounter = 1005;
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (!el) return;
+      modalZCounter += 1;
+      el.style.zIndex = String(modalZCounter);
+      el.classList.remove('hidden');
     }
 
     function closeModal(id) {
@@ -6169,7 +6206,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.72).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.73).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
