@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.100</title>
+  <title>Дневник тренировок — v2.101</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.100) === */
+    /* === Measurement Trend Deltas (v2.101) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1114,18 +1114,22 @@
     .meas-input-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: nowrap;
+      width: 100%;
+      min-width: 0;
     }
-    .meas-input-row .input-with-suffix {
-      flex: 0 1 220px;
-      width: auto;
-      max-width: 220px;
-    }
+    .meas-input-row .input-with-suffix,
     .meas-input-row .date-input-wrap {
-      flex: 0 1 220px;
+      flex: 1 1 auto;
       width: auto;
-      max-width: 220px;
+      max-width: none;
+      min-width: 0;
+    }
+    .meas-input-row .meas-delta-badge {
+      flex-shrink: 0;
+      margin-left: auto;
     }
     .meas-top-toolbar {
       display: flex;
@@ -1163,13 +1167,151 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
+    /* === Collapsible Measurement History Blocks (v2.101) === */
+    .meas-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .meas-day-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .meas-day-box.expanded {
+      border-color: var(--accent);
+    }
+    .meas-day-toggle {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 54px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: none;
+      border-radius: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .meas-day-toggle:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .meas-day-main {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    .meas-day-date-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .meas-day-summary-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .meas-day-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .meas-day-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+    .meas-day-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .meas-day-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .meas-day-chevron {
+      color: var(--accent);
+      font-size: 0.78rem;
+      line-height: 1;
+    }
+    .meas-day-body {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.35);
+    }
+    .meas-day-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .meas-day-metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .meas-day-metric-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .meas-day-metric-val {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .meas-day-metric-val.is-empty {
+      color: #64748b;
+      font-weight: 500;
+    }
     .meas-delta-badge.is-same {
       color: #cbd5e1;
       background: rgba(148, 163, 184, 0.14);
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.100) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.101) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2490,7 +2632,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.100</span>
+      <span class="top-status-version">v2.101</span>
     </div>
 
     <header class="topbar">
@@ -2938,7 +3080,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.100 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.101 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3478,7 +3620,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.100';
+    const APP_VERSION = '2.101';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7726,7 +7868,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.100).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.101).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8538,6 +8680,8 @@
       return { text: `${formatted} ${unit}`, empty: false };
     }
 
+    const expandedMeasurementDayKeys = new Set();
+
     function renderMeasurementsHistory(rows) {
       const container = document.getElementById('measurementsHistoryContainer');
       const badge = document.getElementById('measurementsCountBadge');
@@ -8551,50 +8695,115 @@
         return;
       }
 
-      const columns = [
-        { title: 'Дата', key: 'дата', unit: '', stickyCol: true },
-        { title: 'Рост', key: 'Рост', unit: 'см' },
-        { title: 'Вес', key: 'вес', unit: 'кг' },
-        { title: 'Талия', key: 'обхват талии по пупку', unit: 'см' },
-        { title: 'Грудь', key: 'обхват груди', unit: 'см' },
-        { title: 'Бедро', key: 'обхват бедра', unit: 'см' },
-        { title: 'Таз', key: 'обхват таза', unit: 'см' },
-        { title: 'Шея', key: 'обхват шеи', unit: 'см' },
-        { title: 'Бицепс', key: 'обхват плеча (бицепс)', unit: 'см' },
-        { title: 'Скл. живот', key: 'складка на животе', unit: 'мм' },
-        { title: 'Скл. подвзд.', key: 'складка на подвздошной', unit: 'мм' },
-        { title: 'Скл. грудь', key: 'складка на груди', unit: 'мм' },
-        { title: 'Скл. бедро', key: 'складка на бедре', unit: 'мм' },
-        { title: 'Скл. трицепс', key: 'складка на трицепсе', unit: 'мм' },
-        { title: '% жира', key: 'примерный процент жира', unit: '%' }
+      const metricFields = [
+        { label: 'Рост', key: 'Рост', unit: 'см' },
+        { label: 'Вес', key: 'вес', unit: 'кг' },
+        { label: 'Талия по пупку', key: 'обхват талии по пупку', unit: 'см' },
+        { label: 'Грудь', key: 'обхват груди', unit: 'см' },
+        { label: 'Бедро', key: 'обхват бедра', unit: 'см' },
+        { label: 'Таз', key: 'обхват таза', unit: 'см' },
+        { label: 'Шея', key: 'обхват шеи', unit: 'см' },
+        { label: 'Плечо (бицепс)', key: 'обхват плеча (бицепс)', unit: 'см' },
+        { label: 'Складка на животе', key: 'складка на животе', unit: 'мм' },
+        { label: 'Складка на подвздошной', key: 'складка на подвздошной', unit: 'мм' },
+        { label: 'Складка на груди', key: 'складка на груди', unit: 'мм' },
+        { label: 'Складка на бедре', key: 'складка на бедре', unit: 'мм' },
+        { label: 'Складка на трицепсе', key: 'складка на трицепсе', unit: 'мм' },
+        { label: 'Примерный % жира', key: 'примерный процент жира', unit: '%' }
       ];
 
-      const thHtml = columns.map(col => {
-        const cls = col.stickyCol ? 'meas-vth meas-sticky-col' : 'meas-vth';
-        return `<th class="${cls}" title="${escapeHtml(col.key)}"><span class="meas-vth-inner">${escapeHtml(col.title)}</span></th>`;
-      }).join('');
+      container.innerHTML = '';
+      const listWrap = document.createElement('div');
+      listWrap.className = 'meas-history-list';
 
-      const htmlRows = list.map(r => {
-        const tds = columns.map(col => {
-          if (col.stickyCol) {
-            const dText = String(r[col.key] || '—').trim() || '—';
-            return `<td class="meas-sticky-col">${escapeHtml(dText)}</td>`;
-          }
-          const formatted = formatMeasurementCellWithUnit(r[col.key], col.unit);
-          const cls = formatted.empty ? 'meas-val-unit meas-val-empty' : 'meas-val-unit';
-          return `<td class="${cls}">${escapeHtml(formatted.text)}</td>`;
+      list.forEach((row, idx) => {
+        const dateStr = String(row['дата'] || '').trim() || `Запись ${idx + 1}`;
+        const dayKey = `${dateStr}__${idx}`;
+        const isExpanded = expandedMeasurementDayKeys.has(dayKey);
+        const weekday = typeof getRuWeekdayLabel === 'function' ? getRuWeekdayLabel(dateStr) : '';
+
+        const weightFmt = formatMeasurementCellWithUnit(row['вес'], 'кг');
+        const waistFmt = formatMeasurementCellWithUnit(row['обхват талии по пупку'], 'см');
+        const fatFmt = formatMeasurementCellWithUnit(row['примерный процент жира'], '%');
+
+        const pillsHtml = [
+          !weightFmt.empty ? `<span class="meas-day-pill">Вес: ${escapeHtml(weightFmt.text)}</span>` : '',
+          !waistFmt.empty ? `<span class="meas-day-pill">Талия: ${escapeHtml(waistFmt.text)}</span>` : '',
+          !fatFmt.empty ? `<span class="meas-day-pill">% жира: ${escapeHtml(fatFmt.text)}</span>` : ''
+        ].filter(Boolean).join('');
+
+        const filledCount = metricFields.reduce((acc, f) => {
+          const fmt = formatMeasurementCellWithUnit(row[f.key], f.unit);
+          return acc + (fmt.empty ? 0 : 1);
+        }, 0);
+
+        const boxEl = document.createElement('div');
+        boxEl.className = 'meas-day-box' + (isExpanded ? ' expanded' : '');
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'meas-day-toggle';
+        toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+
+        const weekdayHtml = weekday
+          ? `<span style="color: var(--muted); font-weight: 500;">(${escapeHtml(weekday)})</span>`
+          : '';
+
+        toggleBtn.innerHTML = `
+          <div class="meas-day-main">
+            <div class="meas-day-date-group">
+              <span>${escapeHtml(dateStr)}</span>
+              ${weekdayHtml}
+            </div>
+            <div class="meas-day-summary-pills">${pillsHtml}</div>
+          </div>
+          <div class="meas-day-bottom">
+            <span class="meas-day-meta">Показателей заполнено: <strong>${filledCount}</strong> из ${metricFields.length}</span>
+            <span class="meas-day-right">
+              <span>${isExpanded ? 'Скрыть' : 'Открыть'}</span>
+              <span class="meas-day-chevron">${isExpanded ? '▲' : '▼'}</span>
+            </span>
+          </div>
+        `;
+
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'meas-day-body' + (isExpanded ? '' : ' hidden');
+
+        const metricsHtml = metricFields.map(f => {
+          const fmt = formatMeasurementCellWithUnit(row[f.key], f.unit);
+          const valCls = fmt.empty ? 'meas-day-metric-val is-empty' : 'meas-day-metric-val';
+          return `
+            <div class="meas-day-metric-item">
+              <span class="meas-day-metric-label">${escapeHtml(f.label)}</span>
+              <span class="${valCls}">${escapeHtml(fmt.text)}</span>
+            </div>
+          `;
         }).join('');
-        return `<tr>${tds}</tr>`;
-      }).join('');
 
-      container.innerHTML = `
-        <div class="measurements-table-wrap">
-          <table class="measurements-table">
-            <thead><tr>${thHtml}</tr></thead>
-            <tbody>${htmlRows}</tbody>
-          </table>
-        </div>
-      `;
+        bodyEl.innerHTML = `<div class="meas-day-metrics-grid">${metricsHtml}</div>`;
+
+        toggleBtn.addEventListener('click', () => {
+          const nowExpanded = !expandedMeasurementDayKeys.has(dayKey);
+          if (nowExpanded) {
+            expandedMeasurementDayKeys.add(dayKey);
+          } else {
+            expandedMeasurementDayKeys.delete(dayKey);
+          }
+          boxEl.classList.toggle('expanded', nowExpanded);
+          toggleBtn.setAttribute('aria-expanded', nowExpanded ? 'true' : 'false');
+          bodyEl.classList.toggle('hidden', !nowExpanded);
+          const rightLabel = toggleBtn.querySelector('.meas-day-right span:first-child');
+          const chevron = toggleBtn.querySelector('.meas-day-chevron');
+          if (rightLabel) rightLabel.textContent = nowExpanded ? 'Скрыть' : 'Открыть';
+          if (chevron) chevron.textContent = nowExpanded ? '▲' : '▼';
+        });
+
+        boxEl.appendChild(toggleBtn);
+        boxEl.appendChild(bodyEl);
+        listWrap.appendChild(boxEl);
+      });
+
+      container.appendChild(listWrap);
     }
 
     function setMeasurementsFullscreenState(enabled) {
