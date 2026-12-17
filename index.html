@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.74</title>
+  <title>Дневник тренировок — v2.75</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1135,6 +1135,74 @@
       color: var(--muted);
     }
 
+    .measurements-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .measurements-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 460px) {
+      .measurements-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .measurement-calc-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .measurement-calc-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      user-select: text;
+    }
+
+    .measurements-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .measurements-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .measurements-table th,
+    .measurements-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .measurements-table th {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .measurements-table tr:last-child td {
+      border-bottom: none;
+    }
+
     .birth-age-row {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
@@ -1861,7 +1929,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.74</span>
+      <span class="top-status-version">v2.75</span>
     </div>
 
     <header class="topbar">
@@ -2053,17 +2121,106 @@
 
         <section id="tab-measurements" class="card hidden">
           <div class="exercise-header">
-            <h2 style="margin: 0;">Замеры</h2>
-            <span class="badge">В разработке</span>
+            <div class="row">
+              <h2 style="margin: 0;">Замеры</h2>
+              <span id="measurementsCountBadge" class="badge">Записей: 0</span>
+            </div>
+            <button id="btnReloadMeasurements" type="button" class="refresh-icon-btn" title="Обновить замеры" aria-label="Обновить замеры">
+              <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                <polyline points="21 3 21 9 15 9"></polyline>
+              </svg>
+            </button>
           </div>
-          <p class="muted" style="margin: 8px 0 0 0;">Раздел для учёта антропометрических замеров тела и динамики.</p>
+
+          <div class="sub-card">
+            <h3 style="margin-top: 0;">Новый замер</h3>
+            <div class="measurements-grid">
+              <label>
+                дата
+                <input id="measDate" type="text" placeholder="ДД.ММ.ГГГГ" />
+              </label>
+              <label>
+                Рост (см)
+                <input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" />
+              </label>
+              <label>
+                вес (кг)
+                <input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" />
+              </label>
+
+              <label>
+                обхват талии по пупку (см)
+                <input id="measWaist" type="number" step="0.1" min="0" max="250" />
+              </label>
+              <label>
+                обхват груди (см)
+                <input id="measChest" type="number" step="0.1" min="0" max="250" />
+              </label>
+              <label>
+                обхват бедра (см)
+                <input id="measThigh" type="number" step="0.1" min="0" max="250" />
+              </label>
+              <label>
+                обхват таза (см)
+                <input id="measHips" type="number" step="0.1" min="0" max="250" />
+              </label>
+              <label>
+                обхват шеи (см)
+                <input id="measNeck" type="number" step="0.1" min="0" max="150" />
+              </label>
+              <label>
+                обхват плеча (бицепс) (см)
+                <input id="measBicep" type="number" step="0.1" min="0" max="150" />
+              </label>
+
+              <label>
+                складка на животе (мм)
+                <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" />
+              </label>
+              <label>
+                складка на подвздошной (мм)
+                <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" />
+              </label>
+              <label>
+                складка на груди (мм)
+                <input id="measFoldChest" type="number" step="0.1" min="0" max="200" />
+              </label>
+              <label>
+                складка на бедре (мм)
+                <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" />
+              </label>
+              <label>
+                складка на трицепсе (мм)
+                <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" />
+              </label>
+            </div>
+
+            <div class="measurement-calc-box" aria-live="polite">
+              <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</div>
+                <div class="muted" style="font-size: 0.78rem;">Расчётное значение (только просмотр, без редактирования)</div>
+              </div>
+              <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
+            </div>
+
+            <div class="row" style="margin-top: 12px;">
+              <button id="btnSaveMeasurement" type="button" class="primary">Сохранить замер</button>
+              <button id="btnClearMeasurementForm" type="button" class="small">Очистить</button>
+            </div>
+          </div>
+
+          <div class="sub-card" style="margin-top: 14px;">
+            <h3 style="margin-top: 0;">История замеров</h3>
+            <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
+          </div>
         </section>
       </div>
 
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.74 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.75 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2526,7 +2683,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.74';
+    const APP_VERSION = '2.75';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6011,6 +6168,11 @@
           } else if (currentAnalyticsPayload) {
             renderWorkoutJournal(currentAnalyticsPayload);
           }
+        } else if (tab === 'measurements') {
+          prefillMeasurementsDefaultsFromProfile();
+          if (isLoggedIn()) {
+            loadMeasurements();
+          }
         }
       });
     });
@@ -6245,7 +6407,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.74).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.75).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6602,6 +6764,264 @@
           openModal('strategyModal');
         });
       }
+    })();
+
+  
+    // === РАЗДЕЛ «ЗАМЕРЫ» ===
+    let measurementsHistoryRows = [];
+
+    function parseNumInput(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const raw = String(el.value || '').trim().replace(',', '.');
+      if (raw === '') return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function getUserAgeYears() {
+      const bStr = (document.getElementById('profBirthDate') && document.getElementById('profBirthDate').value) || '';
+      const clean = formatBirthDateFromSheet(bStr);
+      const m = clean.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) return 43;
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      if ((now.getMonth() + 1) < mo || ((now.getMonth() + 1) === mo && now.getDate() < d)) age -= 1;
+      return (age > 0 && age < 130) ? age : 43;
+    }
+
+    function getUserGenderKey() {
+      const sel = document.getElementById('profGender');
+      const v = sel ? String(sel.value || '').toLowerCase() : '';
+      return (v.includes('жен') || v.startsWith('ж') || v.includes('fem')) ? 'female' : 'male';
+    }
+
+    function calculateEstimatedBodyFat() {
+      const gender = getUserGenderKey();
+      const age = getUserAgeYears();
+
+      const folds = [
+        parseNumInput('measFoldChest'),
+        parseNumInput('measFoldAbdomen'),
+        parseNumInput('measFoldThigh'),
+        parseNumInput('measFoldTricep'),
+        parseNumInput('measFoldSuprailiac')
+      ].filter(v => v !== null && v > 0);
+
+      const fChest = parseNumInput('measFoldChest');
+      const fAbd = parseNumInput('measFoldAbdomen');
+      const fThigh = parseNumInput('measFoldThigh');
+      const fTri = parseNumInput('measFoldTricep');
+      const fSup = parseNumInput('measFoldSuprailiac');
+
+      if (gender === 'male' && fChest !== null && fAbd !== null && fThigh !== null && (fChest + fAbd + fThigh) > 0) {
+        const s = fChest + fAbd + fThigh;
+        const bodyDensity = 1.10938 - (0.0008267 * s) + (0.0000016 * s * s) - (0.0002574 * age);
+        if (bodyDensity > 0.5) {
+          const pct = (495 / bodyDensity) - 450;
+          return Math.max(2, Math.min(60, Number(pct.toFixed(1))));
+        }
+      }
+
+      if (gender === 'female' && fTri !== null && fSup !== null && fThigh !== null && (fTri + fSup + fThigh) > 0) {
+        const s = fTri + fSup + fThigh;
+        const bodyDensity = 1.0994921 - (0.0009929 * s) + (0.0000023 * s * s) - (0.0001392 * age);
+        if (bodyDensity > 0.5) {
+          const pct = (495 / bodyDensity) - 450;
+          return Math.max(5, Math.min(65, Number(pct.toFixed(1))));
+        }
+      }
+
+      if (folds.length >= 2) {
+        const sumF = folds.reduce((a, b) => a + b, 0);
+        const avgF = sumF / folds.length;
+        const est = gender === 'female'
+          ? (8.5 + avgF * 0.72 + age * 0.03)
+          : (6.2 + avgF * 0.68 + age * 0.03);
+        return Math.max(3, Math.min(60, Number(est.toFixed(1))));
+      }
+
+      const waist = parseNumInput('measWaist');
+      const neck = parseNumInput('measNeck');
+      const height = parseNumInput('measHeight') || parseNumInput('profHeight');
+      const hips = parseNumInput('measHips');
+
+      if (waist !== null && neck !== null && height !== null && height > 0) {
+        if (gender === 'male' && (waist - neck) > 0) {
+          const pct = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+          return Math.max(2, Math.min(60, Number(pct.toFixed(1))));
+        }
+        if (gender === 'female' && hips !== null && (waist + hips - neck) > 0) {
+          const pct = 163.205 * Math.log10(waist + hips - neck) - 97.684 * Math.log10(height) - 78.387;
+          return Math.max(5, Math.min(65, Number(pct.toFixed(1))));
+        }
+      }
+
+      return null;
+    }
+
+    function updateEstimatedBodyFatDisplay() {
+      const disp = document.getElementById('measEstimatedFatDisplay');
+      if (!disp) return;
+      const pct = calculateEstimatedBodyFat();
+      disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
+    }
+
+    function prefillMeasurementsDefaultsFromProfile() {
+      const dateEl = document.getElementById('measDate');
+      if (dateEl && !dateEl.value.trim()) {
+        const now = new Date();
+        dateEl.value = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
+      }
+      const hEl = document.getElementById('measHeight');
+      const profH = document.getElementById('profHeight');
+      if (hEl && !hEl.value.trim() && profH && profH.value.trim()) {
+        hEl.value = profH.value.trim();
+      }
+      const wEl = document.getElementById('measWeight');
+      const profW = document.getElementById('profWeight');
+      if (wEl && !wEl.value.trim() && profW && profW.value.trim()) {
+        wEl.value = profW.value.trim();
+      }
+      updateEstimatedBodyFatDisplay();
+    }
+
+    function renderMeasurementsHistory(rows) {
+      const container = document.getElementById('measurementsHistoryContainer');
+      const badge = document.getElementById('measurementsCountBadge');
+      const list = Array.isArray(rows) ? rows : [];
+      if (badge) badge.textContent = `Записей: ${list.length}`;
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="muted">Записей на листе «Замеры» пока нет.</div>';
+        return;
+      }
+
+      const headers = [
+        'дата', 'Рост', 'вес', 'талия (пупок)', 'грудь', 'бедро', 'таз', 'шея', 'бицепс',
+        'живот', 'подвздошная', 'складка грудь', 'складка бедро', 'трицепс', 'примерный % жира'
+      ];
+
+      const htmlRows = list.map(r => {
+        const cells = [
+          r['дата'] || '',
+          r['Рост'] ?? '',
+          r['вес'] ?? '',
+          r['обхват талии по пупку'] ?? '',
+          r['обхват груди'] ?? '',
+          r['обхват бедра'] ?? '',
+          r['обхват таза'] ?? '',
+          r['обхват шеи'] ?? '',
+          r['обхват плеча (бицепс)'] ?? '',
+          r['складка на животе'] ?? '',
+          r['складка на подвздошной'] ?? '',
+          r['складка на груди'] ?? '',
+          r['складка на бедре'] ?? '',
+          r['складка на трицепсе'] ?? '',
+          r['примерный процент жира'] ?? ''
+        ];
+        return `<tr>${cells.map(c => `<td>${escapeHtml(String(c))}</td>`).join('')}</tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="measurements-table-wrap">
+          <table class="measurements-table">
+            <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function loadMeasurements() {
+      if (!isLoggedIn()) {
+        renderMeasurementsHistory([]);
+        return;
+      }
+      setRefreshButtonBusy('btnReloadMeasurements', true);
+      try {
+        const res = await callApi('getMeasurements', {});
+        measurementsHistoryRows = Array.isArray(res.rows) ? res.rows : [];
+        renderMeasurementsHistory(measurementsHistoryRows);
+        logMsg(`Загружено замеров: ${measurementsHistoryRows.length}.`);
+      } catch (err) {
+        logMsg('Ошибка загрузки замеров: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnReloadMeasurements', false);
+      }
+    }
+
+    async function saveMeasurement() {
+      if (!isLoggedIn()) {
+        logMsg('Сначала выполните вход в профиль.');
+        return;
+      }
+      const dateStr = formatBirthDateFromSheet((document.getElementById('measDate') || {}).value || '');
+      const estFat = calculateEstimatedBodyFat();
+
+      const payloadRow = {
+        'дата': dateStr,
+        'Рост': parseNumInput('measHeight') ?? '',
+        'вес': parseNumInput('measWeight') ?? '',
+        'обхват талии по пупку': parseNumInput('measWaist') ?? '',
+        'обхват груди': parseNumInput('measChest') ?? '',
+        'обхват бедра': parseNumInput('measThigh') ?? '',
+        'обхват таза': parseNumInput('measHips') ?? '',
+        'обхват шеи': parseNumInput('measNeck') ?? '',
+        'обхват плеча (бицепс)': parseNumInput('measBicep') ?? '',
+        'складка на животе': parseNumInput('measFoldAbdomen') ?? '',
+        'складка на подвздошной': parseNumInput('measFoldSuprailiac') ?? '',
+        'складка на груди': parseNumInput('measFoldChest') ?? '',
+        'складка на бедре': parseNumInput('measFoldThigh') ?? '',
+        'складка на трицепсе': parseNumInput('measFoldTricep') ?? '',
+        'примерный процент жира': estFat !== null ? estFat : ''
+      };
+
+      try {
+        await callApi('saveMeasurement', { row: payloadRow });
+        logMsg('Замер сохранён в лист «Замеры».');
+        await loadMeasurements();
+      } catch (err) {
+        logMsg('Ошибка сохранения замера: ' + err.message);
+      }
+    }
+
+    (function initMeasurementsUi() {
+      const inputIds = [
+        'measHeight', 'measWeight', 'measWaist', 'measChest', 'measThigh',
+        'measHips', 'measNeck', 'measBicep', 'measFoldAbdomen', 'measFoldSuprailiac',
+        'measFoldChest', 'measFoldThigh', 'measFoldTricep'
+      ];
+      inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateEstimatedBodyFatDisplay);
+          el.addEventListener('change', updateEstimatedBodyFatDisplay);
+        }
+      });
+
+      const btnSave = document.getElementById('btnSaveMeasurement');
+      if (btnSave) btnSave.addEventListener('click', saveMeasurement);
+
+      const btnReload = document.getElementById('btnReloadMeasurements');
+      if (btnReload) btnReload.addEventListener('click', loadMeasurements);
+
+      const btnClear = document.getElementById('btnClearMeasurementForm');
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
+          ['measWaist', 'measChest', 'measThigh', 'measHips', 'measNeck', 'measBicep',
+           'measFoldAbdomen', 'measFoldSuprailiac', 'measFoldChest', 'measFoldThigh', 'measFoldTricep']
+            .forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.value = '';
+            });
+          updateEstimatedBodyFatDisplay();
+        });
+      }
+
+      prefillMeasurementsDefaultsFromProfile();
     })();
 
   </script>

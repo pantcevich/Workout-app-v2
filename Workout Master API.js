@@ -1,11 +1,12 @@
-const APP_VERSION = '2.74';
+const APP_VERSION = '2.75';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
   SERVICE_SHEET_NAME: 'Служебный',
   USER_PROFILE_SHEET_NAME: 'Пользователь',
   STRATEGY_SHEET_NAME: 'стратегия',
-  WORKOUTS_SHEET_NAME: 'данные тренировок'
+  WORKOUTS_SHEET_NAME: 'данные тренировок',
+  MEASUREMENTS_SHEET_NAME: 'Замеры'
 };
 
 const USER_REGISTRY_HEADERS = [
@@ -96,6 +97,14 @@ function handleRequest(e, method) {
       }
       case 'saveWorkout': {
         const data = handleSaveWorkout(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'getMeasurements': {
+        const data = handleGetMeasurements(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'saveMeasurement': {
+        const data = handleSaveMeasurement(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       default:
@@ -1288,4 +1297,77 @@ function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+function getMeasurementsSheetFlexible(userSpreadsheet) {
+  return (
+    userSpreadsheet.getSheetByName(CONFIG.MEASUREMENTS_SHEET_NAME) ||
+    userSpreadsheet.getSheetByName('замеры') ||
+    null
+  );
+}
+
+function handleGetMeasurements(userSpreadsheet, params, auth) {
+  const sheet = getMeasurementsSheetFlexible(userSpreadsheet);
+  if (!sheet) {
+    throw new Error('Лист "' + CONFIG.MEASUREMENTS_SHEET_NAME + '" не найден');
+  }
+  const lastRow = sheet.getLastRow();
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  if (lastRow < 2) {
+    return { user: auth.username, rows: [] };
+  }
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  const rawRows = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  const rows = [];
+
+  rawRows.forEach(r => {
+    const obj = {};
+    let hasAny = false;
+    headers.forEach((h, idx) => {
+      if (!h) return;
+      let val = r[idx];
+      if (normalizeHeader(h) === 'дата') {
+        val = formatDateRu(val);
+      } else if (val !== '' && val !== null && val !== undefined) {
+        val = String(val).trim();
+      } else {
+        val = '';
+      }
+      if (val !== '') hasAny = true;
+      obj[h] = val;
+    });
+    if (hasAny) rows.push(obj);
+  });
+
+  return { user: auth.username, rows };
+}
+
+function handleSaveMeasurement(userSpreadsheet, params, auth) {
+  const sheet = getMeasurementsSheetFlexible(userSpreadsheet);
+  if (!sheet) {
+    throw new Error('Лист "' + CONFIG.MEASUREMENTS_SHEET_NAME + '" не найден');
+  }
+  const item = (params && params.row && typeof params.row === 'object') ? params.row : params;
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  const normHeaderMap = {};
+  headers.forEach(h => {
+    if (h) normHeaderMap[normalizeHeader(h)] = true;
+  });
+
+  const rowValues = headers.map(h => {
+    if (!h) return '';
+    return resolveHeaderValue(item, h, normHeaderMap);
+  });
+
+  const nextRow = sheet.getLastRow() + 1;
+  if (nextRow > sheet.getMaxRows()) {
+    sheet.insertRowAfter(sheet.getMaxRows());
+  }
+  sheet.getRange(nextRow, 1, 1, rowValues.length).setValues([rowValues]);
+  SpreadsheetApp.flush();
+
+  return { user: auth.username, saved: true, rowIndex: nextRow };
 }
