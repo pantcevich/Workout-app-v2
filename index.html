@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.91</title>
+  <title>Дневник тренировок — v2.92</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.91) === */
+    /* === Measurement Trend Deltas (v2.92) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1143,7 +1143,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.91) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.92) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -1938,10 +1938,11 @@
     .journal-session-toggle {
       width: 100%;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 12px;
-      min-height: 44px;
+      gap: 6px;
+      min-height: 54px;
       padding: 10px 14px;
       background: rgba(15, 23, 42, 0.65);
       border: none;
@@ -1953,16 +1954,30 @@
     }
     .journal-session-main {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 8px 12px;
-      flex: 1 1 auto;
+      gap: 8px;
+      width: 100%;
       min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .journal-session-main::-webkit-scrollbar {
+      display: none;
     }
     .journal-session-main > span {
       display: inline-flex;
       align-items: center;
       line-height: 1.25;
+      flex-shrink: 0;
+    }
+    .journal-session-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
     .journal-session-meta {
       font-size: 0.82rem;
@@ -1978,7 +1993,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 6px;
+      margin-left: auto;
       flex-shrink: 0;
       font-size: 0.82rem;
       color: var(--muted);
@@ -2419,7 +2435,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.91</span>
+      <span class="top-status-version">v2.92</span>
     </div>
 
     <header class="topbar">
@@ -2834,7 +2850,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.91 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.92 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3374,7 +3390,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.91';
+    const APP_VERSION = '2.92';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6190,11 +6206,13 @@
           <div class="journal-session-main">
             <span class="journal-date-cell">${escapeHtml(sess.factDate)}</span>${weekdayPart}
             <span class="journal-workout-pill">${escapeHtml(sess.workout)}</span>
-            ${planDatePart}
           </div>
-          <div class="journal-session-right">
-            <span>Упражнений: ${sess.items.length} • ${isExpanded ? 'Скрыть' : 'Открыть'}</span>
-            <span class="journal-session-chevron">${isExpanded ? '▲' : '▼'}</span>
+          <div class="journal-session-bottom">
+            ${planDatePart || '<span></span>'}
+            <div class="journal-session-right">
+              <span>Упражнений: ${sess.items.length} • ${isExpanded ? 'Скрыть' : 'Открыть'}</span>
+              <span class="journal-session-chevron">${isExpanded ? '▲' : '▼'}</span>
+            </div>
           </div>
         `;
 
@@ -7520,7 +7538,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.91).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.92).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
