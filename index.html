@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.70</title>
+  <title>Дневник тренировок — v2.71</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1061,6 +1061,118 @@
       font-size: 13px;
       font-weight: 600;
     }
+    .profile-select {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .profile-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .birth-picker-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .birth-picker-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .birth-picker-trigger .placeholder {
+      color: var(--muted);
+    }
+
+    .birth-drum-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-top: 10px;
+    }
+
+    .birth-drum-col {
+      position: relative;
+      height: 156px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 60px 0;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(31, 42, 61, 0.8);
+    }
+
+    .birth-drum-col::-webkit-scrollbar {
+      display: none;
+    }
+
+    .birth-drum-center-band {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 50%;
+      height: 36px;
+      transform: translateY(-50%);
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .birth-drum-item {
+      height: 36px;
+      line-height: 36px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      scroll-snap-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.12s ease, transform 0.12s ease;
+    }
+
+    .birth-drum-item.active {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .birth-drum-preview {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     .analytics-legend {
       display: flex;
       flex-wrap: wrap;
@@ -1684,7 +1796,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.70</span>
+      <span class="top-status-version">v2.71</span>
     </div>
 
     <header class="topbar">
@@ -1817,6 +1929,22 @@
                 Вес (кг)
                 <input id="profWeight" type="number" step="0.1" />
               </label>
+              <label>
+                Пол
+                <select id="profGender" class="profile-select">
+                  <option value="">Не выбран</option>
+                  <option value="М">Мужской (М)</option>
+                  <option value="Ж">Женский (Ж)</option>
+                </select>
+              </label>
+              <label>
+                Дата рождения
+                <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
+                  <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+                <input id="profBirthDate" type="hidden" value="" />
+              </label>
               <label style="grid-column: 1 / -1;">
                 Заметки
                 <input id="profNotes" type="text" />
@@ -1903,7 +2031,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.70 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.71 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2272,6 +2400,29 @@
     </div>
   </div>
 
+  <!-- Модальное окно: выбор даты рождения прокруткой -->
+  <div id="birthDateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="birthDateModalTitle">
+    <div class="modal-window" style="max-width: 390px;">
+      <div class="modal-header">
+        <h3 id="birthDateModalTitle">Дата рождения</h3>
+        <button type="button" class="small" data-close-modal="birthDateModal">Закрыть</button>
+      </div>
+      <div style="position: relative;">
+        <div class="birth-drum-box">
+          <div class="birth-drum-center-band" aria-hidden="true"></div>
+          <div id="drumDayCol" class="birth-drum-col" aria-label="День"></div>
+          <div id="drumMonthCol" class="birth-drum-col" aria-label="Месяц"></div>
+          <div id="drumYearCol" class="birth-drum-col" aria-label="Год"></div>
+        </div>
+      </div>
+      <div id="birthDrumPreview" class="birth-drum-preview">09.03.1983</div>
+      <div class="modal-footer">
+        <button id="btnClearBirthDate" type="button" class="secondary small">Очистить</button>
+        <button id="btnConfirmBirthDate" type="button" class="primary">Применить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно: подтверждение действия удержанием -->
   <div id="actionConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle">
     <div class="modal-window" style="max-width: 440px;">
@@ -2290,7 +2441,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.70';
+    const APP_VERSION = '2.71';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5189,6 +5340,8 @@
         }
         document.getElementById('profHeight').value = p['Рост'] || p['рост'] || '';
         document.getElementById('profWeight').value = p['Вес'] || p['вес'] || '';
+        setProfileGenderValue(p['пол'] || p['Пол'] || '');
+        setProfileBirthDateValue(formatBirthDateFromSheet(p['дата рождения'] || p['Дата рождения'] || ''));
         document.getElementById('profNotes').value = p['notes'] || '';
         if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
           applyServerStrategyState(res.strategy);
@@ -5211,6 +5364,8 @@
         const profileObj = {
           'Рост': document.getElementById('profHeight').value,
           'Вес': document.getElementById('profWeight').value,
+          'пол': document.getElementById('profGender').value,
+          'дата рождения': document.getElementById('profBirthDate').value,
           'notes': document.getElementById('profNotes').value
         };
         await callApi('updateProfile', { profile: profileObj });
@@ -6000,7 +6155,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.70).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.71).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6039,6 +6194,260 @@
       window.addEventListener('load', updateTabsScrollUI);
       requestAnimationFrame(updateTabsScrollUI);
       setTimeout(updateTabsScrollUI, 150);
+    })();
+
+  
+    // Выбор даты рождения прокруткой (ДД.ММ.ГГГГ) в цветовой схеме приложения
+    const DRUM_ITEM_HEIGHT = 36;
+    const MONTHS_RU = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const BIRTH_MIN_YEAR = 1930;
+    const BIRTH_MAX_YEAR = new Date().getFullYear();
+    let drumDraftState = { day: 9, month: 3, year: 1983 };
+    let drumScrollTimers = {};
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function getDaysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function normalizeGenderInput(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (!s) return '';
+      if (s === 'м' || s === 'муж' || s === 'мужской' || s === 'male' || s === 'm') return 'М';
+      if (s === 'ж' || s === 'жен' || s === 'женский' || s === 'female' || s === 'f') return 'Ж';
+      return String(raw).trim();
+    }
+
+    function setProfileGenderValue(raw) {
+      const sel = document.getElementById('profGender');
+      if (!sel) return;
+      const norm = normalizeGenderInput(raw);
+      if (norm && !Array.from(sel.options).some(o => o.value === norm)) {
+        const opt = document.createElement('option');
+        opt.value = norm;
+        opt.textContent = norm;
+        sel.appendChild(opt);
+      }
+      sel.value = norm;
+    }
+
+    function formatBirthDateFromSheet(val) {
+      if (!val) return '';
+      if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+        return `${pad2(val.getDate())}.${pad2(val.getMonth() + 1)}.${val.getFullYear()}`;
+      }
+      const str = String(val).trim();
+      let m = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (m) {
+        return `${pad2(Number(m[1]))}.${pad2(Number(m[2]))}.${Number(m[3])}`;
+      }
+      m = str.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+      if (m) {
+        return `${pad2(Number(m[3]))}.${pad2(Number(m[2]))}.${Number(m[1])}`;
+      }
+      return str;
+    }
+
+    function parseBirthDateParts(str) {
+      const clean = formatBirthDateFromSheet(str);
+      const m = clean.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) return { day: 9, month: 3, year: 1983 };
+      const year = Math.min(BIRTH_MAX_YEAR, Math.max(BIRTH_MIN_YEAR, Number(m[3])));
+      const month = Math.min(12, Math.max(1, Number(m[2])));
+      const maxD = getDaysInMonth(year, month);
+      const day = Math.min(maxD, Math.max(1, Number(m[1])));
+      return { day, month, year };
+    }
+
+    function setProfileBirthDateValue(str) {
+      const clean = formatBirthDateFromSheet(str);
+      const hidden = document.getElementById('profBirthDate');
+      const disp = document.getElementById('profBirthDateDisplay');
+      if (hidden) hidden.value = clean;
+      if (disp) {
+        if (clean) {
+          disp.textContent = clean;
+          disp.classList.remove('placeholder');
+        } else {
+          disp.textContent = 'ДД.ММ.ГГГГ';
+          disp.classList.add('placeholder');
+        }
+      }
+    }
+
+    function updateBirthDrumPreview() {
+      const preview = document.getElementById('birthDrumPreview');
+      if (!preview) return;
+      preview.textContent = `${pad2(drumDraftState.day)}.${pad2(drumDraftState.month)}.${drumDraftState.year}`;
+    }
+
+    function highlightDrumColumn(colEl, selectedValue) {
+      if (!colEl) return;
+      colEl.querySelectorAll('.birth-drum-item').forEach(item => {
+        item.classList.toggle('active', Number(item.dataset.val) === Number(selectedValue));
+      });
+    }
+
+    function populateBirthDrumColumns(smooth) {
+      const dayCol = document.getElementById('drumDayCol');
+      const monthCol = document.getElementById('drumMonthCol');
+      const yearCol = document.getElementById('drumYearCol');
+      if (!dayCol || !monthCol || !yearCol) return;
+
+      const maxDays = getDaysInMonth(drumDraftState.year, drumDraftState.month);
+      if (drumDraftState.day > maxDays) {
+        drumDraftState.day = maxDays;
+      }
+
+      dayCol.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const el = document.createElement('div');
+        el.className = 'birth-drum-item';
+        el.dataset.val = String(d);
+        el.textContent = pad2(d);
+        el.addEventListener('click', () => {
+          drumDraftState.day = d;
+          dayCol.scrollTo({ top: (d - 1) * DRUM_ITEM_HEIGHT, behavior: 'smooth' });
+          highlightDrumColumn(dayCol, d);
+          updateBirthDrumPreview();
+        });
+        dayCol.appendChild(el);
+      }
+
+      if (!monthCol.dataset.ready) {
+        monthCol.innerHTML = '';
+        for (let m = 1; m <= 12; m++) {
+          const el = document.createElement('div');
+          el.className = 'birth-drum-item';
+          el.dataset.val = String(m);
+          el.textContent = MONTHS_RU[m - 1];
+          el.addEventListener('click', () => {
+            drumDraftState.month = m;
+            monthCol.scrollTo({ top: (m - 1) * DRUM_ITEM_HEIGHT, behavior: 'smooth' });
+            highlightDrumColumn(monthCol, m);
+            populateBirthDrumColumns(true);
+            updateBirthDrumPreview();
+          });
+          monthCol.appendChild(el);
+        }
+        monthCol.dataset.ready = '1';
+      }
+
+      if (!yearCol.dataset.ready) {
+        yearCol.innerHTML = '';
+        for (let y = BIRTH_MIN_YEAR; y <= BIRTH_MAX_YEAR; y++) {
+          const el = document.createElement('div');
+          el.className = 'birth-drum-item';
+          el.dataset.val = String(y);
+          el.textContent = String(y);
+          el.addEventListener('click', () => {
+            drumDraftState.year = y;
+            yearCol.scrollTo({ top: (y - BIRTH_MIN_YEAR) * DRUM_ITEM_HEIGHT, behavior: 'smooth' });
+            highlightDrumColumn(yearCol, y);
+            populateBirthDrumColumns(true);
+            updateBirthDrumPreview();
+          });
+          yearCol.appendChild(el);
+        }
+        yearCol.dataset.ready = '1';
+      }
+
+      const behavior = smooth ? 'smooth' : 'auto';
+      dayCol.scrollTo({ top: (drumDraftState.day - 1) * DRUM_ITEM_HEIGHT, behavior });
+      monthCol.scrollTo({ top: (drumDraftState.month - 1) * DRUM_ITEM_HEIGHT, behavior });
+      yearCol.scrollTo({ top: (drumDraftState.year - BIRTH_MIN_YEAR) * DRUM_ITEM_HEIGHT, behavior });
+
+      highlightDrumColumn(dayCol, drumDraftState.day);
+      highlightDrumColumn(monthCol, drumDraftState.month);
+      highlightDrumColumn(yearCol, drumDraftState.year);
+      updateBirthDrumPreview();
+    }
+
+    function attachDrumScrollHandler(colEl, key, getValByIndex, onValueChanged) {
+      if (!colEl) return;
+      colEl.addEventListener('scroll', () => {
+        const idx = Math.round(colEl.scrollTop / DRUM_ITEM_HEIGHT);
+        const maxIdx = Math.max(0, colEl.children.length - 1);
+        const clamped = Math.min(maxIdx, Math.max(0, idx));
+        const val = getValByIndex(clamped);
+        highlightDrumColumn(colEl, val);
+
+        clearTimeout(drumScrollTimers[key]);
+        drumScrollTimers[key] = setTimeout(() => {
+          const prev = drumDraftState[key];
+          drumDraftState[key] = val;
+          colEl.scrollTo({ top: clamped * DRUM_ITEM_HEIGHT, behavior: 'smooth' });
+          if (typeof onValueChanged === 'function' && prev !== val) {
+            onValueChanged(val);
+          } else {
+            updateBirthDrumPreview();
+          }
+        }, 75);
+      }, { passive: true });
+    }
+
+    (function initBirthDatePicker() {
+      const btnOpen = document.getElementById('btnOpenBirthPicker');
+      const btnConfirm = document.getElementById('btnConfirmBirthDate');
+      const btnClear = document.getElementById('btnClearBirthDate');
+      const dayCol = document.getElementById('drumDayCol');
+      const monthCol = document.getElementById('drumMonthCol');
+      const yearCol = document.getElementById('drumYearCol');
+
+      attachDrumScrollHandler(
+        dayCol,
+        'day',
+        (i) => i + 1,
+        () => updateBirthDrumPreview()
+      );
+      attachDrumScrollHandler(
+        monthCol,
+        'month',
+        (i) => i + 1,
+        () => {
+          populateBirthDrumColumns(true);
+          updateBirthDrumPreview();
+        }
+      );
+      attachDrumScrollHandler(
+        yearCol,
+        'year',
+        (i) => BIRTH_MIN_YEAR + i,
+        () => {
+          populateBirthDrumColumns(true);
+          updateBirthDrumPreview();
+        }
+      );
+
+      if (btnOpen) {
+        btnOpen.addEventListener('click', () => {
+          const currentVal = document.getElementById('profBirthDate')?.value || '';
+          drumDraftState = parseBirthDateParts(currentVal);
+          openModal('birthDateModal');
+          requestAnimationFrame(() => populateBirthDrumColumns(false));
+        });
+      }
+
+      if (btnConfirm) {
+        btnConfirm.addEventListener('click', () => {
+          const formatted = `${pad2(drumDraftState.day)}.${pad2(drumDraftState.month)}.${drumDraftState.year}`;
+          setProfileBirthDateValue(formatted);
+          closeModal('birthDateModal');
+        });
+      }
+
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
+          setProfileBirthDateValue('');
+          closeModal('birthDateModal');
+        });
+      }
     })();
 
   </script>
