@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.120</title>
+  <title>Дневник тренировок — v2.121</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1169,7 +1169,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.120) === */
+    /* === Measurement Trend Deltas (v2.121) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1300,7 +1300,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.120) === */
+    /* === Collapsible Measurement History Blocks (v2.121) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1444,7 +1444,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.120) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.121) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2777,7 +2777,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.120</span>
+      <span class="top-status-version">v2.121</span>
     </div>
 
     <header class="topbar">
@@ -3199,10 +3199,10 @@
             <div class="meas-history-toolbar">
               <h3 style="margin: 0;">История замеров</h3>
               <div class="row" style="gap: 8px; align-items: center;">
-                <button id="btnToggleMeasHistorySort" type="button" class="meas-fullscreen-btn" title="Переключить порядок сортировки истории замеров" aria-label="Переключить порядок сортировки истории замеров">
-                  <span id="measHistorySortIcon">↑</span>
-                  <span id="measHistorySortLabel">Прямой порядок</span>
-                </button>
+                <select id="measHistorySortSelect" aria-label="Сортировка истории замеров" style="width: auto; min-width: 148px; padding: 6px 10px; font-size: 0.84rem; margin: 0;">
+                  <option value="asc">Сначала ранние</option>
+                  <option value="desc">Сначала последние</option>
+                </select>
                 <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn" title="Настроить показатели на свёрнутых плашках" aria-label="Настроить показатели на свёрнутых плашках">
                   <span>⚙</span>
                   <span>Настроить</span>
@@ -3215,13 +3215,6 @@
 
           <div id="measSubtabCharts" class="hidden">
             <div id="analyticsSubtabMeasurements">
-            <div class="analytics-toolbar">
-              <div class="analytics-toolbar-left">
-                <span class="meta-line" style="margin: 0;">Динамика параметров по датам замеров</span>
-                <span id="measChartsCountBadge" class="badge">Замеров: 0</span>
-              </div>
-              <button id="btnReloadMeasurementsCharts" type="button" class="refresh-icon-btn" title="Обновить данные замеров" aria-label="Обновить данные замеров"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-            </div>
             <div id="measurementsChartsArea"></div>
           </div>
           </div>
@@ -3231,7 +3224,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.120 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.121 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3801,6 +3794,10 @@
             </div>
           </div>
         </div>
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">
+          <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 4px;">Дни недели</div>
+          <div id="measHistoryWeekdaysRow" class="days-row"></div>
+        </div>
       </div>
       <p class="meta-line" style="margin-top: 0; margin-bottom: 8px;">
         Выберите показатели, которые будут отображаться в плашках рядом с датой в свёрнутой карточке замера. По умолчанию плашки скрыты.
@@ -3814,7 +3811,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.120';
+    const APP_VERSION = '2.121';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8065,7 +8062,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.120).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.121).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8886,10 +8883,17 @@
       const activeRange = typeof getMeasurementHistoryDateRange === 'function'
         ? getMeasurementHistoryDateRange()
         : { from: '', to: '' };
+      const activeWeekdays = typeof getMeasurementHistoryWeekdays === 'function'
+        ? getMeasurementHistoryWeekdays()
+        : [];
       const hasRangeFilter = Boolean(activeRange.from || activeRange.to);
-      const filteredList = typeof filterMeasurementRowsByDateRange === 'function'
+      const hasWeekdayFilter = activeWeekdays.length > 0;
+      const rangeFiltered = typeof filterMeasurementRowsByDateRange === 'function'
         ? filterMeasurementRowsByDateRange(rawList, activeRange)
         : rawList;
+      const filteredList = hasWeekdayFilter && typeof filterMeasurementRowsByWeekdays === 'function'
+        ? filterMeasurementRowsByWeekdays(rangeFiltered, activeWeekdays)
+        : rangeFiltered;
       const sortOrder = typeof getMeasurementHistorySortOrder === 'function'
         ? getMeasurementHistorySortOrder()
         : 'asc';
@@ -8900,8 +8904,8 @@
       if (!container) return;
 
       if (list.length === 0) {
-        container.innerHTML = hasRangeFilter
-          ? '<div class="muted">Нет записей на листе «Замеры» за выбранный диапазон дат.</div>'
+        container.innerHTML = (hasRangeFilter || hasWeekdayFilter)
+          ? '<div class="muted">Нет записей на листе «Замеры» по выбранным фильтрам.</div>'
           : '<div class="muted">Записей на листе «Замеры» пока нет.</div>';
         return;
       }
@@ -9112,6 +9116,60 @@
       });
     }
 
+    const MEAS_HISTORY_WEEKDAYS_STORAGE_KEY = 'workout_pwa_meas_history_weekdays_v1';
+
+    function getMeasurementHistoryWeekdays() {
+      try {
+        const raw = localStorage.getItem(MEAS_HISTORY_WEEKDAYS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return Array.from(new Set(parsed.map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 0 && n <= 6)));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMeasurementHistoryWeekdays(days) {
+      const clean = Array.from(new Set((Array.isArray(days) ? days : []).map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 0 && n <= 6)));
+      try {
+        localStorage.setItem(MEAS_HISTORY_WEEKDAYS_STORAGE_KEY, JSON.stringify(clean));
+      } catch (_) {}
+      return clean;
+    }
+
+    function filterMeasurementRowsByWeekdays(rows, selectedDays) {
+      const list = Array.isArray(rows) ? rows : [];
+      if (!Array.isArray(selectedDays) || selectedDays.length === 0) return list;
+      const daySet = new Set(selectedDays.map(Number));
+      return list.filter(row => {
+        const rowDt = parseMeasurementDateObj(row && row['дата']);
+        if (!rowDt) return false;
+        return daySet.has(rowDt.getDay());
+      });
+    }
+
+    function renderMeasHistoryWeekdaysSelector(selectedDays) {
+      const rowEl = document.getElementById('measHistoryWeekdaysRow');
+      if (!rowEl) return;
+      const daySet = new Set((Array.isArray(selectedDays) ? selectedDays : []).map(Number));
+      rowEl.innerHTML = WEEKDAYS.map(d => {
+        const checked = daySet.has(d.id);
+        return `
+          <label class="day-chip ${checked ? 'checked' : ''}">
+            <input type="checkbox" data-meas-history-day-id="${d.id}" ${checked ? 'checked' : ''} />
+            ${d.short}
+          </label>
+        `;
+      }).join('');
+      rowEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const chip = cb.closest('.day-chip');
+          if (chip) chip.classList.toggle('checked', cb.checked);
+        });
+      });
+    }
+
     const MEAS_HISTORY_SORT_STORAGE_KEY = 'workout_pwa_meas_history_sort_v1';
 
     function getMeasurementHistorySortOrder() {
@@ -9133,10 +9191,8 @@
 
     function updateMeasHistorySortButtonUi() {
       const order = getMeasurementHistorySortOrder();
-      const iconEl = document.getElementById('measHistorySortIcon');
-      const labelEl = document.getElementById('measHistorySortLabel');
-      if (iconEl) iconEl.textContent = order === 'desc' ? '↓' : '↑';
-      if (labelEl) labelEl.textContent = order === 'desc' ? 'Обратный порядок' : 'Прямой порядок';
+      const sortSel = document.getElementById('measHistorySortSelect');
+      if (sortSel) sortSel.value = order;
     }
 
     function openNativeDatePickerForInput(pickerEl) {
@@ -9219,6 +9275,7 @@
     function openMeasSummarySettingsModal() {
       renderMeasSummarySettingsModalList(getSelectedMeasurementSummaryKeys());
       syncMeasHistoryRangeInputs(getMeasurementHistoryDateRange());
+      renderMeasHistoryWeekdaysSelector(getMeasurementHistoryWeekdays());
       openModal('measSummarySettingsModal');
     }
 
@@ -9226,12 +9283,11 @@
       function bindSummarySettings() {
         updateMeasHistorySortButtonUi();
 
-        const btnSort = document.getElementById('btnToggleMeasHistorySort');
-        if (btnSort && !btnSort.dataset.boundMeasSort) {
-          btnSort.dataset.boundMeasSort = '1';
-          btnSort.addEventListener('click', () => {
-            const current = getMeasurementHistorySortOrder();
-            saveMeasurementHistorySortOrder(current === 'asc' ? 'desc' : 'asc');
+        const sortSelect = document.getElementById('measHistorySortSelect');
+        if (sortSelect && !sortSelect.dataset.boundMeasSort) {
+          sortSelect.dataset.boundMeasSort = '1';
+          sortSelect.addEventListener('change', () => {
+            saveMeasurementHistorySortOrder(sortSelect.value === 'desc' ? 'desc' : 'asc');
             updateMeasHistorySortButtonUi();
             renderMeasurementsHistory(measurementsHistoryRows);
           });
@@ -9280,6 +9336,7 @@
           btnAllHistory.dataset.boundMeasAllHistory = '1';
           btnAllHistory.addEventListener('click', () => {
             syncMeasHistoryRangeInputs({ from: '', to: '' });
+            renderMeasHistoryWeekdaysSelector([]);
           });
         }
 
@@ -9303,6 +9360,9 @@
               from: resolveDateRangeInputIso(fromEl, fromTextEl),
               to: resolveDateRangeInputIso(toEl, toTextEl)
             });
+            const dayBoxes = Array.from(document.querySelectorAll('#measHistoryWeekdaysRow input[type="checkbox"][data-meas-history-day-id]'));
+            const chosenDays = dayBoxes.filter(b => b.checked).map(b => Number(b.getAttribute('data-meas-history-day-id')));
+            saveMeasurementHistoryWeekdays(chosenDays);
             const boxes = Array.from(document.querySelectorAll('#measSummaryCheckboxesList input[type="checkbox"][data-meas-summary-key]'));
             const chosen = boxes.filter(b => b.checked).map(b => b.getAttribute('data-meas-summary-key'));
             saveSelectedMeasurementSummaryKeys(chosen);
