@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.86</title>
+  <title>Дневник тренировок — v2.87</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,6 +1103,54 @@
       display: none !important;
     }
 
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.87) === */
+    .analytics-subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .analytics-subtab-btn {
+      flex: 1 1 160px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .analytics-subtab-btn:hover {
+      color: var(--text);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .analytics-subtab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: var(--accent);
+    }
+    .meas-chart-series-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meas-chart-series-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meas-series-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     /* === Exercise Progression Charts (v2.26) === */
     .analytics-toolbar {
       display: flex;
@@ -2190,7 +2238,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.86</span>
+      <span class="top-status-version">v2.87</span>
     </div>
 
     <header class="topbar">
@@ -2269,41 +2317,91 @@
         </section>
 
         <section id="tab-analytics" class="card hidden">
-          <h2>Аналитика прогрессии</h2>
-          <div class="kpis">
-            <div class="kpi">
-              <div id="kpiSessions" class="kpi-val">0 из 0</div>
-              <div class="kpi-lbl">выполненно тренировок</div>
-            </div>
-            <div class="kpi">
-              <div id="kpiEntries" class="kpi-val">0</div>
-              <div class="kpi-lbl">осталось тренировок</div>
-            </div>
-            <div class="kpi">
-              <button
-                id="btnCompletionHelp"
-                type="button"
-                class="help-btn kpi-help-btn"
-                title="Как рассчитывается % выполнения"
-                aria-label="Как рассчитывается % выполнения"
-              >?</button>
-              <div id="kpiVolume" class="kpi-val">0%</div>
-              <div class="kpi-lbl">% от целивой нагрузки</div>
-            </div>
-          </div>
-          <div class="analytics-toolbar">
-            <div class="analytics-toolbar-left">
-              <label for="analyticsSplitSelect">Тренировка:</label>
-              <select id="analyticsSplitSelect" aria-label="Выбор тренировки для аналитики">
-                <option value="Тренировка А">Тренировка А</option>
-                <option value="Тренировка Б">Тренировка Б</option>
-                <option value="Тренировка В">Тренировка В</option>
-              </select>
-            </div>
-            <button id="btnLoadAnalytics" type="button" class="refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          <h2>Аналитика</h2>
+          <div class="analytics-subtabs" role="tablist" aria-label="Разделы аналитики">
+            <button id="btnAnalyticsSubtabTrainings" type="button" class="analytics-subtab-btn active" data-analytics-subtab="trainings" role="tab" aria-selected="true">Динамика тренировок</button>
+            <button id="btnAnalyticsSubtabMeasurements" type="button" class="analytics-subtab-btn" data-analytics-subtab="measurements" role="tab" aria-selected="false">Динамика замеров</button>
           </div>
 
-          <div id="analyticsChartsArea"></div>
+          <div id="analyticsSubtabTrainings">
+            <div class="kpis">
+              <div class="kpi">
+                <div id="kpiSessions" class="kpi-val">0 из 0</div>
+                <div class="kpi-lbl">выполненно тренировок</div>
+              </div>
+              <div class="kpi">
+                <div id="kpiEntries" class="kpi-val">0</div>
+                <div class="kpi-lbl">осталось тренировок</div>
+              </div>
+              <div class="kpi">
+                <button
+                  id="btnCompletionHelp"
+                  type="button"
+                  class="help-btn kpi-help-btn"
+                  title="Как рассчитывается % выполнения"
+                  aria-label="Как рассчитывается % выполнения"
+                >?</button>
+                <div id="kpiVolume" class="kpi-val">0%</div>
+                <div class="kpi-lbl">% от целивой нагрузки</div>
+              </div>
+            </div>
+            <div class="analytics-toolbar">
+              <div class="analytics-toolbar-left">
+                <label for="analyticsSplitSelect">Тренировка:</label>
+                <select id="analyticsSplitSelect" aria-label="Выбор тренировки для аналитики">
+                  <option value="Тренировка А">Тренировка А</option>
+                  <option value="Тренировка Б">Тренировка Б</option>
+                  <option value="Тренировка В">Тренировка В</option>
+                </select>
+              </div>
+              <button id="btnLoadAnalytics" type="button" class="refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          <script>
+            (function() {
+              function bindAnalyticsSubtabs() {
+                const bTrain = document.getElementById('btnAnalyticsSubtabTrainings');
+                const bMeas = document.getElementById('btnAnalyticsSubtabMeasurements');
+                const bRelMeas = document.getElementById('btnReloadMeasurementsCharts');
+                if (bTrain && !bTrain.dataset.boundSubtab) {
+                  bTrain.dataset.boundSubtab = '1';
+                  bTrain.addEventListener('click', function() {
+                    if (typeof setAnalyticsSubtab === 'function') setAnalyticsSubtab('trainings');
+                  });
+                }
+                if (bMeas && !bMeas.dataset.boundSubtab) {
+                  bMeas.dataset.boundSubtab = '1';
+                  bMeas.addEventListener('click', function() {
+                    if (typeof setAnalyticsSubtab === 'function') setAnalyticsSubtab('measurements');
+                  });
+                }
+                if (bRelMeas && !bRelMeas.dataset.boundReload) {
+                  bRelMeas.dataset.boundReload = '1';
+                  bRelMeas.addEventListener('click', function() {
+                    if (typeof loadMeasurements === 'function') loadMeasurements();
+                  });
+                }
+              }
+              if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindAnalyticsSubtabs);
+              } else {
+                bindAnalyticsSubtabs();
+              }
+            })();
+          </script>
+            </div>
+
+            <div id="analyticsChartsArea"></div>
+          </div>
+
+          <div id="analyticsSubtabMeasurements" class="hidden">
+            <div class="analytics-toolbar">
+              <div class="analytics-toolbar-left">
+                <span class="meta-line" style="margin: 0;">Динамика параметров по датам замеров</span>
+                <span id="measChartsCountBadge" class="badge">Замеров: 0</span>
+              </div>
+              <button id="btnReloadMeasurementsCharts" type="button" class="refresh-icon-btn" title="Обновить данные замеров" aria-label="Обновить данные замеров"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+            </div>
+            <div id="measurementsChartsArea"></div>
+          </div>
         </section>
 
         <section id="tab-profile" class="card hidden">
@@ -2546,7 +2644,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.86 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.87 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3086,7 +3184,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.86';
+    const APP_VERSION = '2.87';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5302,6 +5400,11 @@
       factEl.className = factInfo.empty ? 'ex-stat-val muted-empty' : 'ex-stat-val';
     }
 
+    function redrawAllChartsOnResize() {
+      redrawAllChartsOnResize();
+      measurementChartInstances.forEach(inst => drawMeasurementSeriesCanvas(inst));
+    }
+
     function drawExerciseTrajectoryCanvas(inst) {
       const canvas = document.getElementById(`exChartCanvas_${inst.idx}`);
       if (!canvas) return;
@@ -5962,6 +6065,419 @@
       container.appendChild(listEl);
     }
 
+    let activeAnalyticsSubtab = 'trainings';
+    let measurementChartInstances = [];
+
+    function setAnalyticsSubtab(subtabName) {
+      activeAnalyticsSubtab = subtabName === 'measurements' ? 'measurements' : 'trainings';
+      const btnTrain = document.getElementById('btnAnalyticsSubtabTrainings');
+      const btnMeas = document.getElementById('btnAnalyticsSubtabMeasurements');
+      const paneTrain = document.getElementById('analyticsSubtabTrainings');
+      const paneMeas = document.getElementById('analyticsSubtabMeasurements');
+
+      const isMeas = activeAnalyticsSubtab === 'measurements';
+      if (btnTrain) {
+        btnTrain.classList.toggle('active', !isMeas);
+        btnTrain.setAttribute('aria-selected', String(!isMeas));
+      }
+      if (btnMeas) {
+        btnMeas.classList.toggle('active', isMeas);
+        btnMeas.setAttribute('aria-selected', String(isMeas));
+      }
+      if (paneTrain) paneTrain.classList.toggle('hidden', isMeas);
+      if (paneMeas) paneMeas.classList.toggle('hidden', !isMeas);
+
+      if (!isMeas) {
+        if (currentAnalyticsPayload) {
+          renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+        }
+      } else {
+        renderMeasurementDynamicsCharts(measurementsHistoryRows);
+        if ((!Array.isArray(measurementsHistoryRows) || measurementsHistoryRows.length === 0) && isLoggedIn()) {
+          loadMeasurements();
+        }
+      }
+    }
+
+    function parseMeasurementDateObj(dateStr) {
+      const s = String(dateStr || '').trim();
+      const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (mRu) {
+        const d = new Date(Number(mRu[3]), Number(mRu[2]) - 1, Number(mRu[1]));
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (mIso) {
+        const d = new Date(Number(mIso[1]), Number(mIso[2]) - 1, Number(mIso[3]));
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      return null;
+    }
+
+    function computeRowBodyFatFallback(row) {
+      const sheetPct = getSheetBodyFatFromRow(row);
+      if (sheetPct !== null && Number.isFinite(sheetPct)) return sheetPct;
+
+      const gender = getUserGenderKey();
+      const age = getUserAgeYears();
+      const fChest = toFiniteNumOrNull(row['складка на груди']);
+      const fAbd = toFiniteNumOrNull(row['складка на животе']);
+      const fThigh = toFiniteNumOrNull(row['складка на бедре']);
+      const fTri = toFiniteNumOrNull(row['складка на трицепсе']);
+      const fSup = toFiniteNumOrNull(row['складка на подвздошной']);
+
+      if (gender === 'male' && fChest !== null && fAbd !== null && fThigh !== null && (fChest + fAbd + fThigh) > 0) {
+        const s = fChest + fAbd + fThigh;
+        const bodyDensity = 1.10938 - (0.0008267 * s) + (0.0000016 * s * s) - (0.0002574 * age);
+        if (bodyDensity > 0.5) {
+          return Math.max(2, Math.min(60, Number(((495 / bodyDensity) - 450).toFixed(1))));
+        }
+      }
+      if (gender === 'female' && fTri !== null && fSup !== null && fThigh !== null && (fTri + fSup + fThigh) > 0) {
+        const s = fTri + fSup + fThigh;
+        const bodyDensity = 1.0994921 - (0.0009929 * s) + (0.0000023 * s * s) - (0.0001392 * age);
+        if (bodyDensity > 0.5) {
+          return Math.max(5, Math.min(65, Number(((495 / bodyDensity) - 450).toFixed(1))));
+        }
+      }
+      const folds = [fChest, fAbd, fThigh, fTri, fSup].filter(v => v !== null && v > 0);
+      if (folds.length >= 2) {
+        const sumF = folds.reduce((a, b) => a + b, 0);
+        const avgF = sumF / folds.length;
+        return Math.max(3, Math.min(55, Number((avgF * 0.92 + (gender === 'female' ? 4.2 : 1.5)).toFixed(1))));
+      }
+      return null;
+    }
+
+    function buildMeasurementChartDefinitions(sortedRows) {
+      const labels = sortedRows.map((r, i) => String(r['дата'] || `#${i + 1}`).trim());
+
+      const extractSeries = (getter, label, color, unit) => {
+        const values = sortedRows.map(r => {
+          const v = getter(r);
+          return (v !== null && Number.isFinite(v)) ? v : null;
+        });
+        const hasAny = values.some(v => v !== null);
+        return hasAny ? { label, color, unit, values } : null;
+      };
+
+      const defs = [];
+
+      const weightS = extractSeries(r => toFiniteNumOrNull(r['вес']), 'Вес', '#38bdf8', 'кг');
+      if (weightS) {
+        defs.push({
+          id: 'weight',
+          title: 'Динамика веса тела',
+          unit: 'кг',
+          labels,
+          series: [weightS]
+        });
+      }
+
+      const fatS = extractSeries(r => computeRowBodyFatFallback(r), '% жира', '#f59e0b', '%');
+      if (fatS) {
+        defs.push({
+          id: 'bodyfat',
+          title: 'Динамика процента жира',
+          unit: '%',
+          labels,
+          series: [fatS]
+        });
+      }
+
+      const foldSeries = [
+        extractSeries(r => toFiniteNumOrNull(r['складка на животе']), 'Живот', '#38bdf8', 'мм'),
+        extractSeries(r => toFiniteNumOrNull(r['складка на подвздошной']), 'Подвздошная', '#f59e0b', 'мм'),
+        extractSeries(r => toFiniteNumOrNull(r['складка на груди']), 'Грудь', '#22c55e', 'мм'),
+        extractSeries(r => toFiniteNumOrNull(r['складка на бедре']), 'Бедро', '#a855f7', 'мм'),
+        extractSeries(r => toFiniteNumOrNull(r['складка на трицепсе']), 'Трицепс', '#f43f5e', 'мм')
+      ].filter(Boolean);
+      if (foldSeries.length > 0) {
+        defs.push({
+          id: 'folds',
+          title: 'Динамика кожных складок',
+          unit: 'мм',
+          labels,
+          series: foldSeries
+        });
+      }
+
+      const girthSeries = [
+        extractSeries(r => toFiniteNumOrNull(r['обхват талии по пупку']), 'Талия', '#38bdf8', 'см'),
+        extractSeries(r => toFiniteNumOrNull(r['обхват груди']), 'Грудь', '#22c55e', 'см'),
+        extractSeries(r => toFiniteNumOrNull(r['обхват таза']), 'Таз', '#f59e0b', 'см'),
+        extractSeries(r => toFiniteNumOrNull(r['обхват бедра']), 'Бедро', '#a855f7', 'см'),
+        extractSeries(r => toFiniteNumOrNull(r['обхват плеча (бицепс)']), 'Плечо (бицепс)', '#f43f5e', 'см'),
+        extractSeries(r => toFiniteNumOrNull(r['обхват шеи']), 'Шея', '#14b8a6', 'см')
+      ].filter(Boolean);
+      if (girthSeries.length > 0) {
+        defs.push({
+          id: 'girths',
+          title: 'Динамика обхватов',
+          unit: 'см',
+          labels,
+          series: girthSeries
+        });
+      }
+
+      return defs;
+    }
+
+    function drawMeasurementSeriesCanvas(inst) {
+      const canvas = document.getElementById(`measChartCanvas_${inst.idx}`);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(240, Math.floor(rect.width || (canvas.parentElement ? canvas.parentElement.clientWidth - 12 : 320)));
+      const height = 205;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const labels = inst.labels || [];
+      const seriesList = inst.series || [];
+      const allVals = [];
+      seriesList.forEach(s => {
+        (s.values || []).forEach(v => {
+          if (v !== null && Number.isFinite(v)) allVals.push(v);
+        });
+      });
+
+      if (!labels.length || !allVals.length) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Недостаточно данных для построения графика', width / 2, height / 2);
+        ctx.restore();
+        return;
+      }
+
+      const padLeft = 42;
+      const padRight = 12;
+      const padTop = 14;
+      const padBottom = 26;
+      const plotW = Math.max(40, width - padLeft - padRight);
+      const plotH = Math.max(40, height - padTop - padBottom);
+
+      let minV = Math.min(...allVals);
+      let maxV = Math.max(...allVals);
+      if (minV === maxV) {
+        const delta = Math.max(1, Math.abs(minV) * 0.1);
+        minV = Math.max(0, minV - delta);
+        maxV = maxV + delta;
+      } else {
+        const span = maxV - minV;
+        minV = Math.max(0, minV - span * 0.1);
+        maxV = maxV + span * 0.1;
+      }
+
+      const yTicks = 4;
+      ctx.font = '10px sans-serif';
+      ctx.textBaseline = 'middle';
+      for (let t = 0; t <= yTicks; t++) {
+        const ratio = t / yTicks;
+        const yVal = maxV - ratio * (maxV - minV);
+        const y = padTop + ratio * plotH;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        const formattedTick = Number.isInteger(yVal) ? String(yVal) : yVal.toFixed(1).replace('.', ',');
+        ctx.fillText(formattedTick, padLeft - 6, y);
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(inst.unit || '', 4, padTop - 4);
+
+      const n = labels.length;
+      const xAt = (i) => (n <= 1) ? (padLeft + plotW * 0.5) : (padLeft + (i / (n - 1)) * plotW);
+      const yAt = (v) => padTop + ((maxV - v) / (maxV - minV)) * plotH;
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.textBaseline = 'top';
+      const labelStep = Math.max(1, Math.ceil(n / 5));
+      for (let i = 0; i < n; i += labelStep) {
+        const x = xAt(i);
+        ctx.textAlign = i === 0 ? 'left' : (i >= n - 1 ? 'right' : 'center');
+        const shortLbl = String(labels[i] || '').replace(/\.20\d\d$/, '');
+        ctx.fillText(shortLbl, x, padTop + plotH + 6);
+      }
+      if (n > 1 && ((n - 1) % labelStep !== 0)) {
+        const xLast = xAt(n - 1);
+        ctx.textAlign = 'right';
+        ctx.fillText(String(labels[n - 1] || '').replace(/\.20\d\d$/, ''), xLast, padTop + plotH + 6);
+      }
+
+      seriesList.forEach(s => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let started = false;
+        s.values.forEach((v, i) => {
+          if (v === null || !Number.isFinite(v)) {
+            started = false;
+            return;
+          }
+          const x = xAt(i);
+          const y = yAt(v);
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        });
+        ctx.stroke();
+
+        s.values.forEach((v, i) => {
+          if (v === null || !Number.isFinite(v)) return;
+          const x = xAt(i);
+          const y = yAt(v);
+          ctx.fillStyle = (i === inst.activeIndex) ? '#ffffff' : s.color;
+          ctx.beginPath();
+          ctx.arc(x, y, (i === inst.activeIndex) ? 4.5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+          if (i === inst.activeIndex) {
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        });
+      });
+
+      const actIdx = Math.max(0, Math.min(n - 1, inst.activeIndex ?? (n - 1)));
+      const actX = xAt(actIdx);
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(actX, padTop);
+      ctx.lineTo(actX, padTop + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    function updateMeasurementChartSelection(inst, index) {
+      const n = (inst.labels || []).length;
+      if (!n) return;
+      inst.activeIndex = Math.max(0, Math.min(n - 1, index));
+      drawMeasurementSeriesCanvas(inst);
+
+      const pill = document.getElementById(`measChartPill_${inst.idx}`);
+      const summaryEl = document.getElementById(`measChartSummary_${inst.idx}`);
+      if (pill) {
+        pill.textContent = inst.labels[inst.activeIndex] || '—';
+      }
+      if (summaryEl) {
+        const parts = (inst.series || []).map(s => {
+          const val = s.values[inst.activeIndex];
+          const valTxt = (val !== null && Number.isFinite(val))
+            ? `${Number.isInteger(val) ? val : val.toFixed(1).replace('.', ',')} ${s.unit || ''}`.trim()
+            : '—';
+          return `<span class="meas-chart-series-item"><span class="meas-series-dot" style="background:${s.color}"></span><span>${escapeHtml(s.label)}: <strong style="color:var(--text)">${escapeHtml(valTxt)}</strong></span></span>`;
+        });
+        summaryEl.innerHTML = parts.join('');
+      }
+    }
+
+    function renderMeasurementDynamicsCharts(rows) {
+      const area = document.getElementById('measurementsChartsArea');
+      const badge = document.getElementById('measChartsCountBadge');
+      const list = Array.isArray(rows) ? rows.slice() : [];
+
+      list.sort((a, b) => {
+        const da = parseMeasurementDateObj(a['дата']);
+        const db = parseMeasurementDateObj(b['дата']);
+        if (da && db) return da.getTime() - db.getTime();
+        if (da) return -1;
+        if (db) return 1;
+        return 0;
+      });
+
+      if (badge) badge.textContent = `Замеров: ${list.length}`;
+      if (!area) return;
+
+      if (!list.length) {
+        area.innerHTML = '<div class="meta-line">Нет записей замеров для построения графиков.</div>';
+        measurementChartInstances = [];
+        return;
+      }
+
+      const defs = buildMeasurementChartDefinitions(list);
+      if (!defs.length) {
+        area.innerHTML = '<div class="meta-line">В записях замеров пока нет числовых значений для графиков.</div>';
+        measurementChartInstances = [];
+        return;
+      }
+
+      area.innerHTML = defs.map((def, idx) => `
+        <div class="ex-chart-card">
+          <div class="ex-chart-head">
+            <div class="ex-chart-title-wrap">
+              <h3 class="ex-chart-title">${escapeHtml(def.title)}</h3>
+              <span id="measChartPill_${idx}" class="ex-chart-date-pill">—</span>
+            </div>
+          </div>
+          <div class="ex-chart-canvas-wrap">
+            <canvas id="measChartCanvas_${idx}" class="ex-chart-canvas"></canvas>
+          </div>
+          <div id="measChartSummary_${idx}" class="meas-chart-series-list"></div>
+        </div>
+      `).join('');
+
+      measurementChartInstances = defs.map((def, idx) => {
+        const inst = {
+          idx,
+          id: def.id,
+          title: def.title,
+          unit: def.unit,
+          labels: def.labels,
+          series: def.series,
+          activeIndex: def.labels.length - 1
+        };
+
+        const canvas = document.getElementById(`measChartCanvas_${idx}`);
+        if (canvas) {
+          const pickPoint = (clientX) => {
+            const n = inst.labels.length;
+            if (!n) return;
+            const rect = canvas.getBoundingClientRect();
+            const padLeft = 42;
+            const padRight = 12;
+            const plotW = Math.max(40, rect.width - padLeft - padRight);
+            const relX = clientX - rect.left - padLeft;
+            const ratio = Math.max(0, Math.min(1, relX / plotW));
+            const picked = Math.round(ratio * (n - 1));
+            updateMeasurementChartSelection(inst, picked);
+          };
+
+          canvas.addEventListener('click', (e) => pickPoint(e.clientX));
+          canvas.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse' && (e.buttons & 1) === 1) {
+              pickPoint(e.clientX);
+            }
+          });
+        }
+
+        updateMeasurementChartSelection(inst, inst.activeIndex);
+        return inst;
+      });
+    }
+
     function renderAnalytics(data) {
       currentAnalyticsPayload = data || {};
       const metrics = computeSplitProgressMetrics(currentAnalyticsPayload);
@@ -5971,6 +6487,9 @@
 
       renderAnalyticsExerciseCharts(currentAnalyticsPayload);
       renderWorkoutJournal(currentAnalyticsPayload);
+      if (activeAnalyticsSubtab === 'measurements') {
+        renderMeasurementDynamicsCharts(measurementsHistoryRows);
+      }
     }
 
     async function loadProfile() {
@@ -6810,7 +7329,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.86).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.87).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -7549,6 +8068,7 @@
         const res = await callApi('getMeasurements', {});
         measurementsHistoryRows = Array.isArray(res.rows) ? res.rows : [];
         renderMeasurementsHistory(measurementsHistoryRows);
+        renderMeasurementDynamicsCharts(measurementsHistoryRows);
         applyMeasurementDateState({ populate: true });
         logMsg(`Загружено замеров: ${measurementsHistoryRows.length}.`);
       } catch (err) {
