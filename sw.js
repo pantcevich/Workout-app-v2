@@ -1,9 +1,11 @@
-const CACHE_NAME = 'workout-pwa-cache-v2.82';
+const CACHE_NAME = 'workout-pwa-cache-v2.83';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './sw.js'
+  './sw.js',
+  './assets/how-to-measure-circumferences.png',
+  './assets/how-to-measure-folds.png'
 ];
 
 self.addEventListener('install', (event) => {

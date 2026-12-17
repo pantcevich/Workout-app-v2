@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.82</title>
+  <title>Дневник тренировок — v2.83</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1259,6 +1259,72 @@
       opacity: 0.85;
     }
 
+    .meas-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meas-card-header h3 {
+      margin: 0;
+    }
+
+    .how-to-measure-section {
+      margin-bottom: 16px;
+    }
+
+    .how-to-measure-section h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+
+    .how-to-measure-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .how-to-measure-list li {
+      margin-bottom: 6px;
+    }
+
+    .how-to-measure-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .how-to-measure-figure {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .how-to-measure-figure img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .how-to-measure-figure figcaption {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .measurements-table-wrap {
       overflow-x: auto;
       margin-top: 12px;
@@ -2025,7 +2091,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.82</span>
+      <span class="top-status-version">v2.83</span>
     </div>
 
     <header class="topbar">
@@ -2230,7 +2296,10 @@
           </div>
 
           <div class="sub-card">
-            <h3 style="margin-top: 0;">Новый замер</h3>
+            <div class="meas-card-header">
+              <h3>Новый замер</h3>
+              <button id="btnOpenHowToMeasureModal" type="button" class="small">как мерять</button>
+            </div>
             <div id="measDateStatusBanner" class="fact-date-banner hidden" style="margin-bottom: 12px;">
               <span id="measDateStatusText"></span>
               <div class="row" style="gap: 8px;">
@@ -2378,7 +2447,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.82 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.83 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2811,6 +2880,59 @@
     </div>
   </div>
 
+  <div id="howToMeasureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToMeasureModalTitle">
+    <div class="modal-window" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 id="howToMeasureModalTitle">Как правильно делать замеры</h3>
+        <button id="btnCloseHowToMeasureModal" type="button" class="small" data-close-modal="howToMeasureModal">Закрыть</button>
+      </div>
+      <div class="meas-info-text">
+        <div class="how-to-measure-section">
+          <h4>Общие правила</h4>
+          <ul class="how-to-measure-list">
+            <li>Измеряйте в одно и то же время суток (лучше утром натощак, после туалета), в расслабленном состоянии, если не указано иное, и без сильного натяжения ленты.</li>
+            <li>Сантиметровая лента должна идти строго горизонтально вокруг тела без перекручивания и провисания.</li>
+          </ul>
+        </div>
+
+        <div class="how-to-measure-section">
+          <h4>Обхваты (см)</h4>
+          <ul class="how-to-measure-list">
+            <li><strong>Талия по пупку:</strong> горизонтально на уровне пупка при спокойном выдохе, не втягивая живот.</li>
+            <li><strong>Грудь:</strong> горизонтально по наиболее выступающим точкам груди на уровне средней части грудины.</li>
+            <li><strong>Бедро (ноги):</strong> горизонтально в верхней трети бедра (чуть ниже ягодичной складки) на опорной или расслабленной ноге.</li>
+            <li><strong>Таз:</strong> горизонтально по наиболее выступающим точкам ягодиц.</li>
+            <li><strong>Шея:</strong> чуть ниже гортани (кадыка), перпендикулярно оси шеи, не сжимая мягкие ткани.</li>
+            <li><strong>Плечо (бицепс):</strong> в середине плеча между акромионом и локтевым сгибом (укажите в заметках/привычке, замеряете ли на расслабленной или напряжённой руке, и придерживайтесь одного варианта).</li>
+          </ul>
+        </div>
+
+        <div class="how-to-measure-section">
+          <h4>Кожные складки калипером (мм)</h4>
+          <ul class="how-to-measure-list">
+            <li>Захватите складку кожи вместе с подкожной клетчаткой большим и указательным пальцами левой руки, не захватывая мышцу, и приложите калипер на ~1 см от пальцев. Снимите показание через 1–2 секунды.</li>
+            <li><strong>Живот:</strong> вертикальная складка примерно в 2–3 см вправо/влево от пупка.</li>
+            <li><strong>Подвздошная:</strong> диагональная складка чуть выше гребня подвздошной кости по средней подмышечной линии.</li>
+            <li><strong>Грудь:</strong> диагональная складка между передней подмышечной складкой и соском (у мужчин).</li>
+            <li><strong>Бедро:</strong> вертикальная складка по передней поверхности бедра посередине между паховой складкой и верхним краем коленной чашечки.</li>
+            <li><strong>Трицепс:</strong> вертикальная складка по задней поверхности плеча посередине между плечевым и локтевым отростками.</li>
+          </ul>
+        </div>
+
+        <div id="howToMeasureGallery" class="how-to-measure-gallery">
+          <figure class="how-to-measure-figure" data-measure-fig>
+            <img id="howToMeasureImgCircumferences" src="./assets/how-to-measure-circumferences.png" alt="Схема точек измерения обхватов">
+            <figcaption>Точки измерения обхватов</figcaption>
+          </figure>
+          <figure class="how-to-measure-figure" data-measure-fig>
+            <img id="howToMeasureImgFolds" src="./assets/how-to-measure-folds.png" alt="Схема точек измерения кожных складок">
+            <figcaption>Точки измерения кожных складок</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно: выбор даты рождения прокруткой -->
   <div id="birthDateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="birthDateModalTitle">
     <div class="modal-window" style="max-width: 390px;">
@@ -2852,7 +2974,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.82';
+    const APP_VERSION = '2.83';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6576,7 +6698,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.82).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.83).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -7487,6 +7609,58 @@
           clearDetailMeasurementFields();
         });
       }
+
+      const howModal = document.getElementById('howToMeasureModal');
+      const btnOpenHow = document.getElementById('btnOpenHowToMeasureModal');
+      if (btnOpenHow && howModal) {
+        btnOpenHow.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal('howToMeasureModal');
+        });
+      }
+
+      const btnCloseHow = document.getElementById('btnCloseHowToMeasureModal');
+      if (btnCloseHow && howModal) {
+        btnCloseHow.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          howModal.classList.add('hidden');
+        });
+      }
+
+      if (howModal) {
+        howModal.addEventListener('click', (e) => {
+          if (e.target === howModal) {
+            howModal.classList.add('hidden');
+          }
+        });
+      }
+
+      const howImgs = howModal ? Array.from(howModal.querySelectorAll('img')) : [];
+      const howGallery = document.getElementById('howToMeasureGallery');
+      const syncHowGalleryVisibility = () => {
+        if (!howGallery) return;
+        const visibleCount = howImgs.filter(img => {
+          const fig = img.closest('[data-measure-fig]');
+          return fig && !fig.classList.contains('hidden');
+        }).length;
+        howGallery.classList.toggle('hidden', visibleCount === 0);
+      };
+
+      howImgs.forEach(img => {
+        img.addEventListener('error', () => {
+          const fig = img.closest('[data-measure-fig]');
+          if (fig) fig.classList.add('hidden');
+          syncHowGalleryVisibility();
+        });
+        img.addEventListener('load', () => {
+          const fig = img.closest('[data-measure-fig]');
+          if (fig) fig.classList.remove('hidden');
+          syncHowGalleryVisibility();
+        });
+      });
+      syncHowGalleryVisibility();
 
       prefillMeasurementsDefaultsFromProfile();
     })();
