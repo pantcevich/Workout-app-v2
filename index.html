@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.76</title>
+  <title>Дневник тренировок — v2.77</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1976,7 +1976,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.76</span>
+      <span class="top-status-version">v2.77</span>
     </div>
 
     <header class="topbar">
@@ -2268,11 +2268,6 @@
           </div>
 
           <div class="sub-card" style="margin-top: 14px;">
-            <h3 style="margin-top: 0;">Последние замеры</h3>
-            <div id="recentMeasurementsContainer" class="muted">Загрузка...</div>
-          </div>
-
-          <div class="sub-card" style="margin-top: 14px;">
             <h3 style="margin-top: 0;">История замеров</h3>
             <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
           </div>
@@ -2282,7 +2277,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.76 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.77 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2745,7 +2740,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.76';
+    const APP_VERSION = '2.77';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6469,7 +6464,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.76).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.77).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6841,6 +6836,11 @@
       return Number.isFinite(n) ? n : null;
     }
 
+    function normalizeSheetNumStr(val) {
+      if (val === null || val === undefined) return '';
+      return String(val).trim().replace(',', '.');
+    }
+
     function getUserAgeYears() {
       const bStr = (document.getElementById('profBirthDate') && document.getElementById('profBirthDate').value) || '';
       const clean = formatBirthDateFromSheet(bStr);
@@ -6930,17 +6930,34 @@
       disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
     }
 
-    function setMeasurementDateFromIso(isoStr) {
-      const textEl = document.getElementById('measDate');
-      const pickerEl = document.getElementById('measDatePicker');
-      if (!isoStr) {
-        if (textEl) textEl.value = '';
-        if (pickerEl) pickerEl.value = '';
-        return;
-      }
-      const cleanIso = normalizeDateKey(isoStr) || isoStr;
-      if (textEl && typeof isoToDdMmYyyy === 'function') textEl.value = isoToDdMmYyyy(cleanIso);
-      if (pickerEl) pickerEl.value = cleanIso;
+    function fillMeasurementInputsFromRow(row, overwrite = false) {
+      if (!row || typeof row !== 'object') return;
+      const fieldMap = [
+        ['measHeight', 'Рост'],
+        ['measWeight', 'вес'],
+        ['measWaist', 'обхват талии по пупку'],
+        ['measChest', 'обхват груди'],
+        ['measThigh', 'обхват бедра'],
+        ['measHips', 'обхват таза'],
+        ['measNeck', 'обхват шеи'],
+        ['measBicep', 'обхват плеча (бицепс)'],
+        ['measFoldAbdomen', 'складка на животе'],
+        ['measFoldSuprailiac', 'складка на подвздошной'],
+        ['measFoldChest', 'складка на груди'],
+        ['measFoldThigh', 'складка на бедре'],
+        ['measFoldTricep', 'складка на трицепсе']
+      ];
+
+      fieldMap.forEach(([elId, colKey]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const valStr = normalizeSheetNumStr(row[colKey]);
+        if (valStr !== '' && (overwrite || String(el.value || '').trim() === '')) {
+          el.value = valStr;
+        }
+      });
+
+      updateEstimatedBodyFatDisplay();
     }
 
     function prefillMeasurementsDefaultsFromProfile() {
@@ -6967,55 +6984,11 @@
       updateEstimatedBodyFatDisplay();
     }
 
-    function renderRecentMeasurements(rows) {
-      const container = document.getElementById('recentMeasurementsContainer');
-      if (!container) return;
-      const list = Array.isArray(rows) ? rows.slice(-3).reverse() : [];
-      if (list.length === 0) {
-        container.innerHTML = '<div class="muted">Последних замеров пока нет.</div>';
-        return;
-      }
-
-      container.innerHTML = `<div class="recent-measurements-list">${list.map(r => {
-        const dateLabel = r['дата'] || '—';
-        const fatLabel = r['примерный процент жира'] !== '' && r['примерный процент жира'] !== undefined
-          ? `${r['примерный процент жира']} %`
-          : '—';
-        const items = [
-          ['вес', r['вес'] ? `${r['вес']} кг` : ''],
-          ['талия (пупок)', r['обхват талии по пупку'] ? `${r['обхват талии по пупку']} см` : ''],
-          ['грудь', r['обхват груди'] ? `${r['обхват груди']} см` : ''],
-          ['бедро', r['обхват бедра'] ? `${r['обхват бедра']} см` : ''],
-          ['таз', r['обхват таза'] ? `${r['обхват таза']} см` : ''],
-          ['шея', r['обхват шеи'] ? `${r['обхват шеи']} см` : ''],
-          ['бицепс', r['обхват плеча (бицепс)'] ? `${r['обхват плеча (бицепс)']} см` : ''],
-          ['живот', r['складка на животе'] ? `${r['складка на животе']} мм` : ''],
-          ['подвздошная', r['складка на подвздошной'] ? `${r['складка на подвздошной']} мм` : ''],
-          ['складка грудь', r['складка на груди'] ? `${r['складка на груди']} мм` : ''],
-          ['складка бедро', r['складка на бедре'] ? `${r['складка на бедре']} мм` : ''],
-          ['трицепс', r['складка на трицепсе'] ? `${r['складка на трицепсе']} мм` : '']
-        ].filter(([, v]) => v !== '');
-
-        return `
-          <div class="recent-measurement-card">
-            <div class="recent-measurement-head">
-              <strong>${escapeHtml(String(dateLabel))}</strong>
-              <span class="badge">примерный % жира: ${escapeHtml(String(fatLabel))}</span>
-            </div>
-            <div class="recent-measurement-metrics">
-              ${items.map(([k, v]) => `<span class="recent-measurement-metric">${escapeHtml(k)}: <strong>${escapeHtml(String(v))}</strong></span>`).join('')}
-            </div>
-          </div>
-        `;
-      }).join('')}</div>`;
-    }
-
     function renderMeasurementsHistory(rows) {
       const container = document.getElementById('measurementsHistoryContainer');
       const badge = document.getElementById('measurementsCountBadge');
       const list = Array.isArray(rows) ? rows : [];
       if (badge) badge.textContent = `Записей: ${list.length}`;
-      renderRecentMeasurements(list);
       if (!container) return;
 
       if (list.length === 0) {
@@ -7069,6 +7042,9 @@
         const res = await callApi('getMeasurements', {});
         measurementsHistoryRows = Array.isArray(res.rows) ? res.rows : [];
         renderMeasurementsHistory(measurementsHistoryRows);
+        if (measurementsHistoryRows.length > 0) {
+          fillMeasurementInputsFromRow(measurementsHistoryRows[measurementsHistoryRows.length - 1], false);
+        }
         logMsg(`Загружено замеров: ${measurementsHistoryRows.length}.`);
       } catch (err) {
         logMsg('Ошибка загрузки замеров: ' + err.message);
