@@ -1,4 +1,4 @@
-const APP_VERSION = '2.90';
+const APP_VERSION = '2.91';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -855,10 +855,10 @@ function handleNextWorkout(userSpreadsheet, params, auth) {
   const colPlanSets = findCol(map, ['план подходов']);
   const colPlanReps = findCol(map, ['план повторений']);
   const colPlanRir = findCol(map, ['план rir']);
-  const colCorrWeight = findCol(map, ['Задача вес', 'коррект план вес']);
-  const colCorrSets = findCol(map, ['Задача подходов', 'коррект план подходов']);
-  const colCorrReps = findCol(map, ['Задача повторений', 'коррект план повторений']);
-  const colCorrRir = findCol(map, ['Задача rir', 'коррект план rir']);
+  const colCorrWeight = findCol(map, ['Задача вес', 'коррект. план вес', 'коррект план вес']);
+  const colCorrSets = findCol(map, ['Задача подходов', 'коррект. план подходов', 'коррект план подходов']);
+  const colCorrReps = findCol(map, ['Задача повторений', 'коррект. план повторений', 'коррект план повторений']);
+  const colCorrRir = findCol(map, ['Задача rir', 'коррект. план rir', 'коррект план rir']);
   const colFactWeight = findCol(map, ['факт вес']);
   const colFactRir = findCol(map, ['факт rir']);
 
@@ -1054,7 +1054,7 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
         factWeightVal = fallbackPlanW;
       } else if (colFactWeight) {
         const sheetHeaders = workoutsSheet.getRange(1, 1, 1, workoutsSheet.getLastColumn()).getValues()[0];
-        const colCorrW = findCol(map, ['Задача вес', 'коррект план вес']);
+        const colCorrW = findCol(map, ['Задача вес', 'коррект. план вес', 'коррект план вес']);
         const colPlanW = findCol(map, ['план вес', 'вес']);
         const wFromSheet = colCorrW
           ? parseNumberOrNull(workoutsSheet.getRange(rowIndex, colCorrW).getValue())
@@ -1142,10 +1142,10 @@ function handleAnalytics(userSpreadsheet, params, auth) {
   const colPlanSets = findCol(map, ['план подходов']);
   const colPlanReps = findCol(map, ['план повторений']);
   const colPlanRir = findCol(map, ['план rir']);
-  const colCorrWeight = findCol(map, ['Задача вес', 'коррект план вес']);
-  const colCorrSets = findCol(map, ['Задача подходов', 'коррект план подходов']);
-  const colCorrReps = findCol(map, ['Задача повторений', 'коррект план повторений']);
-  const colCorrRir = findCol(map, ['Задача rir', 'коррект план rir']);
+  const colCorrWeight = findCol(map, ['Задача вес', 'коррект. план вес', 'коррект план вес']);
+  const colCorrSets = findCol(map, ['Задача подходов', 'коррект. план подходов', 'коррект план подходов']);
+  const colCorrReps = findCol(map, ['Задача повторений', 'коррект. план повторений', 'коррект план повторений']);
+  const colCorrRir = findCol(map, ['Задача rir', 'коррект. план rir', 'коррект план rir']);
   const colFactWeight = findCol(map, ['факт вес']);
   const colFactRir = findCol(map, ['факт rir']);
 
