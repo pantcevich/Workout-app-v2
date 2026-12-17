@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.69</title>
+  <title>Дневник тренировок — v2.70</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -687,21 +687,39 @@
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 34px;
+      width: 56px;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.18s ease;
       z-index: 2;
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
     }
 
     .tabs-fade-left {
       left: 0;
-      background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
+      background: linear-gradient(
+        90deg,
+        var(--bg) 0%,
+        rgba(11, 15, 23, 0.92) 32%,
+        rgba(11, 15, 23, 0.58) 66%,
+        rgba(11, 15, 23, 0) 100%
+      );
+      mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
     }
 
     .tabs-fade-right {
       right: 0;
-      background: linear-gradient(270deg, var(--bg) 0%, transparent 100%);
+      background: linear-gradient(
+        270deg,
+        var(--bg) 0%,
+        rgba(11, 15, 23, 0.92) 32%,
+        rgba(11, 15, 23, 0.58) 66%,
+        rgba(11, 15, 23, 0) 100%
+      );
+      mask-image: linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
+      -webkit-mask-image: linear-gradient(270deg, #000 0%, rgba(0, 0, 0, 0.75) 55%, transparent 100%);
     }
 
     .tabs-scroll-arrow {
@@ -1666,7 +1684,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.69</span>
+      <span class="top-status-version">v2.70</span>
     </div>
 
     <header class="topbar">
@@ -1885,7 +1903,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.69 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.70 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2272,7 +2290,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.69';
+    const APP_VERSION = '2.70';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5982,7 +6000,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.69).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.70).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
