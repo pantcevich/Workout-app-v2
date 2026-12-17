@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.88</title>
+  <title>Дневник тренировок — v2.89</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.88) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.89) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -1472,24 +1472,89 @@
       text-align: center;
     }
 
-    .measurements-table-wrap {
-      overflow-x: auto;
-      margin-top: 12px;
+    .meas-history-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meas-fullscreen-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
       border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .meas-fullscreen-btn:hover {
+      border-color: var(--accent);
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .meas-history-box {
+      position: relative;
+      background: rgba(11, 18, 34, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .meas-history-box.is-fullscreen {
+      position: fixed;
+      inset: 14px;
+      z-index: 9990;
+      margin: 0 !important;
+      padding: 14px;
+      background: #0b1222;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meas-history-box.is-fullscreen .measurements-table-wrap {
+      flex: 1 1 auto;
+      max-height: none;
+      height: 100%;
+    }
+
+    .measurements-table-wrap {
+      overflow: auto;
+      max-height: 440px;
+      margin-top: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px;
+      background: #0f172a;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
     }
 
     .measurements-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.83rem;
     }
 
     .measurements-table th,
     .measurements-table td {
-      padding: 7px 6px;
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
       white-space: nowrap;
     }
 
@@ -1498,25 +1563,70 @@
       border-right: none;
     }
 
+    .measurements-table tbody tr:nth-child(even) td {
+      background: rgba(30, 41, 59, 0.36);
+    }
+
+    .measurements-table tbody tr:hover td {
+      background: rgba(56, 189, 248, 0.11);
+    }
+
     .measurements-table td {
       text-align: center;
       font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+      background: #0f172a;
     }
 
-    .measurements-table td:first-child {
-      text-align: left;
+    .measurements-table td.meas-val-unit {
+      color: #cbd5e1;
+    }
+
+    .measurements-table td.meas-val-empty {
+      color: #64748b;
     }
 
     .measurements-table thead th.meas-vth {
-      height: 122px;
-      padding: 8px 4px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 112px;
+      padding: 8px 5px;
       vertical-align: bottom;
       text-align: center;
-      background: rgba(15, 23, 42, 0.92);
-      color: #e2e8f0;
-      font-size: 0.78rem;
-      font-weight: 600;
+      background: linear-gradient(180deg, #162238 0%, #0f172a 100%);
+      color: #bae6fd;
+      font-size: 0.76rem;
+      font-weight: 700;
       line-height: 1.15;
+      box-shadow: 0 2px 6px rgba(2, 6, 23, 0.55);
+    }
+
+    .measurements-table thead th.meas-sticky-col {
+      left: 0;
+      z-index: 30;
+      text-align: left;
+      background: linear-gradient(180deg, #1a2842 0%, #111c30 100%);
+      box-shadow: 2px 2px 8px rgba(2, 6, 23, 0.65);
+    }
+
+    .measurements-table tbody td.meas-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      text-align: left;
+      font-weight: 700;
+      color: #f8fafc;
+      background: #131e33;
+      box-shadow: 2px 0 6px rgba(2, 6, 23, 0.5);
+    }
+
+    .measurements-table tbody tr:nth-child(even) td.meas-sticky-col {
+      background: #16233b;
+    }
+
+    .measurements-table tbody tr:hover td.meas-sticky-col {
+      background: #1a2d4b;
     }
 
     .measurements-table thead th.meas-vth .meas-vth-inner {
@@ -1525,7 +1635,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: flex-start;
-      max-height: 108px;
+      max-height: 98px;
       white-space: normal;
       word-break: break-word;
     }
@@ -2269,7 +2379,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.88</span>
+      <span class="top-status-version">v2.89</span>
     </div>
 
     <header class="topbar">
@@ -2665,8 +2775,14 @@
             </div>
           </div>
 
-          <div class="sub-card" style="margin-top: 14px;">
-            <h3 style="margin-top: 0;">История замеров</h3>
+          <div id="measHistoryFullscreenBox" class="sub-card meas-history-box" style="margin-top: 14px;">
+            <div class="meas-history-toolbar">
+              <h3 style="margin: 0;">История замеров</h3>
+              <button id="btnToggleMeasFullscreen" type="button" class="meas-fullscreen-btn" title="Развернуть таблицу на весь экран" aria-label="Развернуть таблицу на весь экран">
+                <span id="measFullscreenIcon">⛶</span>
+                <span id="measFullscreenLabel">На весь экран</span>
+              </button>
+            </div>
             <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
           </div>
         </section>
@@ -2675,7 +2791,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.88 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.89 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3215,7 +3331,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.88';
+    const APP_VERSION = '2.89';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7360,7 +7476,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.88).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.89).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8041,6 +8157,22 @@
       applyMeasurementDateState({ populate: true });
     }
 
+    function formatMeasurementCellWithUnit(rawVal, unit) {
+      const s = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
+      if (!s || s === '—') {
+        return { text: '—', empty: true };
+      }
+      if (!unit) {
+        return { text: s, empty: false };
+      }
+      const normalizedNum = s.replace(',', '.');
+      const num = Number(normalizedNum);
+      const formatted = Number.isFinite(num)
+        ? (Number.isInteger(num) ? String(num) : num.toFixed(1).replace('.', ','))
+        : s;
+      return { text: `${formatted} ${unit}`, empty: false };
+    }
+
     function renderMeasurementsHistory(rows) {
       const container = document.getElementById('measurementsHistoryContainer');
       const badge = document.getElementById('measurementsCountBadge');
@@ -8053,54 +8185,98 @@
         return;
       }
 
-      const headers = [
-        'дата',
-        'Рост',
-        'вес',
-        'обхват талии по пупку',
-        'обхват груди',
-        'обхват бедра',
-        'обхват таза',
-        'обхват шеи',
-        'обхват плеча (бицепс)',
-        'складка на животе',
-        'складка на подвздошной',
-        'складка на груди',
-        'складка на бедре',
-        'складка на трицепсе',
-        'примерный процент жира'
+      const columns = [
+        { title: 'Дата', key: 'дата', unit: '', stickyCol: true },
+        { title: 'Рост', key: 'Рост', unit: 'см' },
+        { title: 'Вес', key: 'вес', unit: 'кг' },
+        { title: 'Талия', key: 'обхват талии по пупку', unit: 'см' },
+        { title: 'Грудь', key: 'обхват груди', unit: 'см' },
+        { title: 'Бедро', key: 'обхват бедра', unit: 'см' },
+        { title: 'Таз', key: 'обхват таза', unit: 'см' },
+        { title: 'Шея', key: 'обхват шеи', unit: 'см' },
+        { title: 'Бицепс', key: 'обхват плеча (бицепс)', unit: 'см' },
+        { title: 'Скл. живот', key: 'складка на животе', unit: 'мм' },
+        { title: 'Скл. подвзд.', key: 'складка на подвздошной', unit: 'мм' },
+        { title: 'Скл. грудь', key: 'складка на груди', unit: 'мм' },
+        { title: 'Скл. бедро', key: 'складка на бедре', unit: 'мм' },
+        { title: 'Скл. трицепс', key: 'складка на трицепсе', unit: 'мм' },
+        { title: '% жира', key: 'примерный процент жира', unit: '%' }
       ];
 
+      const thHtml = columns.map(col => {
+        const cls = col.stickyCol ? 'meas-vth meas-sticky-col' : 'meas-vth';
+        return `<th class="${cls}" title="${escapeHtml(col.key)}"><span class="meas-vth-inner">${escapeHtml(col.title)}</span></th>`;
+      }).join('');
+
       const htmlRows = list.map(r => {
-        const cells = [
-          r['дата'] || '',
-          r['Рост'] ?? '',
-          r['вес'] ?? '',
-          r['обхват талии по пупку'] ?? '',
-          r['обхват груди'] ?? '',
-          r['обхват бедра'] ?? '',
-          r['обхват таза'] ?? '',
-          r['обхват шеи'] ?? '',
-          r['обхват плеча (бицепс)'] ?? '',
-          r['складка на животе'] ?? '',
-          r['складка на подвздошной'] ?? '',
-          r['складка на груди'] ?? '',
-          r['складка на бедре'] ?? '',
-          r['складка на трицепсе'] ?? '',
-          r['примерный процент жира'] ?? ''
-        ];
-        return `<tr>${cells.map(c => `<td>${escapeHtml(String(c))}</td>`).join('')}</tr>`;
+        const tds = columns.map(col => {
+          if (col.stickyCol) {
+            const dText = String(r[col.key] || '—').trim() || '—';
+            return `<td class="meas-sticky-col">${escapeHtml(dText)}</td>`;
+          }
+          const formatted = formatMeasurementCellWithUnit(r[col.key], col.unit);
+          const cls = formatted.empty ? 'meas-val-unit meas-val-empty' : 'meas-val-unit';
+          return `<td class="${cls}">${escapeHtml(formatted.text)}</td>`;
+        }).join('');
+        return `<tr>${tds}</tr>`;
       }).join('');
 
       container.innerHTML = `
         <div class="measurements-table-wrap">
           <table class="measurements-table">
-            <thead><tr>${headers.map(h => `<th class="meas-vth"><span class="meas-vth-inner">${escapeHtml(h)}</span></th>`).join('')}</tr></thead>
+            <thead><tr>${thHtml}</tr></thead>
             <tbody>${htmlRows}</tbody>
           </table>
         </div>
       `;
     }
+
+    function setMeasurementsFullscreenState(enabled) {
+      const box = document.getElementById('measHistoryFullscreenBox');
+      const label = document.getElementById('measFullscreenLabel');
+      const icon = document.getElementById('measFullscreenIcon');
+      if (!box) return;
+      box.classList.toggle('is-fullscreen', Boolean(enabled));
+      if (label) {
+        label.textContent = enabled ? 'Свернуть' : 'На весь экран';
+      }
+      if (icon) {
+        icon.textContent = enabled ? '✕' : '⛶';
+      }
+      if (typeof redrawAllChartsOnResize === 'function') {
+        requestAnimationFrame(() => redrawAllChartsOnResize());
+      }
+    }
+
+    (function initMeasurementsFullscreenControls() {
+      function bindFsBtn() {
+        const btn = document.getElementById('btnToggleMeasFullscreen');
+        if (btn && !btn.dataset.boundFs) {
+          btn.dataset.boundFs = '1';
+          btn.addEventListener('click', () => {
+            const box = document.getElementById('measHistoryFullscreenBox');
+            const isFs = box ? box.classList.contains('is-fullscreen') : false;
+            setMeasurementsFullscreenState(!isFs);
+          });
+        }
+        if (!document.body.dataset.boundMeasEsc) {
+          document.body.dataset.boundMeasEsc = '1';
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+              const box = document.getElementById('measHistoryFullscreenBox');
+              if (box && box.classList.contains('is-fullscreen')) {
+                setMeasurementsFullscreenState(false);
+              }
+            }
+          });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindFsBtn);
+      } else {
+        bindFsBtn();
+      }
+    })();
 
     async function loadMeasurements() {
       if (!isLoggedIn()) {
