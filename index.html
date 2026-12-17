@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.113</title>
+  <title>Дневник тренировок — v2.114</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1166,7 +1166,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.113) === */
+    /* === Measurement Trend Deltas (v2.114) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1297,7 +1297,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.113) === */
+    /* === Collapsible Measurement History Blocks (v2.114) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1441,7 +1441,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.113) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.114) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2762,7 +2762,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.113</span>
+      <span class="top-status-version">v2.114</span>
     </div>
 
     <header class="topbar">
@@ -3218,7 +3218,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.113 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.114 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3771,21 +3771,21 @@
           <button id="btnMeasHistoryAllTime" type="button" class="secondary small">Вся история</button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
-          <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
-            <label for="measHistoryDateFromText" style="font-size: 0.82rem; color: var(--muted);">Показывать историю с:</label>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+            <label for="measHistoryDateFromText" style="margin: 0; font-size: 0.82rem; color: var(--muted);">Показывать историю с:</label>
             <div class="date-input-wrap" style="max-width: none; width: 100%;">
               <input id="measHistoryDateFromText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input" aria-label="Показывать историю с" />
               <button id="btnPickMeasHistoryDateFrom" type="button" class="calendar-trigger-btn" title="Выбрать начальную дату в календаре" aria-label="Выбрать начальную дату в календаре">📅</button>
+              <input id="measHistoryDateFrom" type="date" aria-label="Календарь начальной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
             </div>
-            <input id="measHistoryDateFrom" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
           </div>
-          <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
-            <label for="measHistoryDateToText" style="font-size: 0.82rem; color: var(--muted);">До:</label>
+          <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+            <label for="measHistoryDateToText" style="margin: 0; font-size: 0.82rem; color: var(--muted);">До:</label>
             <div class="date-input-wrap" style="max-width: none; width: 100%;">
               <input id="measHistoryDateToText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input" aria-label="Показывать историю до" />
               <button id="btnPickMeasHistoryDateTo" type="button" class="calendar-trigger-btn" title="Выбрать конечную дату в календаре" aria-label="Выбрать конечную дату в календаре">📅</button>
+              <input id="measHistoryDateTo" type="date" aria-label="Календарь конечной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
             </div>
-            <input id="measHistoryDateTo" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
           </div>
         </div>
       </div>
@@ -3801,7 +3801,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.113';
+    const APP_VERSION = '2.114';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8049,7 +8049,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.113).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.114).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -9125,6 +9125,9 @@
 
     function openNativeDatePickerForInput(pickerEl) {
       if (!pickerEl) return;
+      if (!pickerEl.value && typeof formatDateIsoLocal === 'function') {
+        pickerEl.value = formatDateIsoLocal(new Date());
+      }
       try {
         if (typeof pickerEl.showPicker === 'function') {
           pickerEl.showPicker();
