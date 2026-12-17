@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.106</title>
+  <title>Дневник тренировок — v2.107</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.106) === */
+    /* === Measurement Trend Deltas (v2.107) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1234,7 +1234,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.106) === */
+    /* === Collapsible Measurement History Blocks (v2.107) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1378,7 +1378,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.106) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.107) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2699,7 +2699,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.106</span>
+      <span class="top-status-version">v2.107</span>
     </div>
 
     <header class="topbar">
@@ -3119,9 +3119,9 @@
             <div id="measHistoryFullscreenBox" class="sub-card meas-history-box" style="margin-top: 14px;">
             <div class="meas-history-toolbar">
               <h3 style="margin: 0;">История замеров</h3>
-              <button id="btnToggleMeasFullscreen" type="button" class="meas-fullscreen-btn" title="Развернуть таблицу на весь экран" aria-label="Развернуть таблицу на весь экран">
-                <span id="measFullscreenIcon">⛶</span>
-                <span id="measFullscreenLabel">На весь экран</span>
+              <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn" title="Настроить показатели на свёрнутых плашках" aria-label="Настроить показатели на свёрнутых плашках">
+                <span>⚙</span>
+                <span>Настроить</span>
               </button>
             </div>
             <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
@@ -3146,7 +3146,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.106 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.107 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3685,8 +3685,27 @@
     </div>
   </div>
 
+
+  <!-- Модальное окно: Настройка показателей на свёрнутых плашках замеров -->
+  <div id="measSummarySettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measSummarySettingsTitle">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="measSummarySettingsTitle">Показатели на свёрнутых плашках</h3>
+        <button type="button" class="small" data-close-modal="measSummarySettingsModal">Закрыть</button>
+      </div>
+      <p class="meta-line" style="margin-top: 0; margin-bottom: 12px;">
+        Выберите показатели, которые будут отображаться в плашках рядом с датой в свёрнутой карточке замера. По умолчанию плашки скрыты.
+      </p>
+      <div id="measSummaryCheckboxesList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 12px;"></div>
+      <div class="modal-footer">
+        <button id="btnResetMeasSummarySettings" type="button" class="secondary small">Скрыть все</button>
+        <button id="btnSaveMeasSummarySettings" type="button" class="primary">Применить</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = '2.106';
+    const APP_VERSION = '2.107';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7934,7 +7953,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.106).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.107).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8788,15 +8807,14 @@
         const isExpanded = expandedMeasurementDayKeys.has(dayKey);
         const weekday = typeof getRuWeekdayLabel === 'function' ? getRuWeekdayLabel(dateStr) : '';
 
-        const weightFmt = formatMeasurementCellWithUnit(row['вес'], 'кг');
-        const waistFmt = formatMeasurementCellWithUnit(row['обхват талии по пупку'], 'см');
-        const fatFmt = formatMeasurementCellWithUnit(row['примерный процент жира'], '%');
-
-        const pillsHtml = [
-          !weightFmt.empty ? `<span class="meas-day-pill">Вес: ${escapeHtml(weightFmt.text)}</span>` : '',
-          !waistFmt.empty ? `<span class="meas-day-pill">Талия: ${escapeHtml(waistFmt.text)}</span>` : '',
-          !fatFmt.empty ? `<span class="meas-day-pill">% жира: ${escapeHtml(fatFmt.text)}</span>` : ''
-        ].filter(Boolean).join('');
+        const selectedSummaryKeys = getSelectedMeasurementSummaryKeys();
+        const pillsHtml = selectedSummaryKeys.map(key => {
+          const mf = metricFields.find(item => item.key === key);
+          if (!mf) return '';
+          const fmt = formatMeasurementCellWithUnit(row[mf.key], mf.unit);
+          if (fmt.empty) return '';
+          return `<span class="meas-day-pill">${escapeHtml(mf.label)}: ${escapeHtml(fmt.text)}</span>`;
+        }).filter(Boolean).join('');
 
         const filledCount = metricFields.reduce((acc, f) => {
           const fmt = formatMeasurementCellWithUnit(row[f.key], f.unit);
@@ -8872,50 +8890,98 @@
       container.appendChild(listWrap);
     }
 
-    function setMeasurementsFullscreenState(enabled) {
-      const box = document.getElementById('measHistoryFullscreenBox');
-      const label = document.getElementById('measFullscreenLabel');
-      const icon = document.getElementById('measFullscreenIcon');
-      if (!box) return;
-      box.classList.toggle('is-fullscreen', Boolean(enabled));
-      if (label) {
-        label.textContent = enabled ? 'Свернуть' : 'На весь экран';
-      }
-      if (icon) {
-        icon.textContent = enabled ? '✕' : '⛶';
-      }
-      if (typeof redrawAllChartsOnResize === 'function') {
-        requestAnimationFrame(() => redrawAllChartsOnResize());
+    const MEAS_SUMMARY_FIELDS_CONFIG = [
+      { key: 'вес', label: 'Вес' },
+      { key: 'обхват талии по пупку', label: 'Талия' },
+      { key: 'примерный процент жира', label: '% жира' },
+      { key: 'Рост', label: 'Рост' },
+      { key: 'обхват груди', label: 'Грудь' },
+      { key: 'обхват бедра', label: 'Бедро' },
+      { key: 'обхват таза', label: 'Таз' },
+      { key: 'обхват шеи', label: 'Шея' },
+      { key: 'обхват плеча (бицепс)', label: 'Плечо (бицепс)' },
+      { key: 'складка на животе', label: 'Складка на животе' },
+      { key: 'складка на подвздошной', label: 'Складка на подвздошной' },
+      { key: 'складка на груди', label: 'Складка на груди' },
+      { key: 'складка на бедре', label: 'Складка на бедре' },
+      { key: 'складка на трицепсе', label: 'Складка на трицепсе' }
+    ];
+    const MEAS_SUMMARY_STORAGE_KEY = 'workout_pwa_meas_summary_pills_v1';
+
+    function getSelectedMeasurementSummaryKeys() {
+      try {
+        const raw = localStorage.getItem(MEAS_SUMMARY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        const allowed = new Set(MEAS_SUMMARY_FIELDS_CONFIG.map(x => x.key));
+        return parsed.filter(k => allowed.has(k));
+      } catch (_) {
+        return [];
       }
     }
 
-    (function initMeasurementsFullscreenControls() {
-      function bindFsBtn() {
-        const btn = document.getElementById('btnToggleMeasFullscreen');
-        if (btn && !btn.dataset.boundFs) {
-          btn.dataset.boundFs = '1';
-          btn.addEventListener('click', () => {
-            const box = document.getElementById('measHistoryFullscreenBox');
-            const isFs = box ? box.classList.contains('is-fullscreen') : false;
-            setMeasurementsFullscreenState(!isFs);
+    function saveSelectedMeasurementSummaryKeys(keys) {
+      const allowed = new Set(MEAS_SUMMARY_FIELDS_CONFIG.map(x => x.key));
+      const clean = Array.from(new Set((Array.isArray(keys) ? keys : []).filter(k => allowed.has(k))));
+      try {
+        localStorage.setItem(MEAS_SUMMARY_STORAGE_KEY, JSON.stringify(clean));
+      } catch (_) {}
+      return clean;
+    }
+
+    function renderMeasSummarySettingsModalList(selectedKeys) {
+      const listEl = document.getElementById('measSummaryCheckboxesList');
+      if (!listEl) return;
+      const selectedSet = new Set(selectedKeys || []);
+      listEl.innerHTML = MEAS_SUMMARY_FIELDS_CONFIG.map(field => {
+        const checked = selectedSet.has(field.key) ? 'checked' : '';
+        return `
+          <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.55); cursor: pointer; font-size: 0.85rem; margin: 0;">
+            <input type="checkbox" data-meas-summary-key="${escapeHtml(field.key)}" ${checked} />
+            <span>${escapeHtml(field.label)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function openMeasSummarySettingsModal() {
+      renderMeasSummarySettingsModalList(getSelectedMeasurementSummaryKeys());
+      openModal('measSummarySettingsModal');
+    }
+
+    (function initMeasurementsSummarySettingsControls() {
+      function bindSummarySettings() {
+        const btnOpen = document.getElementById('btnOpenMeasSummarySettings');
+        if (btnOpen && !btnOpen.dataset.boundSummaryOpen) {
+          btnOpen.dataset.boundSummaryOpen = '1';
+          btnOpen.addEventListener('click', openMeasSummarySettingsModal);
+        }
+
+        const btnReset = document.getElementById('btnResetMeasSummarySettings');
+        if (btnReset && !btnReset.dataset.boundSummaryReset) {
+          btnReset.dataset.boundSummaryReset = '1';
+          btnReset.addEventListener('click', () => {
+            renderMeasSummarySettingsModalList([]);
           });
         }
-        if (!document.body.dataset.boundMeasEsc) {
-          document.body.dataset.boundMeasEsc = '1';
-          document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-              const box = document.getElementById('measHistoryFullscreenBox');
-              if (box && box.classList.contains('is-fullscreen')) {
-                setMeasurementsFullscreenState(false);
-              }
-            }
+
+        const btnSave = document.getElementById('btnSaveMeasSummarySettings');
+        if (btnSave && !btnSave.dataset.boundSummarySave) {
+          btnSave.dataset.boundSummarySave = '1';
+          btnSave.addEventListener('click', () => {
+            const boxes = Array.from(document.querySelectorAll('#measSummaryCheckboxesList input[type="checkbox"][data-meas-summary-key]'));
+            const chosen = boxes.filter(b => b.checked).map(b => b.getAttribute('data-meas-summary-key'));
+            saveSelectedMeasurementSummaryKeys(chosen);
+            renderMeasurementsHistory(measurementsHistoryRows);
+            closeModal('measSummarySettingsModal');
           });
         }
       }
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bindFsBtn);
+        document.addEventListener('DOMContentLoaded', bindSummarySettings);
       } else {
-        bindFsBtn();
+        bindSummarySettings();
       }
     })();
 
