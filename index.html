@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.102</title>
+  <title>Дневник тренировок — v2.103</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.102) === */
+    /* === Measurement Trend Deltas (v2.103) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1111,13 +1111,39 @@
       gap: 6px;
       margin-bottom: 4px;
     }
+    .meas-field-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+    }
+    .meas-name-chip {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 156px;
+      width: 156px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      user-select: none;
+      pointer-events: none;
+      overflow-wrap: anywhere;
+    }
     .meas-input-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      flex: 1 1 auto;
       flex-wrap: nowrap;
-      width: 100%;
       min-width: 0;
     }
     .meas-input-row .input-with-suffix,
@@ -1130,6 +1156,14 @@
     .meas-input-row .meas-delta-badge {
       flex-shrink: 0;
       margin-left: auto;
+    }
+    @media (max-width: 520px) {
+      .meas-name-chip {
+        flex: 0 0 116px;
+        width: 116px;
+        padding: 6px 8px;
+        font-size: 0.73rem;
+      }
     }
     .meas-subtabs-row {
       display: flex;
@@ -1189,7 +1223,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.102) === */
+    /* === Collapsible Measurement History Blocks (v2.103) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1333,7 +1367,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.102) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.103) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2654,7 +2688,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.102</span>
+      <span class="top-status-version">v2.103</span>
     </div>
 
     <header class="topbar">
@@ -2913,11 +2947,11 @@
               </div>
             </div>
             <div class="measurements-grid">
-              <label>
-                <span class="meas-label-row"><span>дата</span></span>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">дата</span>
                 <span class="meas-input-row">
                   <span class="date-input-wrap">
-                    <input id="measDate" type="text" class="date-text-input" placeholder="ДД.ММ.ГГГГ" inputmode="numeric" autocomplete="off" />
+                    <input id="measDate" type="text" class="date-text-input" aria-label="дата" placeholder="ДД.ММ.ГГГГ" inputmode="numeric" autocomplete="off" />
                     <button
                       id="btnOpenMeasDatePicker"
                       type="button"
@@ -2928,139 +2962,139 @@
                     <input id="measDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
                   </span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>Рост</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">Рост</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" />
+                    <input id="measHeight" type="number" step="0.1" min="50" max="260" aria-label="Рост" placeholder="178" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaHeight" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>вес</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">вес</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-kg">
-                    <input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" />
+                    <input id="measWeight" type="number" step="0.1" min="20" max="350" aria-label="вес" placeholder="65" />
                     <span class="input-unit-suffix">кг</span>
                   </span>
                   <span id="measDeltaWeight" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
+              </div>
 
-              <label>
-                <span class="meas-label-row"><span>обхват талии по пупку</span></span>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват талии по пупку</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measWaist" type="number" step="0.1" min="0" max="250" />
+                    <input id="measWaist" type="number" step="0.1" min="0" max="250" aria-label="обхват талии по пупку" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaWaist" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>обхват груди</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват груди</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measChest" type="number" step="0.1" min="0" max="250" />
+                    <input id="measChest" type="number" step="0.1" min="0" max="250" aria-label="обхват груди" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaChest" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>обхват бедра</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват бедра</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measThigh" type="number" step="0.1" min="0" max="250" />
+                    <input id="measThigh" type="number" step="0.1" min="0" max="250" aria-label="обхват бедра" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaThigh" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>обхват таза</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват таза</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measHips" type="number" step="0.1" min="0" max="250" />
+                    <input id="measHips" type="number" step="0.1" min="0" max="250" aria-label="обхват таза" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaHips" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>обхват шеи</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват шеи</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measNeck" type="number" step="0.1" min="0" max="150" />
+                    <input id="measNeck" type="number" step="0.1" min="0" max="150" aria-label="обхват шеи" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaNeck" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>обхват плеча (бицепс)</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">обхват плеча (бицепс)</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-cm">
-                    <input id="measBicep" type="number" step="0.1" min="0" max="150" />
+                    <input id="measBicep" type="number" step="0.1" min="0" max="150" aria-label="обхват плеча (бицепс)" />
                     <span class="input-unit-suffix">см</span>
                   </span>
                   <span id="measDeltaBicep" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
+              </div>
 
-              <label>
-                <span class="meas-label-row"><span>складка на животе</span></span>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">складка на животе</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-mm">
-                    <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" />
+                    <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" aria-label="складка на животе" />
                     <span class="input-unit-suffix">мм</span>
                   </span>
                   <span id="measDeltaFoldAbdomen" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>складка на подвздошной</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">складка на подвздошной</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-mm">
-                    <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" />
+                    <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" aria-label="складка на подвздошной" />
                     <span class="input-unit-suffix">мм</span>
                   </span>
                   <span id="measDeltaFoldSuprailiac" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>складка на груди</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">складка на груди</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-mm">
-                    <input id="measFoldChest" type="number" step="0.1" min="0" max="200" />
+                    <input id="measFoldChest" type="number" step="0.1" min="0" max="200" aria-label="складка на груди" />
                     <span class="input-unit-suffix">мм</span>
                   </span>
                   <span id="measDeltaFoldChest" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>складка на бедре</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">складка на бедре</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-mm">
-                    <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" />
+                    <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" aria-label="складка на бедре" />
                     <span class="input-unit-suffix">мм</span>
                   </span>
                   <span id="measDeltaFoldThigh" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
-              <label>
-                <span class="meas-label-row"><span>складка на трицепсе</span></span>
+              </div>
+              <div class="meas-field-line">
+                <span class="meas-name-chip" aria-hidden="true">складка на трицепсе</span>
                 <span class="meas-input-row">
                   <span class="input-with-suffix suffix-mm">
-                    <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" />
+                    <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" aria-label="складка на трицепсе" />
                     <span class="input-unit-suffix">мм</span>
                   </span>
                   <span id="measDeltaFoldTricep" class="meas-delta-badge is-empty"></span>
                 </span>
-              </label>
+              </div>
             </div>
 
             <div class="row" style="margin-top: 12px;">
@@ -3101,7 +3135,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.102 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.103 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3641,7 +3675,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.102';
+    const APP_VERSION = '2.103';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7889,7 +7923,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.102).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.103).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
