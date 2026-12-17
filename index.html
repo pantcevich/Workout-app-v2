@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.93</title>
+  <title>Дневник тренировок — v2.94</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.93) === */
+    /* === Measurement Trend Deltas (v2.94) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1143,7 +1143,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.93) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.94) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2445,7 +2445,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.93</span>
+      <span class="top-status-version">v2.94</span>
     </div>
 
     <header class="topbar">
@@ -2467,7 +2467,6 @@
         <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
         <button type="button" class="tab-btn" data-tab="analytics">Аналитика</button>
         <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
-        <button type="button" class="tab-btn" data-tab="journal">Журнал</button>
         <button type="button" class="tab-btn" data-tab="measurements">Замеры</button>
       </div>
       <button id="tabsScrollRight" type="button" class="tabs-scroll-arrow right" aria-label="Прокрутить вкладки вправо">
@@ -2479,7 +2478,14 @@
     <div id="mainGrid" class="main-grid two-col">
       <div style="min-width: 0; max-width: 100%;">
         <section id="tab-workout" class="card">
-          <div class="exercise-header">
+          <div class="analytics-subtabs" role="tablist" aria-label="Разделы тренировки" style="margin-bottom: 12px;">
+            <button id="btnWorkoutSubtabToday" type="button" class="analytics-subtab-btn active" data-workout-subtab="today" role="tab" aria-selected="true">Тренировка сегодня</button>
+            <button id="btnWorkoutSubtabJournal" type="button" class="analytics-subtab-btn" data-workout-subtab="journal" role="tab" aria-selected="false">Журнал тренировок</button>
+            <button id="btnWorkoutSubtabDynamics" type="button" class="analytics-subtab-btn" data-workout-subtab="dynamics" role="tab" aria-selected="false">Динамика прогрессии</button>
+          </div>
+
+          <div id="workoutSubtabToday">
+<div class="exercise-header">
             <div class="row">
               <span id="workoutMeta" class="badge">План не загружен</span>
               <button id="btnReloadWorkout" type="button" class="refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
@@ -2521,16 +2527,30 @@
             <button id="btnDeleteDraft" type="button" class="workout-action-btn danger">удалить черновик</button>
             <button id="btnSubmitWorkout" type="button" class="workout-action-btn success">отправить тренировку</button>
           </div>
-        </section>
-
-        <section id="tab-analytics" class="card hidden">
-          <h2>Аналитика</h2>
-          <div class="analytics-subtabs" role="tablist" aria-label="Разделы аналитики">
-            <button id="btnAnalyticsSubtabTrainings" type="button" class="analytics-subtab-btn active" data-analytics-subtab="trainings" role="tab" aria-selected="true">Динамика тренировок</button>
-            <button id="btnAnalyticsSubtabMeasurements" type="button" class="analytics-subtab-btn" data-analytics-subtab="measurements" role="tab" aria-selected="false">Динамика замеров</button>
           </div>
 
-          <div id="analyticsSubtabTrainings">
+          <div id="workoutSubtabJournal" class="hidden">
+<div class="exercise-header">
+            <h2 style="margin: 0;">Журнал тренировок</h2>
+            <span id="journalCountBadge" class="badge">Записей: 0</span>
+          </div>
+          <div class="journal-toolbar">
+            <div class="journal-filters">
+              <select id="journalWorkoutFilter" aria-label="Фильтр по тренировке">
+                <option value="__all__">Все тренировки</option>
+              </select>
+              <select id="journalSortSelect" aria-label="Сортировка журнала">
+                <option value="asc">По порядку (сначала ранние)</option>
+                <option value="desc">Сначала последние</option>
+              </select>
+            </div>
+            <button id="btnReloadJournal" type="button" class="refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          </div>
+          <div id="journalContainer"></div>
+          </div>
+
+          <div id="workoutSubtabDynamics" class="hidden">
+<div id="analyticsSubtabTrainings">
             <div class="kpis">
               <div class="kpi">
                 <div id="kpiSessions" class="kpi-val">0 из 0</div>
@@ -2562,44 +2582,20 @@
                 </select>
               </div>
               <button id="btnLoadAnalytics" type="button" class="refresh-icon-btn" title="Обновить аналитику" aria-label="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-          <script>
-            (function() {
-              function bindAnalyticsSubtabs() {
-                const bTrain = document.getElementById('btnAnalyticsSubtabTrainings');
-                const bMeas = document.getElementById('btnAnalyticsSubtabMeasurements');
-                const bRelMeas = document.getElementById('btnReloadMeasurementsCharts');
-                if (bTrain && !bTrain.dataset.boundSubtab) {
-                  bTrain.dataset.boundSubtab = '1';
-                  bTrain.addEventListener('click', function() {
-                    if (typeof setAnalyticsSubtab === 'function') setAnalyticsSubtab('trainings');
-                  });
-                }
-                if (bMeas && !bMeas.dataset.boundSubtab) {
-                  bMeas.dataset.boundSubtab = '1';
-                  bMeas.addEventListener('click', function() {
-                    if (typeof setAnalyticsSubtab === 'function') setAnalyticsSubtab('measurements');
-                  });
-                }
-                if (bRelMeas && !bRelMeas.dataset.boundReload) {
-                  bRelMeas.dataset.boundReload = '1';
-                  bRelMeas.addEventListener('click', function() {
-                    if (typeof loadMeasurements === 'function') loadMeasurements();
-                  });
-                }
-              }
-              if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', bindAnalyticsSubtabs);
-              } else {
-                bindAnalyticsSubtabs();
-              }
-            })();
-          </script>
+          
             </div>
 
             <div id="analyticsChartsArea"></div>
           </div>
+          </div>
+        </section>
 
-          <div id="analyticsSubtabMeasurements" class="hidden">
+        <section id="tab-analytics" class="card hidden">
+          <h2>Аналитика</h2>
+          <div class="analytics-subtabs" role="tablist" aria-label="Разделы аналитики">
+            <button id="btnAnalyticsSubtabMeasurements" type="button" class="analytics-subtab-btn active" data-analytics-subtab="measurements" role="tab" aria-selected="true">Динамика замеров</button>
+          </div>
+<div id="analyticsSubtabMeasurements">
             <div class="analytics-toolbar">
               <div class="analytics-toolbar-left">
                 <span class="meta-line" style="margin: 0;">Динамика параметров по датам замеров</span>
@@ -2665,25 +2661,7 @@
 
         </section>
 
-        <section id="tab-journal" class="card hidden">
-          <div class="exercise-header">
-            <h2 style="margin: 0;">Журнал тренировок</h2>
-            <span id="journalCountBadge" class="badge">Записей: 0</span>
-          </div>
-          <div class="journal-toolbar">
-            <div class="journal-filters">
-              <select id="journalWorkoutFilter" aria-label="Фильтр по тренировке">
-                <option value="__all__">Все тренировки</option>
-              </select>
-              <select id="journalSortSelect" aria-label="Сортировка журнала">
-                <option value="asc">По порядку (сначала ранние)</option>
-                <option value="desc">Сначала последние</option>
-              </select>
-            </div>
-            <button id="btnReloadJournal" type="button" class="refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-          </div>
-          <div id="journalContainer"></div>
-        </section>
+        
 
         <section id="tab-measurements" class="card hidden">
           <div class="exercise-header">
@@ -2860,7 +2838,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.93 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.94 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3400,7 +3378,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.93';
+    const APP_VERSION = '2.94';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6320,6 +6298,48 @@
       }
     }
 
+    let activeWorkoutSubtab = 'today';
+
+    function setWorkoutSubtab(subtabName) {
+      if (subtabName === 'journal') activeWorkoutSubtab = 'journal';
+      else if (subtabName === 'dynamics') activeWorkoutSubtab = 'dynamics';
+      else activeWorkoutSubtab = 'today';
+
+      const bToday = document.getElementById('btnWorkoutSubtabToday');
+      const bJournal = document.getElementById('btnWorkoutSubtabJournal');
+      const bDynamics = document.getElementById('btnWorkoutSubtabDynamics');
+
+      const pToday = document.getElementById('workoutSubtabToday');
+      const pJournal = document.getElementById('workoutSubtabJournal');
+      const pDynamics = document.getElementById('workoutSubtabDynamics');
+
+      if (bToday) {
+        bToday.classList.toggle('active', activeWorkoutSubtab === 'today');
+        bToday.setAttribute('aria-selected', String(activeWorkoutSubtab === 'today'));
+      }
+      if (bJournal) {
+        bJournal.classList.toggle('active', activeWorkoutSubtab === 'journal');
+        bJournal.setAttribute('aria-selected', String(activeWorkoutSubtab === 'journal'));
+      }
+      if (bDynamics) {
+        bDynamics.classList.toggle('active', activeWorkoutSubtab === 'dynamics');
+        bDynamics.setAttribute('aria-selected', String(activeWorkoutSubtab === 'dynamics'));
+      }
+
+      if (pToday) pToday.classList.toggle('hidden', activeWorkoutSubtab !== 'today');
+      if (pJournal) pJournal.classList.toggle('hidden', activeWorkoutSubtab !== 'journal');
+      if (pDynamics) pDynamics.classList.toggle('hidden', activeWorkoutSubtab !== 'dynamics');
+
+      if (activeWorkoutSubtab === 'journal') {
+        if (currentAnalyticsPayload) renderWorkoutJournal(currentAnalyticsPayload);
+        if (isLoggedIn()) loadAnalytics();
+      } else if (activeWorkoutSubtab === 'dynamics') {
+        if (currentAnalyticsPayload) renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+        if (isLoggedIn()) loadAnalytics();
+        requestAnimationFrame(() => redrawAnalyticsCharts());
+      }
+    }
+
     function parseMeasurementDateObj(dateStr) {
       const s = String(dateStr || '').trim();
       const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
@@ -7296,21 +7316,23 @@
         document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
         document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
         document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
-        document.getElementById('tab-journal').classList.toggle('hidden', tab !== 'journal');
         const tabMeasurementsEl = document.getElementById('tab-measurements');
         if (tabMeasurementsEl) tabMeasurementsEl.classList.toggle('hidden', tab !== 'measurements');
         btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-        if (tab === 'analytics') {
+        if (tab === 'workout') {
+          if (activeWorkoutSubtab === 'dynamics') {
+            if (isLoggedIn()) loadAnalytics();
+            requestAnimationFrame(() => redrawAnalyticsCharts());
+          } else if (activeWorkoutSubtab === 'journal') {
+            if (isLoggedIn()) loadAnalytics();
+            else if (currentAnalyticsPayload) renderWorkoutJournal(currentAnalyticsPayload);
+          }
+        } else if (tab === 'analytics') {
+          prefillMeasurementsDefaultsFromProfile();
           if (isLoggedIn()) {
-            loadAnalytics();
+            loadMeasurements();
           }
           requestAnimationFrame(() => redrawAnalyticsCharts());
-        } else if (tab === 'journal') {
-          if (isLoggedIn()) {
-            loadAnalytics();
-          } else if (currentAnalyticsPayload) {
-            renderWorkoutJournal(currentAnalyticsPayload);
-          }
         } else if (tab === 'measurements') {
           prefillMeasurementsDefaultsFromProfile();
           if (isLoggedIn()) {
@@ -7463,6 +7485,13 @@
         renderAnalyticsExerciseCharts(currentAnalyticsPayload);
       }
     });
+    const btnWSubToday = document.getElementById('btnWorkoutSubtabToday');
+    const btnWSubJournal = document.getElementById('btnWorkoutSubtabJournal');
+    const btnWSubDynamics = document.getElementById('btnWorkoutSubtabDynamics');
+    if (btnWSubToday) btnWSubToday.addEventListener('click', () => setWorkoutSubtab('today'));
+    if (btnWSubJournal) btnWSubJournal.addEventListener('click', () => setWorkoutSubtab('journal'));
+    if (btnWSubDynamics) btnWSubDynamics.addEventListener('click', () => setWorkoutSubtab('dynamics'));
+
     document.getElementById('btnLoadAnalytics').addEventListener('click', loadAnalytics);
     document.getElementById('btnReloadJournal').addEventListener('click', loadAnalytics);
     document.getElementById('journalWorkoutFilter').addEventListener('change', () => {
@@ -7550,7 +7579,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.93).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.94).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
