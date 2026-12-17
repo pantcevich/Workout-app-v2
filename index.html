@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.89</title>
+  <title>Дневник тренировок — v2.90</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,47 @@
       display: none !important;
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.89) === */
+    /* === Measurement Trend Deltas (v2.90) === */
+    .meas-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .meas-delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .meas-delta-badge.is-empty {
+      display: none;
+    }
+    .meas-delta-badge.is-up {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .meas-delta-badge.is-down {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .meas-delta-badge.is-same {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.90) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2379,7 +2419,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.89</span>
+      <span class="top-status-version">v2.90</span>
     </div>
 
     <header class="topbar">
@@ -2661,14 +2701,14 @@
                 </span>
               </label>
               <label>
-                Рост
+                <span class="meas-label-row"><span>Рост</span><span id="measDeltaHeight" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                вес
+                <span class="meas-label-row"><span>вес</span><span id="measDeltaWeight" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-kg">
                   <input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" />
                   <span class="input-unit-suffix">кг</span>
@@ -2676,42 +2716,42 @@
               </label>
 
               <label>
-                обхват талии по пупку
+                <span class="meas-label-row"><span>обхват талии по пупку</span><span id="measDeltaWaist" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measWaist" type="number" step="0.1" min="0" max="250" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                обхват груди
+                <span class="meas-label-row"><span>обхват груди</span><span id="measDeltaChest" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measChest" type="number" step="0.1" min="0" max="250" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                обхват бедра
+                <span class="meas-label-row"><span>обхват бедра</span><span id="measDeltaThigh" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measThigh" type="number" step="0.1" min="0" max="250" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                обхват таза
+                <span class="meas-label-row"><span>обхват таза</span><span id="measDeltaHips" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measHips" type="number" step="0.1" min="0" max="250" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                обхват шеи
+                <span class="meas-label-row"><span>обхват шеи</span><span id="measDeltaNeck" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measNeck" type="number" step="0.1" min="0" max="150" />
                   <span class="input-unit-suffix">см</span>
                 </span>
               </label>
               <label>
-                обхват плеча (бицепс)
+                <span class="meas-label-row"><span>обхват плеча (бицепс)</span><span id="measDeltaBicep" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-cm">
                   <input id="measBicep" type="number" step="0.1" min="0" max="150" />
                   <span class="input-unit-suffix">см</span>
@@ -2719,35 +2759,35 @@
               </label>
 
               <label>
-                складка на животе
+                <span class="meas-label-row"><span>складка на животе</span><span id="measDeltaFoldAbdomen" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-mm">
                   <input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" />
                   <span class="input-unit-suffix">мм</span>
                 </span>
               </label>
               <label>
-                складка на подвздошной
+                <span class="meas-label-row"><span>складка на подвздошной</span><span id="measDeltaFoldSuprailiac" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-mm">
                   <input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" />
                   <span class="input-unit-suffix">мм</span>
                 </span>
               </label>
               <label>
-                складка на груди
+                <span class="meas-label-row"><span>складка на груди</span><span id="measDeltaFoldChest" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-mm">
                   <input id="measFoldChest" type="number" step="0.1" min="0" max="200" />
                   <span class="input-unit-suffix">мм</span>
                 </span>
               </label>
               <label>
-                складка на бедре
+                <span class="meas-label-row"><span>складка на бедре</span><span id="measDeltaFoldThigh" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-mm">
                   <input id="measFoldThigh" type="number" step="0.1" min="0" max="200" />
                   <span class="input-unit-suffix">мм</span>
                 </span>
               </label>
               <label>
-                складка на трицепсе
+                <span class="meas-label-row"><span>складка на трицепсе</span><span id="measDeltaFoldTricep" class="meas-delta-badge is-empty"></span></span>
                 <span class="input-with-suffix suffix-mm">
                   <input id="measFoldTricep" type="number" step="0.1" min="0" max="200" />
                   <span class="input-unit-suffix">мм</span>
@@ -2766,7 +2806,10 @@
                   aria-label="Как рассчитывается примерный процент жира"
                 >?</button>
               </div>
-              <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
+              <div class="row" style="gap: 8px; align-items: center;">
+                <span id="measDeltaBodyFat" class="meas-delta-badge is-empty"></span>
+                <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
+              </div>
             </div>
 
             <div class="row" style="margin-top: 12px;">
@@ -2791,7 +2834,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.89 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.90 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3331,7 +3374,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.89';
+    const APP_VERSION = '2.90';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7476,7 +7519,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.89).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.90).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8005,6 +8048,118 @@
       return null;
     }
 
+    const MEAS_DELTA_CONFIG = [
+      { inputId: 'measHeight', badgeId: 'measDeltaHeight', key: 'Рост', unit: 'см' },
+      { inputId: 'measWeight', badgeId: 'measDeltaWeight', key: 'вес', unit: 'кг' },
+      { inputId: 'measWaist', badgeId: 'measDeltaWaist', key: 'обхват талии по пупку', unit: 'см' },
+      { inputId: 'measChest', badgeId: 'measDeltaChest', key: 'обхват груди', unit: 'см' },
+      { inputId: 'measThigh', badgeId: 'measDeltaThigh', key: 'обхват бедра', unit: 'см' },
+      { inputId: 'measHips', badgeId: 'measDeltaHips', key: 'обхват таза', unit: 'см' },
+      { inputId: 'measNeck', badgeId: 'measDeltaNeck', key: 'обхват шеи', unit: 'см' },
+      { inputId: 'measBicep', badgeId: 'measDeltaBicep', key: 'обхват плеча (бицепс)', unit: 'см' },
+      { inputId: 'measFoldAbdomen', badgeId: 'measDeltaFoldAbdomen', key: 'складка на животе', unit: 'мм' },
+      { inputId: 'measFoldSuprailiac', badgeId: 'measDeltaFoldSuprailiac', key: 'складка на подвздошной', unit: 'мм' },
+      { inputId: 'measFoldChest', badgeId: 'measDeltaFoldChest', key: 'складка на груди', unit: 'мм' },
+      { inputId: 'measFoldThigh', badgeId: 'measDeltaFoldThigh', key: 'складка на бедре', unit: 'мм' },
+      { inputId: 'measFoldTricep', badgeId: 'measDeltaFoldTricep', key: 'складка на трицепсе', unit: 'мм' }
+    ];
+
+    function getPreviousMeasurementRowForComparison() {
+      const list = Array.isArray(measurementsHistoryRows) ? measurementsHistoryRows : [];
+      if (!list.length) return null;
+
+      const sorted = list.slice().sort((a, b) => {
+        const da = typeof parseMeasurementDateObj === 'function' ? parseMeasurementDateObj(a['дата']) : null;
+        const db = typeof parseMeasurementDateObj === 'function' ? parseMeasurementDateObj(b['дата']) : null;
+        if (da && db) return da.getTime() - db.getTime();
+        if (da) return -1;
+        if (db) return 1;
+        return 0;
+      });
+
+      const dateEl = document.getElementById('measDate');
+      const curDateStr = dateEl ? formatBirthDateFromSheet(dateEl.value || '') : '';
+      const curTs = curDateStr && typeof parseMeasurementDateObj === 'function' ? parseMeasurementDateObj(curDateStr) : null;
+
+      if (curTs) {
+        const earlier = sorted.filter(r => {
+          const d = typeof parseMeasurementDateObj === 'function' ? parseMeasurementDateObj(r['дата']) : null;
+          return d && d.getTime() < curTs.getTime();
+        });
+        if (earlier.length > 0) {
+          return earlier[earlier.length - 1];
+        }
+      }
+
+      if (sorted.length >= 2 && curDateStr && String(sorted[sorted.length - 1]['дата'] || '').trim() === curDateStr) {
+        return sorted[sorted.length - 2];
+      }
+
+      return sorted[sorted.length - 1];
+    }
+
+    function applyDeltaBadgeVisual(badgeEl, curVal, prevVal, unit, prevDateLabel) {
+      if (!badgeEl) return;
+      if (curVal === null || !Number.isFinite(curVal) || prevVal === null || !Number.isFinite(prevVal)) {
+        badgeEl.className = 'meas-delta-badge is-empty';
+        badgeEl.textContent = '';
+        badgeEl.removeAttribute('title');
+        return;
+      }
+
+      const diff = Number((curVal - prevVal).toFixed(2));
+      const absDiff = Math.abs(diff);
+      const formattedAbs = Number.isInteger(absDiff) ? String(absDiff) : absDiff.toFixed(1).replace('.', ',');
+      const prevTxt = Number.isInteger(prevVal) ? String(prevVal) : prevVal.toFixed(1).replace('.', ',');
+      const tipPrefix = prevDateLabel ? `По сравнению с ${prevDateLabel} (${prevTxt} ${unit})` : `По сравнению с прошлым замером (${prevTxt} ${unit})`;
+
+      if (Math.abs(diff) < 0.0001) {
+        badgeEl.className = 'meas-delta-badge is-same';
+        badgeEl.textContent = `= 0 ${unit}`;
+        badgeEl.title = `${tipPrefix}: без изменений`;
+      } else if (diff > 0) {
+        badgeEl.className = 'meas-delta-badge is-up';
+        badgeEl.textContent = `↑ +${formattedAbs} ${unit}`;
+        badgeEl.title = `${tipPrefix}: повысилось на ${formattedAbs} ${unit}`;
+      } else {
+        badgeEl.className = 'meas-delta-badge is-down';
+        badgeEl.textContent = `↓ -${formattedAbs} ${unit}`;
+        badgeEl.title = `${tipPrefix}: понизилось на ${formattedAbs} ${unit}`;
+      }
+    }
+
+    function updateMeasurementTrendDeltas() {
+      const prevRow = getPreviousMeasurementRowForComparison();
+      const prevDate = prevRow ? String(prevRow['дата'] || '').trim() : '';
+
+      MEAS_DELTA_CONFIG.forEach(cfg => {
+        const badgeEl = document.getElementById(cfg.badgeId);
+        if (!badgeEl) return;
+        if (!prevRow) {
+          badgeEl.className = 'meas-delta-badge is-empty';
+          badgeEl.textContent = '';
+          return;
+        }
+        const curVal = parseNumInput(cfg.inputId);
+        const prevVal = toFiniteNumOrNull(prevRow[cfg.key]);
+        applyDeltaBadgeVisual(badgeEl, curVal, prevVal, cfg.unit, prevDate);
+      });
+
+      const fatBadge = document.getElementById('measDeltaBodyFat');
+      if (fatBadge) {
+        if (!prevRow) {
+          fatBadge.className = 'meas-delta-badge is-empty';
+          fatBadge.textContent = '';
+          return;
+        }
+        const curFat = (sheetBodyFatPercentValue !== null && Number.isFinite(sheetBodyFatPercentValue))
+          ? sheetBodyFatPercentValue
+          : calculateEstimatedBodyFat();
+        const prevFat = typeof computeRowBodyFatFallback === 'function' ? computeRowBodyFatFallback(prevRow) : null;
+        applyDeltaBadgeVisual(fatBadge, curFat, prevFat, '%', prevDate);
+      }
+    }
+
     function updateEstimatedBodyFatDisplay() {
       const disp = document.getElementById('measEstimatedFatDisplay');
       if (!disp) return;
@@ -8012,6 +8167,9 @@
         ? sheetBodyFatPercentValue
         : calculateEstimatedBodyFat();
       disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
+      if (typeof updateMeasurementTrendDeltas === 'function') {
+        updateMeasurementTrendDeltas();
+      }
     }
 
     function fillMeasurementInputsFromRow(row, isAuto = false) {
@@ -8178,6 +8336,7 @@
       const badge = document.getElementById('measurementsCountBadge');
       const list = Array.isArray(rows) ? rows : [];
       if (badge) badge.textContent = `Записей: ${list.length}`;
+      if (typeof updateMeasurementTrendDeltas === 'function') updateMeasurementTrendDeltas();
       if (!container) return;
 
       if (list.length === 0) {
@@ -8381,6 +8540,14 @@
             updateEstimatedBodyFatDisplay();
             setMeasurementAutoStyle(document.getElementById('measEstimatedFatDisplay'), false);
           });
+        }
+      });
+
+      MEAS_DELTA_CONFIG.forEach(cfg => {
+        const inp = document.getElementById(cfg.inputId);
+        if (inp) {
+          inp.addEventListener('input', updateMeasurementTrendDeltas);
+          inp.addEventListener('change', updateMeasurementTrendDeltas);
         }
       });
 
