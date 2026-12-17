@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.108</title>
+  <title>Дневник тренировок — v2.109</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.108) === */
+    /* === Measurement Trend Deltas (v2.109) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1234,7 +1234,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.108) === */
+    /* === Collapsible Measurement History Blocks (v2.109) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1378,7 +1378,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.108) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.109) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2699,7 +2699,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.108</span>
+      <span class="top-status-version">v2.109</span>
     </div>
 
     <header class="topbar">
@@ -3146,7 +3146,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.108 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.109 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3693,6 +3693,22 @@
         <h3 id="measSummarySettingsTitle">Показатели на свёрнутых плашках</h3>
         <button type="button" class="small" data-close-modal="measSummarySettingsModal">Закрыть</button>
       </div>
+      <div style="margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+          <span class="meta-line" style="margin: 0; font-weight: 700; color: var(--text);">Диапазон дат истории</span>
+          <button id="btnMeasHistoryAllTime" type="button" class="secondary small">Вся история</button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted);">
+            <span>Показывать историю с:</span>
+            <input id="measHistoryDateFrom" type="date" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.88rem;" />
+          </label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted);">
+            <span>До:</span>
+            <input id="measHistoryDateTo" type="date" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.88rem;" />
+          </label>
+        </div>
+      </div>
       <p class="meta-line" style="margin-top: 0; margin-bottom: 12px;">
         Выберите показатели, которые будут отображаться в плашках рядом с датой в свёрнутой карточке замера. По умолчанию плашки скрыты.
       </p>
@@ -3705,7 +3721,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.108';
+    const APP_VERSION = '2.109';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7953,7 +7969,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.108).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.109).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8770,13 +8786,22 @@
     function renderMeasurementsHistory(rows) {
       const container = document.getElementById('measurementsHistoryContainer');
       const badge = document.getElementById('measurementsCountBadge');
-      const list = Array.isArray(rows) ? rows : [];
+      const rawList = Array.isArray(rows) ? rows : [];
+      const activeRange = typeof getMeasurementHistoryDateRange === 'function'
+        ? getMeasurementHistoryDateRange()
+        : { from: '', to: '' };
+      const hasRangeFilter = Boolean(activeRange.from || activeRange.to);
+      const list = typeof filterMeasurementRowsByDateRange === 'function'
+        ? filterMeasurementRowsByDateRange(rawList, activeRange)
+        : rawList;
       if (badge) badge.textContent = `Записей: ${list.length}`;
       if (typeof updateMeasurementTrendDeltas === 'function') updateMeasurementTrendDeltas();
       if (!container) return;
 
       if (list.length === 0) {
-        container.innerHTML = '<div class="muted">Записей на листе «Замеры» пока нет.</div>';
+        container.innerHTML = hasRangeFilter
+          ? '<div class="muted">Нет записей на листе «Замеры» за выбранный диапазон дат.</div>'
+          : '<div class="muted">Записей на листе «Замеры» пока нет.</div>';
         return;
       }
 
@@ -8911,6 +8936,87 @@
       { key: 'складка на трицепсе', label: 'Складка на трицепсе' }
     ];
     const MEAS_SUMMARY_STORAGE_KEY = 'workout_pwa_meas_summary_pills_v1';
+    const MEAS_HISTORY_RANGE_STORAGE_KEY = 'workout_pwa_meas_history_range_v1';
+
+    function parseMeasurementDateObj(rawVal) {
+      const s = String(rawVal || '').trim();
+      if (!s) return null;
+      const dmy = typeof parseDdMmYyyyToDate === 'function' ? parseDdMmYyyyToDate(s) : null;
+      if (dmy) return new Date(dmy.getFullYear(), dmy.getMonth(), dmy.getDate());
+      const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        const y = Number(isoMatch[1]);
+        const m = Number(isoMatch[2]);
+        const d = Number(isoMatch[3]);
+        const dt = new Date(y, m - 1, d);
+        if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) return dt;
+      }
+      return null;
+    }
+
+    function parseIsoDateInputObj(isoStr) {
+      const s = String(isoStr || '').trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      const y = Number(m[1]);
+      const mo = Number(m[2]);
+      const d = Number(m[3]);
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function getMeasurementHistoryDateRange() {
+      try {
+        const raw = localStorage.getItem(MEAS_HISTORY_RANGE_STORAGE_KEY);
+        if (!raw) return { from: '', to: '' };
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return { from: '', to: '' };
+        const from = String(parsed.from || '').trim();
+        const to = String(parsed.to || '').trim();
+        return {
+          from: parseIsoDateInputObj(from) ? from : '',
+          to: parseIsoDateInputObj(to) ? to : ''
+        };
+      } catch (_) {
+        return { from: '', to: '' };
+      }
+    }
+
+    function saveMeasurementHistoryDateRange(rangeObj) {
+      const from = String((rangeObj && rangeObj.from) || '').trim();
+      const to = String((rangeObj && rangeObj.to) || '').trim();
+      const clean = {
+        from: parseIsoDateInputObj(from) ? from : '',
+        to: parseIsoDateInputObj(to) ? to : ''
+      };
+      try {
+        localStorage.setItem(MEAS_HISTORY_RANGE_STORAGE_KEY, JSON.stringify(clean));
+      } catch (_) {}
+      return clean;
+    }
+
+    function filterMeasurementRowsByDateRange(rows, rangeObj) {
+      const list = Array.isArray(rows) ? rows : [];
+      const fromDt = parseIsoDateInputObj(rangeObj && rangeObj.from);
+      const toDt = parseIsoDateInputObj(rangeObj && rangeObj.to);
+      if (!fromDt && !toDt) return list;
+      const fromTime = fromDt ? fromDt.getTime() : -Infinity;
+      const toTime = toDt ? toDt.getTime() : Infinity;
+      return list.filter(row => {
+        const rowDt = parseMeasurementDateObj(row && row['дата']);
+        if (!rowDt) return false;
+        const t = rowDt.getTime();
+        return t >= fromTime && t <= toTime;
+      });
+    }
+
+    function syncMeasHistoryRangeInputs(rangeObj) {
+      const fromEl = document.getElementById('measHistoryDateFrom');
+      const toEl = document.getElementById('measHistoryDateTo');
+      if (fromEl) fromEl.value = (rangeObj && rangeObj.from) || '';
+      if (toEl) toEl.value = (rangeObj && rangeObj.to) || '';
+    }
 
     function getSelectedMeasurementSummaryKeys() {
       try {
@@ -8951,6 +9057,7 @@
 
     function openMeasSummarySettingsModal() {
       renderMeasSummarySettingsModalList(getSelectedMeasurementSummaryKeys());
+      syncMeasHistoryRangeInputs(getMeasurementHistoryDateRange());
       openModal('measSummarySettingsModal');
     }
 
@@ -8960,6 +9067,14 @@
         if (btnOpen && !btnOpen.dataset.boundSummaryOpen) {
           btnOpen.dataset.boundSummaryOpen = '1';
           btnOpen.addEventListener('click', openMeasSummarySettingsModal);
+        }
+
+        const btnAllHistory = document.getElementById('btnMeasHistoryAllTime');
+        if (btnAllHistory && !btnAllHistory.dataset.boundMeasAllHistory) {
+          btnAllHistory.dataset.boundMeasAllHistory = '1';
+          btnAllHistory.addEventListener('click', () => {
+            syncMeasHistoryRangeInputs({ from: '', to: '' });
+          });
         }
 
         const btnReset = document.getElementById('btnResetMeasSummarySettings');
@@ -8974,6 +9089,12 @@
         if (btnSave && !btnSave.dataset.boundSummarySave) {
           btnSave.dataset.boundSummarySave = '1';
           btnSave.addEventListener('click', () => {
+            const fromEl = document.getElementById('measHistoryDateFrom');
+            const toEl = document.getElementById('measHistoryDateTo');
+            saveMeasurementHistoryDateRange({
+              from: fromEl ? fromEl.value : '',
+              to: toEl ? toEl.value : ''
+            });
             const boxes = Array.from(document.querySelectorAll('#measSummaryCheckboxesList input[type="checkbox"][data-meas-summary-key]'));
             const chosen = boxes.filter(b => b.checked).map(b => b.getAttribute('data-meas-summary-key'));
             saveSelectedMeasurementSummaryKeys(chosen);
