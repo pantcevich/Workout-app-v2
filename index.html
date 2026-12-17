@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.73</title>
+  <title>Дневник тренировок — v2.74</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1135,6 +1135,39 @@
       color: var(--muted);
     }
 
+    .birth-age-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .profile-age-value {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .profile-age-value .muted {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 520px) {
+      .birth-age-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .birth-drum-box {
       position: relative;
       display: grid;
@@ -1828,7 +1861,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.73</span>
+      <span class="top-status-version">v2.74</span>
     </div>
 
     <header class="topbar">
@@ -1970,14 +2003,20 @@
                   <option value="Ж">Женский (Ж)</option>
                 </select>
               </label>
-              <label>
-                Дата рождения
-                <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
-                  <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
-                  <span aria-hidden="true">▾</span>
-                </button>
-                <input id="profBirthDate" type="hidden" value="" />
-              </label>
+              <div class="birth-age-row" style="grid-column: span 2;">
+                <label style="min-width: 0;">
+                  Дата рождения
+                  <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
+                    <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
+                    <span aria-hidden="true">▾</span>
+                  </button>
+                  <input id="profBirthDate" type="hidden" value="" />
+                </label>
+                <label style="min-width: 0;">
+                  Возраст
+                  <div id="profAgeDisplay" class="profile-age-value"><span class="muted">—</span></div>
+                </label>
+              </div>
               <label style="grid-column: 1 / -1;">
                 Заметки
                 <input id="profNotes" type="text" />
@@ -2024,7 +2063,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.73 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.74 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2487,7 +2526,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.73';
+    const APP_VERSION = '2.74';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6206,7 +6245,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.73).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.74).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6291,18 +6330,70 @@
     function formatBirthDateFromSheet(val) {
       if (!val) return '';
       if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
-        return `${pad2(val.getDate())}.${pad2(val.getMonth() + 1)}.${val.getFullYear()}`;
+        // Если время в полночь UTC/локальное, берем корректную календарную дату
+        const y = val.getUTCFullYear();
+        const m = val.getUTCMonth() + 1;
+        const d = val.getUTCDate();
+        if (val.getUTCHours() >= 18) {
+          const shifted = new Date(val.getTime() + 6 * 3600 * 1000);
+          return `${pad2(shifted.getUTCDate())}.${pad2(shifted.getUTCMonth() + 1)}.${shifted.getUTCFullYear()}`;
+        }
+        return `${pad2(d)}.${pad2(m)}.${y}`;
       }
       const str = String(val).trim();
       let m = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
       if (m) {
         return `${pad2(Number(m[1]))}.${pad2(Number(m[2]))}.${Number(m[3])}`;
       }
-      m = str.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+      m = str.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:[T\s].*)?$/i);
       if (m) {
-        return `${pad2(Number(m[3]))}.${pad2(Number(m[2]))}.${Number(m[1])}`;
+        const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        if (str.includes('T') || str.includes(' ')) {
+          const parsedIso = new Date(str);
+          if (!isNaN(parsedIso.getTime())) {
+            const shifted = new Date(parsedIso.getTime() + 6 * 3600 * 1000);
+            return `${pad2(shifted.getUTCDate())}.${pad2(shifted.getUTCMonth() + 1)}.${shifted.getUTCFullYear()}`;
+          }
+        }
+        return `${pad2(dt.getUTCDate())}.${pad2(dt.getUTCMonth() + 1)}.${dt.getUTCFullYear()}`;
       }
       return str;
+    }
+
+    function formatYearsRu(years) {
+      const n = Math.abs(Number(years));
+      const mod100 = n % 100;
+      if (mod100 >= 11 && mod100 <= 14) return `${n} лет`;
+      const mod10 = n % 10;
+      if (mod10 === 1) return `${n} год`;
+      if (mod10 >= 2 && mod10 <= 4) return `${n} года`;
+      return `${n} лет`;
+    }
+
+    function updateProfileAgeDisplay(birthDateStr) {
+      const ageEl = document.getElementById('profAgeDisplay');
+      if (!ageEl) return;
+      const clean = formatBirthDateFromSheet(birthDateStr);
+      const m = clean.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!m) {
+        ageEl.innerHTML = '<span class="muted">—</span>';
+        return;
+      }
+      const day = Number(m[1]);
+      const month = Number(m[2]);
+      const year = Number(m[3]);
+      const now = new Date();
+      let age = now.getFullYear() - year;
+      const curMonth = now.getMonth() + 1;
+      const curDay = now.getDate();
+      if (curMonth < month || (curMonth === month && curDay < day)) {
+        age -= 1;
+      }
+      if (age < 0 || age > 130) {
+        ageEl.innerHTML = '<span class="muted">—</span>';
+        return;
+      }
+      ageEl.textContent = formatYearsRu(age);
     }
 
     function parseBirthDateParts(str) {
@@ -6330,6 +6421,7 @@
           disp.classList.add('placeholder');
         }
       }
+      updateProfileAgeDisplay(clean);
     }
 
     function updateBirthDrumPreview() {
