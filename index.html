@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.109</title>
+  <title>Дневник тренировок — v2.110</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1103,7 +1103,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.109) === */
+    /* === Measurement Trend Deltas (v2.110) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1234,7 +1234,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.109) === */
+    /* === Collapsible Measurement History Blocks (v2.110) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1378,7 +1378,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.109) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.110) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2699,7 +2699,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.109</span>
+      <span class="top-status-version">v2.110</span>
     </div>
 
     <header class="topbar">
@@ -2927,23 +2927,6 @@
             </button>
           </div>
 
-          <div class="measurement-calc-box meas-top-calc-box" aria-live="polite">
-            <div class="row" style="gap: 8px; align-items: center;">
-              <span style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</span>
-              <button
-                id="btnOpenBodyFatInfoModal"
-                type="button"
-                class="help-circle-btn"
-                title="Как рассчитывается примерный процент жира"
-                aria-label="Как рассчитывается примерный процент жира"
-              >?</button>
-            </div>
-            <div class="row" style="gap: 8px; align-items: center;">
-              <span id="measDeltaBodyFat" class="meas-delta-badge is-empty"></span>
-              <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
-            </div>
-          </div>
-
           <div id="measSubtabNew">
             <div class="sub-card">
             <div class="meas-card-header">
@@ -3108,6 +3091,26 @@
               </div>
             </div>
 
+
+            <div style="margin-top: 12px;">
+          <div class="measurement-calc-box meas-top-calc-box" aria-live="polite">
+            <div class="row" style="gap: 8px; align-items: center;">
+              <span style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</span>
+              <button
+                id="btnOpenBodyFatInfoModal"
+                type="button"
+                class="help-circle-btn"
+                title="Как рассчитывается примерный процент жира"
+                aria-label="Как рассчитывается примерный процент жира"
+              >?</button>
+            </div>
+            <div class="row" style="gap: 8px; align-items: center;">
+              <span id="measDeltaBodyFat" class="meas-delta-badge is-empty"></span>
+              <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
+            </div>
+          </div>
+            </div>
+
             <div class="row" style="margin-top: 12px;">
               <button id="btnSaveMeasurement" type="button" class="primary">Сохранить замер</button>
               <button id="btnClearMeasurementForm" type="button" class="small">Очистить</button>
@@ -3119,10 +3122,16 @@
             <div id="measHistoryFullscreenBox" class="sub-card meas-history-box" style="margin-top: 14px;">
             <div class="meas-history-toolbar">
               <h3 style="margin: 0;">История замеров</h3>
-              <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn" title="Настроить показатели на свёрнутых плашках" aria-label="Настроить показатели на свёрнутых плашках">
-                <span>⚙</span>
-                <span>Настроить</span>
-              </button>
+              <div class="row" style="gap: 8px; align-items: center;">
+                <button id="btnToggleMeasHistorySort" type="button" class="meas-fullscreen-btn" title="Переключить порядок сортировки истории замеров" aria-label="Переключить порядок сортировки истории замеров">
+                  <span id="measHistorySortIcon">↑</span>
+                  <span id="measHistorySortLabel">Прямой порядок</span>
+                </button>
+                <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn" title="Настроить показатели на свёрнутых плашках" aria-label="Настроить показатели на свёрнутых плашках">
+                  <span>⚙</span>
+                  <span>Настроить</span>
+                </button>
+              </div>
             </div>
             <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
           </div>
@@ -3146,7 +3155,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.109 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.110 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3698,15 +3707,23 @@
           <span class="meta-line" style="margin: 0; font-weight: 700; color: var(--text);">Диапазон дат истории</span>
           <button id="btnMeasHistoryAllTime" type="button" class="secondary small">Вся история</button>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;">
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted);">
-            <span>Показывать историю с:</span>
-            <input id="measHistoryDateFrom" type="date" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.88rem;" />
-          </label>
-          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted);">
-            <span>До:</span>
-            <input id="measHistoryDateTo" type="date" style="padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.88rem;" />
-          </label>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="measHistoryDateFromText" style="font-size: 0.82rem; color: var(--muted);">Показывать историю с:</label>
+            <div class="date-input-wrap" style="max-width: none; width: 100%;">
+              <input id="measHistoryDateFromText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input" aria-label="Показывать историю с" />
+              <button id="btnPickMeasHistoryDateFrom" type="button" class="calendar-trigger-btn" title="Выбрать начальную дату в календаре" aria-label="Выбрать начальную дату в календаре">📅</button>
+              <input id="measHistoryDateFrom" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <label for="measHistoryDateToText" style="font-size: 0.82rem; color: var(--muted);">До:</label>
+            <div class="date-input-wrap" style="max-width: none; width: 100%;">
+              <input id="measHistoryDateToText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input" aria-label="Показывать историю до" />
+              <button id="btnPickMeasHistoryDateTo" type="button" class="calendar-trigger-btn" title="Выбрать конечную дату в календаре" aria-label="Выбрать конечную дату в календаре">📅</button>
+              <input id="measHistoryDateTo" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
+            </div>
+          </div>
         </div>
       </div>
       <p class="meta-line" style="margin-top: 0; margin-bottom: 12px;">
@@ -3721,7 +3738,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.109';
+    const APP_VERSION = '2.110';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7969,7 +7986,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.109).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.110).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -8791,9 +8808,14 @@
         ? getMeasurementHistoryDateRange()
         : { from: '', to: '' };
       const hasRangeFilter = Boolean(activeRange.from || activeRange.to);
-      const list = typeof filterMeasurementRowsByDateRange === 'function'
+      const filteredList = typeof filterMeasurementRowsByDateRange === 'function'
         ? filterMeasurementRowsByDateRange(rawList, activeRange)
         : rawList;
+      const sortOrder = typeof getMeasurementHistorySortOrder === 'function'
+        ? getMeasurementHistorySortOrder()
+        : 'asc';
+      const list = sortOrder === 'desc' ? filteredList.slice().reverse() : filteredList.slice();
+      if (typeof updateMeasHistorySortButtonUi === 'function') updateMeasHistorySortButtonUi();
       if (badge) badge.textContent = `Записей: ${list.length}`;
       if (typeof updateMeasurementTrendDeltas === 'function') updateMeasurementTrendDeltas();
       if (!container) return;
@@ -9011,11 +9033,68 @@
       });
     }
 
+    const MEAS_HISTORY_SORT_STORAGE_KEY = 'workout_pwa_meas_history_sort_v1';
+
+    function getMeasurementHistorySortOrder() {
+      try {
+        const raw = String(localStorage.getItem(MEAS_HISTORY_SORT_STORAGE_KEY) || '').trim().toLowerCase();
+        return raw === 'desc' ? 'desc' : 'asc';
+      } catch (_) {
+        return 'asc';
+      }
+    }
+
+    function saveMeasurementHistorySortOrder(order) {
+      const clean = order === 'desc' ? 'desc' : 'asc';
+      try {
+        localStorage.setItem(MEAS_HISTORY_SORT_STORAGE_KEY, clean);
+      } catch (_) {}
+      return clean;
+    }
+
+    function updateMeasHistorySortButtonUi() {
+      const order = getMeasurementHistorySortOrder();
+      const iconEl = document.getElementById('measHistorySortIcon');
+      const labelEl = document.getElementById('measHistorySortLabel');
+      if (iconEl) iconEl.textContent = order === 'desc' ? '↓' : '↑';
+      if (labelEl) labelEl.textContent = order === 'desc' ? 'Обратный порядок' : 'Прямой порядок';
+    }
+
+    function openNativeDatePickerForInput(pickerEl) {
+      if (!pickerEl) return;
+      try {
+        if (typeof pickerEl.showPicker === 'function') {
+          pickerEl.showPicker();
+          return;
+        }
+      } catch (_) {}
+      pickerEl.focus();
+      pickerEl.click();
+    }
+
     function syncMeasHistoryRangeInputs(rangeObj) {
+      const fromIso = (rangeObj && rangeObj.from) || '';
+      const toIso = (rangeObj && rangeObj.to) || '';
       const fromEl = document.getElementById('measHistoryDateFrom');
       const toEl = document.getElementById('measHistoryDateTo');
-      if (fromEl) fromEl.value = (rangeObj && rangeObj.from) || '';
-      if (toEl) toEl.value = (rangeObj && rangeObj.to) || '';
+      const fromTextEl = document.getElementById('measHistoryDateFromText');
+      const toTextEl = document.getElementById('measHistoryDateToText');
+      if (fromEl) fromEl.value = fromIso;
+      if (toEl) toEl.value = toIso;
+      if (fromTextEl) fromTextEl.value = fromIso && typeof isoToDdMmYyyy === 'function' ? isoToDdMmYyyy(fromIso) : '';
+      if (toTextEl) toTextEl.value = toIso && typeof isoToDdMmYyyy === 'function' ? isoToDdMmYyyy(toIso) : '';
+    }
+
+    function resolveDateRangeInputIso(pickerEl, textEl) {
+      const rawText = textEl ? String(textEl.value || '').trim() : '';
+      if (rawText) {
+        const dt = typeof parseDdMmYyyyToDate === 'function' ? parseDdMmYyyyToDate(rawText) : null;
+        if (dt && typeof formatDateIsoLocal === 'function') {
+          return formatDateIsoLocal(dt);
+        }
+      }
+      const rawPicker = pickerEl ? String(pickerEl.value || '').trim() : '';
+      return parseIsoDateInputObj(rawPicker) ? rawPicker : '';
     }
 
     function getSelectedMeasurementSummaryKeys() {
@@ -9063,6 +9142,51 @@
 
     (function initMeasurementsSummarySettingsControls() {
       function bindSummarySettings() {
+        updateMeasHistorySortButtonUi();
+
+        const btnSort = document.getElementById('btnToggleMeasHistorySort');
+        if (btnSort && !btnSort.dataset.boundMeasSort) {
+          btnSort.dataset.boundMeasSort = '1';
+          btnSort.addEventListener('click', () => {
+            const current = getMeasurementHistorySortOrder();
+            saveMeasurementHistorySortOrder(current === 'asc' ? 'desc' : 'asc');
+            updateMeasHistorySortButtonUi();
+            renderMeasurementsHistory(measurementsHistoryRows);
+          });
+        }
+
+        const btnPickFrom = document.getElementById('btnPickMeasHistoryDateFrom');
+        const pickerFrom = document.getElementById('measHistoryDateFrom');
+        const textFrom = document.getElementById('measHistoryDateFromText');
+        if (btnPickFrom && pickerFrom && !btnPickFrom.dataset.boundPickFrom) {
+          btnPickFrom.dataset.boundPickFrom = '1';
+          btnPickFrom.addEventListener('click', () => openNativeDatePickerForInput(pickerFrom));
+        }
+        if (pickerFrom && textFrom && !pickerFrom.dataset.boundSyncFrom) {
+          pickerFrom.dataset.boundSyncFrom = '1';
+          pickerFrom.addEventListener('change', () => {
+            if (pickerFrom.value && typeof isoToDdMmYyyy === 'function') {
+              textFrom.value = isoToDdMmYyyy(pickerFrom.value);
+            }
+          });
+        }
+
+        const btnPickTo = document.getElementById('btnPickMeasHistoryDateTo');
+        const pickerTo = document.getElementById('measHistoryDateTo');
+        const textTo = document.getElementById('measHistoryDateToText');
+        if (btnPickTo && pickerTo && !btnPickTo.dataset.boundPickTo) {
+          btnPickTo.dataset.boundPickTo = '1';
+          btnPickTo.addEventListener('click', () => openNativeDatePickerForInput(pickerTo));
+        }
+        if (pickerTo && textTo && !pickerTo.dataset.boundSyncTo) {
+          pickerTo.dataset.boundSyncTo = '1';
+          pickerTo.addEventListener('change', () => {
+            if (pickerTo.value && typeof isoToDdMmYyyy === 'function') {
+              textTo.value = isoToDdMmYyyy(pickerTo.value);
+            }
+          });
+        }
+
         const btnOpen = document.getElementById('btnOpenMeasSummarySettings');
         if (btnOpen && !btnOpen.dataset.boundSummaryOpen) {
           btnOpen.dataset.boundSummaryOpen = '1';
@@ -9091,9 +9215,11 @@
           btnSave.addEventListener('click', () => {
             const fromEl = document.getElementById('measHistoryDateFrom');
             const toEl = document.getElementById('measHistoryDateTo');
+            const fromTextEl = document.getElementById('measHistoryDateFromText');
+            const toTextEl = document.getElementById('measHistoryDateToText');
             saveMeasurementHistoryDateRange({
-              from: fromEl ? fromEl.value : '',
-              to: toEl ? toEl.value : ''
+              from: resolveDateRangeInputIso(fromEl, fromTextEl),
+              to: resolveDateRangeInputIso(toEl, toTextEl)
             });
             const boxes = Array.from(document.querySelectorAll('#measSummaryCheckboxesList input[type="checkbox"][data-meas-summary-key]'));
             const chosen = boxes.filter(b => b.checked).map(b => b.getAttribute('data-meas-summary-key'));
