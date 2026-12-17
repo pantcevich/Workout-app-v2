@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Дневник тренировок — v2.77</title>
+  <title>Дневник тренировок — v2.78</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Cpath d='M116 256h280M152 196v120M360 196v120M116 220v72M396 220v72' stroke='%2338bdf8' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -1217,6 +1217,37 @@
       font-weight: 700;
       color: var(--accent);
       user-select: text;
+      white-space: nowrap;
+    }
+
+    .help-circle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .help-circle-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+    }
+
+    .meas-info-text {
+      white-space: pre-line;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--text);
     }
 
     .measurements-table-wrap {
@@ -1976,7 +2007,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.77</span>
+      <span class="top-status-version">v2.78</span>
     </div>
 
     <header class="topbar">
@@ -2254,9 +2285,15 @@
             </div>
 
             <div class="measurement-calc-box" aria-live="polite">
-              <div>
-                <div style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</div>
-                <div class="muted" style="font-size: 0.78rem;">Расчётное значение (только просмотр, без редактирования)</div>
+              <div class="row" style="gap: 8px; align-items: center;">
+                <span style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</span>
+                <button
+                  id="btnOpenBodyFatInfoModal"
+                  type="button"
+                  class="help-circle-btn"
+                  title="Как рассчитывается примерный процент жира"
+                  aria-label="Как рассчитывается примерный процент жира"
+                >?</button>
               </div>
               <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
             </div>
@@ -2277,7 +2314,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.77 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.78 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -2740,7 +2777,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.77';
+    const APP_VERSION = '2.78';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -6464,7 +6501,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.77).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.78).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -6826,6 +6863,9 @@
   
     // === РАЗДЕЛ «ЗАМЕРЫ» ===
     let measurementsHistoryRows = [];
+    let sheetBodyFatPercentValue = null;
+
+    const BODY_FAT_EXPLANATION_TEXT = "Ориентировочный % жира (округление до 0,1%). \n\nРассчитывается из методов:\n\nКалиперометрии по 3 складкам (Джексон и Поллок).\nС переводом плотности в % жира по уравнениям Сири и Брожека.\nОценки по окружностям и массе / росту (формула YMCA по талии и весу. \nМетод окружностей ВМС США по талии / шее / росту\nОтношение роста к талии\nИМТ с возрастом по методу Дёренберга\nОтношение таза к росту в степени 1,5 \n\nЧерез коэффициенты k_складки и k_имт плавно перераспределяет веса 7 составляющих, сглаживая перекосы при тонких складках или изменении ИМТ\n\nДаёт ориентир динамики, а не лабораторную точность.";
 
     function parseNumInput(id) {
       const el = document.getElementById(id);
@@ -6839,6 +6879,17 @@
     function normalizeSheetNumStr(val) {
       if (val === null || val === undefined) return '';
       return String(val).trim().replace(',', '.');
+    }
+
+    function getSheetBodyFatFromRow(row) {
+      if (!row || typeof row !== 'object') return null;
+      const keys = Object.keys(row);
+      const matchedKey = keys.find(k => String(k || '').replace(/\s+/g, ' ').trim().toLowerCase() === 'примерный процент жира');
+      if (!matchedKey) return null;
+      const raw = String(row[matchedKey] ?? '').replace('%', '').replace(',', '.').trim();
+      if (!raw) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
     }
 
     function getUserAgeYears() {
@@ -6862,14 +6913,6 @@
     function calculateEstimatedBodyFat() {
       const gender = getUserGenderKey();
       const age = getUserAgeYears();
-
-      const folds = [
-        parseNumInput('measFoldChest'),
-        parseNumInput('measFoldAbdomen'),
-        parseNumInput('measFoldThigh'),
-        parseNumInput('measFoldTricep'),
-        parseNumInput('measFoldSuprailiac')
-      ].filter(v => v !== null && v > 0);
 
       const fChest = parseNumInput('measFoldChest');
       const fAbd = parseNumInput('measFoldAbdomen');
@@ -6895,9 +6938,9 @@
         }
       }
 
+      const folds = [fChest, fAbd, fThigh, fTri, fSup].filter(v => v !== null && v > 0);
       if (folds.length >= 2) {
-        const sumF = folds.reduce((a, b) => a + b, 0);
-        const avgF = sumF / folds.length;
+        const avgF = folds.reduce((a, b) => a + b, 0) / folds.length;
         const est = gender === 'female'
           ? (8.5 + avgF * 0.72 + age * 0.03)
           : (6.2 + avgF * 0.68 + age * 0.03);
@@ -6926,7 +6969,9 @@
     function updateEstimatedBodyFatDisplay() {
       const disp = document.getElementById('measEstimatedFatDisplay');
       if (!disp) return;
-      const pct = calculateEstimatedBodyFat();
+      const pct = (sheetBodyFatPercentValue !== null && Number.isFinite(sheetBodyFatPercentValue))
+        ? sheetBodyFatPercentValue
+        : calculateEstimatedBodyFat();
       disp.textContent = (pct !== null && Number.isFinite(pct)) ? `${pct.toFixed(1)} %` : '—';
     }
 
@@ -6956,6 +7001,11 @@
           el.value = valStr;
         }
       });
+
+      const sheetPct = getSheetBodyFatFromRow(row);
+      if (sheetPct !== null) {
+        sheetBodyFatPercentValue = sheetPct;
+      }
 
       updateEstimatedBodyFatDisplay();
     }
@@ -6998,7 +7048,7 @@
 
       const headers = [
         'дата', 'Рост', 'вес', 'талия (пупок)', 'грудь', 'бедро', 'таз', 'шея', 'бицепс',
-        'живот', 'подвздошная', 'складка грудь', 'складка бедро', 'трицепс', 'примерный % жира'
+        'живот', 'подвздошная', 'складка грудь', 'складка бедро', 'трицепс', 'примерный процент жира'
       ];
 
       const htmlRows = list.map(r => {
@@ -7059,7 +7109,10 @@
         return;
       }
       const dateStr = formatBirthDateFromSheet((document.getElementById('measDate') || {}).value || '');
-      const estFat = calculateEstimatedBodyFat();
+      const fallbackFat = calculateEstimatedBodyFat();
+      const fatToSend = (sheetBodyFatPercentValue !== null && Number.isFinite(sheetBodyFatPercentValue))
+        ? sheetBodyFatPercentValue
+        : (fallbackFat !== null ? fallbackFat : '');
 
       const payloadRow = {
         'дата': dateStr,
@@ -7076,7 +7129,7 @@
         'складка на груди': parseNumInput('measFoldChest') ?? '',
         'складка на бедре': parseNumInput('measFoldThigh') ?? '',
         'складка на трицепсе': parseNumInput('measFoldTricep') ?? '',
-        'примерный процент жира': estFat !== null ? estFat : ''
+        'примерный процент жира': fatToSend
       };
 
       try {
@@ -7089,6 +7142,18 @@
     }
 
     (function initMeasurementsUi() {
+      const infoBody = document.getElementById('bodyFatInfoModalBody');
+      if (infoBody) {
+        infoBody.textContent = BODY_FAT_EXPLANATION_TEXT;
+      }
+
+      const btnInfo = document.getElementById('btnOpenBodyFatInfoModal');
+      if (btnInfo) {
+        btnInfo.addEventListener('click', () => {
+          openModal('bodyFatInfoModal');
+        });
+      }
+
       const inputIds = [
         'measHeight', 'measWeight', 'measWaist', 'measChest', 'measThigh',
         'measHips', 'measNeck', 'measBicep', 'measFoldAbdomen', 'measFoldSuprailiac',
@@ -7097,8 +7162,14 @@
       inputIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-          el.addEventListener('input', updateEstimatedBodyFatDisplay);
-          el.addEventListener('change', updateEstimatedBodyFatDisplay);
+          el.addEventListener('input', () => {
+            sheetBodyFatPercentValue = null;
+            updateEstimatedBodyFatDisplay();
+          });
+          el.addEventListener('change', () => {
+            sheetBodyFatPercentValue = null;
+            updateEstimatedBodyFatDisplay();
+          });
         }
       });
 
@@ -7153,6 +7224,7 @@
               const el = document.getElementById(id);
               if (el) el.value = '';
             });
+          sheetBodyFatPercentValue = null;
           updateEstimatedBodyFatDisplay();
         });
       }
@@ -7160,5 +7232,16 @@
       prefillMeasurementsDefaultsFromProfile();
     })();
   </script>
+
+  <!-- Модальное окно: пояснение к полю «примерный процент жира» -->
+  <div id="bodyFatInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bodyFatInfoModalTitle">
+    <div class="modal-window" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="bodyFatInfoModalTitle">примерный процент жира</h3>
+        <button type="button" class="small" data-close-modal="bodyFatInfoModal">Закрыть</button>
+      </div>
+      <div id="bodyFatInfoModalBody" class="meas-info-text"></div>
+    </div>
+  </div>
 </body>
 </html>
