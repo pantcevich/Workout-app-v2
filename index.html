@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.127</title>
+  <title>LifeLog — v2.128</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -1337,7 +1337,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.127) === */
+    /* === Measurement Trend Deltas (v2.128) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1468,7 +1468,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.127) === */
+    /* === Collapsible Measurement History Blocks (v2.128) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1612,7 +1612,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.127) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.128) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2945,7 +2945,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.127</span>
+      <span class="top-status-version">v2.128</span>
     </div>
 
     <header class="topbar">
@@ -3439,7 +3439,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.127 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.128 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4080,7 +4080,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.127';
+    const APP_VERSION = '2.128';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8331,7 +8331,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.127).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.128).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -10153,88 +10153,87 @@
     })();
   
     (function initUserDataModal() {
-      function bindModal() {
+      function syncProfileFields(sourcePrefix, targetPrefix) {
+        const ids = ['Username', 'Height', 'Weight', 'Gender', 'BirthDate', 'Notes'];
+        ids.forEach(suffix => {
+          const src = document.getElementById(sourcePrefix + suffix);
+          const dst = document.getElementById(targetPrefix + suffix);
+          if (src && dst) dst.value = src.value;
+        });
+        const srcDisp = document.getElementById(sourcePrefix + 'BirthDateDisplay');
+        const dstDisp = document.getElementById(targetPrefix + 'BirthDateDisplay');
+        if (srcDisp && dstDisp) {
+          dstDisp.textContent = srcDisp.textContent;
+          dstDisp.className = srcDisp.className;
+        }
+        const srcAge = document.getElementById(sourcePrefix + 'AgeDisplay');
+        const dstAge = document.getElementById(targetPrefix + 'AgeDisplay');
+        if (srcAge && dstAge) {
+          dstAge.innerHTML = srcAge.innerHTML;
+        }
+      }
+
+      function openUserDataModal() {
         const modal = document.getElementById('userDataModal');
-        const openBtn = document.getElementById('btnOpenUserDataModal');
-        const saveBtn = document.getElementById('btnModalSaveProfile');
-        if (!modal || !openBtn) return;
+        if (!modal) return;
+        syncProfileFields('prof', 'modalProf');
+        modal.classList.remove('hidden');
+        modal.style.setProperty('display', 'flex', 'important');
+        modal.style.setProperty('z-index', '3000', 'important');
+      }
 
-        function syncProfileFields(sourcePrefix, targetPrefix) {
-          const ids = ['Username', 'Height', 'Weight', 'Gender', 'BirthDate', 'Notes'];
-          ids.forEach(suffix => {
-            const src = document.getElementById(sourcePrefix + suffix);
-            const dst = document.getElementById(targetPrefix + suffix);
-            if (src && dst) dst.value = src.value;
-          });
-          const srcDisp = document.getElementById(sourcePrefix + 'BirthDateDisplay');
-          const dstDisp = document.getElementById(targetPrefix + 'BirthDateDisplay');
-          if (srcDisp && dstDisp) {
-            dstDisp.textContent = srcDisp.textContent;
-            dstDisp.className = srcDisp.className;
-          }
-          const srcAge = document.getElementById(sourcePrefix + 'AgeDisplay');
-          const dstAge = document.getElementById(targetPrefix + 'AgeDisplay');
-          if (srcAge && dstAge) {
-            dstAge.innerHTML = srcAge.innerHTML;
-          }
-        }
+      function closeUserDataModal() {
+        const modal = document.getElementById('userDataModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.setProperty('display', 'none', 'important');
+      }
 
-        function openUserDataModal() {
-          syncProfileFields('prof', 'modalProf');
-          modal.classList.remove('hidden');
-          modal.style.display = 'flex';
-        }
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target) return;
 
-        function closeUserDataModal() {
-          modal.classList.add('hidden');
-          modal.style.display = '';
-        }
-
-        openBtn.addEventListener('click', (e) => {
+        if (target.closest('#btnOpenUserDataModal')) {
           e.preventDefault();
           e.stopPropagation();
           openUserDataModal();
-        });
-
-        modal.querySelectorAll('[data-close-modal="userDataModal"]').forEach(el => {
-          el.addEventListener('click', closeUserDataModal);
-        });
-
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) closeUserDataModal();
-        });
-
-        const modalBirthBtn = document.getElementById('btnModalOpenBirthPicker');
-        if (modalBirthBtn) {
-          modalBirthBtn.addEventListener('click', () => {
-            const origBtn = document.getElementById('btnOpenBirthPicker');
-            if (origBtn) origBtn.click();
-          });
+          return;
         }
 
-        if (saveBtn) {
-          saveBtn.addEventListener('click', async () => {
-            syncProfileFields('modalProf', 'prof');
-            if (typeof saveProfile === 'function') {
-              await saveProfile();
-            }
+        if (target.closest('[data-close-modal="userDataModal"]')) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeUserDataModal();
+          return;
+        }
+
+        if (target.id === 'userDataModal') {
+          closeUserDataModal();
+          return;
+        }
+
+        if (target.closest('#btnModalOpenBirthPicker')) {
+          e.preventDefault();
+          const origBtn = document.getElementById('btnOpenBirthPicker');
+          if (origBtn) origBtn.click();
+          return;
+        }
+
+        if (target.closest('#btnModalSaveProfile')) {
+          e.preventDefault();
+          syncProfileFields('modalProf', 'prof');
+          if (typeof saveProfile === 'function') {
+            Promise.resolve(saveProfile()).finally(() => closeUserDataModal());
+          } else {
             closeUserDataModal();
-          });
+          }
+          return;
         }
 
-        const loadBtn = document.getElementById('btnLoadProfile');
-        if (loadBtn) {
-          loadBtn.addEventListener('click', () => {
-            setTimeout(() => syncProfileFields('prof', 'modalProf'), 350);
-          });
+        if (target.closest('#btnLoadProfile')) {
+          setTimeout(() => syncProfileFields('prof', 'modalProf'), 400);
         }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', bindModal);
-      } else {
-        bindModal();
-      }
+      }, true);
     })();
 
   </script>
