@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.137</title>
+  <title>LifeLog — v2.138</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -2952,7 +2952,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.137</span>
+      <span class="top-status-version">v2.138</span>
     </div>
 
     <header class="topbar">
@@ -3455,7 +3455,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.137 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.138 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4070,7 +4070,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.137';
+    const APP_VERSION = '2.138';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -4090,7 +4090,9 @@
       draft: 'workout_pwa_draft_v2_26',
       nextWorkout: 'workout_pwa_next_v2_26',
       analytics: 'workout_pwa_analytics_v2_26',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_26'
+      strategyByUser: 'workout_pwa_strategy_by_user_v2_26',
+      activeTab: 'workout_pwa_active_tab_v2_138',
+      measurementDraft: 'workout_pwa_measurement_draft_v2_138'
     };
 
     const state = {
@@ -8046,37 +8048,39 @@
 
     document.getElementById('btnWizardFinish').addEventListener('click', finishExerciseWizard);
 
+    function activateTab(tabName, options = {}) {
+      const validTabs = ['profile', 'measurements', 'workout', 'analytics'];
+      const tab = validTabs.includes(tabName) ? tabName : 'workout';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isMatch = b.getAttribute('data-tab') === tab;
+        b.classList.toggle('active', isMatch);
+        b.setAttribute('aria-selected', String(isMatch));
+      });
+      const elWorkout = document.getElementById('tab-workout');
+      const elMeas = document.getElementById('tab-measurements');
+      const elProfile = document.getElementById('tab-profile');
+      const elAnalytics = document.getElementById('tab-analytics');
+      if (elWorkout) elWorkout.classList.toggle('hidden', tab !== 'workout');
+      if (elMeas) elMeas.classList.toggle('hidden', tab !== 'measurements');
+      if (elProfile) elProfile.classList.toggle('hidden', tab !== 'profile');
+      if (elAnalytics) elAnalytics.classList.toggle('hidden', tab !== 'analytics');
+      try {
+        if (options.persist !== false) {
+          localStorage.setItem(STORAGE_KEYS.activeTab, tab);
+        }
+      } catch (_) {}
+      if (tab === 'analytics') {
+        renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+      }
+      if (tab === 'measurements') {
+        if (typeof syncMeasurementDeltas === 'function') syncMeasurementDeltas();
+        if (typeof renderMeasurementHistory === 'function') renderMeasurementHistory();
+      }
+    }
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.getAttribute('data-tab');
-        document.getElementById('tab-workout').classList.toggle('hidden', tab !== 'workout');
-        document.getElementById('tab-analytics').classList.toggle('hidden', tab !== 'analytics');
-        document.getElementById('tab-profile').classList.toggle('hidden', tab !== 'profile');
-        const tabMeasurementsEl = document.getElementById('tab-measurements');
-        if (tabMeasurementsEl) tabMeasurementsEl.classList.toggle('hidden', tab !== 'measurements');
-        btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-        if (tab === 'workout') {
-          if (activeWorkoutSubtab === 'dynamics') {
-            if (isLoggedIn()) loadAnalytics();
-            requestAnimationFrame(() => redrawAnalyticsCharts());
-          } else if (activeWorkoutSubtab === 'journal') {
-            if (isLoggedIn()) loadAnalytics();
-            else if (currentAnalyticsPayload) renderWorkoutJournal(currentAnalyticsPayload);
-          }
-        } else if (tab === 'analytics') {
-          prefillMeasurementsDefaultsFromProfile();
-          if (isLoggedIn()) {
-            loadMeasurements();
-          }
-          requestAnimationFrame(() => redrawAnalyticsCharts());
-        } else if (tab === 'measurements') {
-          prefillMeasurementsDefaultsFromProfile();
-          if (isLoggedIn()) {
-            loadMeasurements();
-          }
-        }
+        activateTab(btn.getAttribute('data-tab'));
       });
     });
 
@@ -8357,6 +8361,85 @@
       logMsg(`Изменения за ${dispDate} отменены, поля снова заблокированы.`);
     });
 
+
+    const MEASUREMENT_DRAFT_FIELD_IDS = [
+      'measDate', 'measHeight', 'measWeight', 'measWaist', 'measChest',
+      'measThigh', 'measHips', 'measNeck', 'measBicep',
+      'measFoldAbdomen', 'measFoldSuprailiac', 'measFoldChest', 'measFoldThigh', 'measFoldTricep'
+    ];
+
+    function collectMeasurementDraft() {
+      const fields = {};
+      MEASUREMENT_DRAFT_FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) fields[id] = el.value;
+      });
+      return {
+        user: (state && state.username) || '',
+        updatedAt: Date.now(),
+        fields
+      };
+    }
+
+    function saveMeasurementDraftToStorage() {
+      try {
+        const payload = collectMeasurementDraft();
+        const hasAny = Object.values(payload.fields).some(v => String(v || '').trim() !== '');
+        if (!hasAny) return;
+        localStorage.setItem(STORAGE_KEYS.measurementDraft, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function restoreMeasurementDraftFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.measurementDraft);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.fields || typeof parsed.fields !== 'object') return false;
+        if (parsed.user && state && state.username && parsed.user !== state.username) return false;
+        let restored = false;
+        MEASUREMENT_DRAFT_FIELD_IDS.forEach(id => {
+          const val = parsed.fields[id];
+          const el = document.getElementById(id);
+          if (el && val !== undefined && val !== null && String(val) !== '') {
+            el.value = String(val);
+            restored = true;
+          }
+        });
+        if (restored) {
+          if (typeof syncMeasurementDeltas === 'function') syncMeasurementDeltas();
+          if (typeof updateEstimatedBodyFat === 'function') updateEstimatedBodyFat();
+        }
+        return restored;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearMeasurementDraftStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.measurementDraft);
+      } catch (_) {}
+    }
+
+    function bindMeasurementDraftAutosave() {
+      if (window.__measurementDraftAutosaveBound) return;
+      window.__measurementDraftAutosaveBound = true;
+      const panel = document.getElementById('tab-measurements') || document.body;
+      const onChange = () => saveMeasurementDraftToStorage();
+      panel.addEventListener('input', onChange);
+      panel.addEventListener('change', onChange);
+    }
+
+    function flushAllDraftsBeforeUnload() {
+      try {
+        if (typeof saveWorkoutDraftToStorage === 'function') {
+          saveWorkoutDraftToStorage(typeof state !== 'undefined' ? state.workoutData : null);
+        }
+      } catch (_) {}
+      saveMeasurementDraftToStorage();
+    }
+
     loadSession();
     loadStrategyBuilderState();
 
@@ -8378,6 +8461,12 @@
         } catch (_) {}
       }
       bindWorkoutDraftAutosave();
+      bindMeasurementDraftAutosave();
+      restoreMeasurementDraftFromStorage();
+      try {
+        const savedTab = localStorage.getItem(STORAGE_KEYS.activeTab);
+        if (savedTab) activateTab(savedTab, { persist: false });
+      } catch (_) {}
       if (WEB_APP_URL) {
         loadNextWorkout();
         loadProfile();
@@ -8388,10 +8477,16 @@
       resetStrategyStateToEmpty(false);
     }
 
+    window.addEventListener('pagehide', flushAllDraftsBeforeUnload);
+    window.addEventListener('beforeunload', flushAllDraftsBeforeUnload);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushAllDraftsBeforeUnload();
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.137).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.138).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -9756,6 +9851,7 @@
         measurementEditUnlockedDateKey = '';
         sheetBodyFatPercentValue = null;
         logMsg('Замер сохранён в лист «Замеры».');
+      clearMeasurementDraftStorage();
         await loadMeasurements();
       } catch (err) {
         logMsg('Ошибка сохранения замера: ' + err.message);
