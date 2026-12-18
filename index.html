@@ -314,19 +314,7 @@
         transform: scale(1);
       }
     }
-      .lifelog-node-group {
-        opacity: 1;
-        transform: none;
-      }
-      .lifelog-halo {
-        opacity: 0.85;
-        transform: scale(1.6);
-      }
-      .lifelog-rays {
-        opacity: 0.9;
-        transform: scale(1.25);
-      }
-    }
+
     .topbar .brand .badge {
       flex-shrink: 0;
       white-space: nowrap;
@@ -3107,7 +3095,7 @@
             <div class="kpis">
               <div class="kpi">
                 <div id="kpiSessions" class="kpi-val">0 из 0</div>
-                <div class="kpi-lbl">выполненно тренировок</div>
+                <div class="kpi-lbl">выполнено тренировок</div>
               </div>
               <div class="kpi">
                 <div id="kpiEntries" class="kpi-val">0</div>
@@ -6298,7 +6286,7 @@
     }
 
     function redrawAllChartsOnResize() {
-      redrawAllChartsOnResize();
+      redrawAnalyticsCharts();
       measurementChartInstances.forEach(inst => drawMeasurementSeriesCanvas(inst));
     }
 
@@ -7646,11 +7634,16 @@
     });
 
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      let pointerDownOnBackdrop = false;
+      backdrop.addEventListener('pointerdown', (e) => {
+        pointerDownOnBackdrop = (e.target === backdrop);
+      });
       backdrop.addEventListener('click', (e) => {
         if (backdrop.getAttribute('data-no-backdrop-close') === 'true') return;
-        if (e.target === backdrop) {
+        if (e.target === backdrop && pointerDownOnBackdrop) {
           backdrop.classList.add('hidden');
         }
+        pointerDownOnBackdrop = false;
       });
     });
 
