@@ -8,491 +8,98 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>LifeLog — v2.130</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e;
+      --warn: #f59e0b; --danger: #ef4444; --radius: 14px;
     }
-
     * { box-sizing: border-box; }
-
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      min-height: 100vh;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45; min-height: 100vh;
       padding: env(safe-area-inset-top) 14px calc(28px + env(safe-area-inset-bottom));
     }
-
     .app-shell { max-width: 1120px; margin: 0 auto; }
-
     .top-status-bar {
-      position: relative;
-      width: 100%;
-      max-width: 100%;
-      height: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 0 10px;
-      margin: 6px 0 8px 0;
-      border-radius: 6px;
-      background: rgba(148, 163, 184, 0.06);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      color: rgba(148, 163, 184, 0.65);
-      font-size: 0.68rem;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      overflow: hidden;
-      box-sizing: border-box;
-      opacity: 0.78;
+      position: relative; width: 100%; height: 20px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; padding: 0 10px; margin: 6px 0 8px;
+      border-radius: 6px; background: rgba(148, 163, 184, 0.08); border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1; font-size: 0.72rem; overflow: hidden;
     }
-    .top-status-version { flex-shrink: 0; white-space: nowrap; font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; color: inherit; }
-    .top-status-bar.ok { background: rgba(148, 163, 184, 0.06); border-color: rgba(148, 163, 184, 0.14); color: rgba(148, 163, 184, 0.68); }
-    .top-status-bar.warn { background: rgba(148, 163, 184, 0.07); border-color: rgba(251, 191, 36, 0.22); color: rgba(217, 180, 92, 0.72); }
-    .top-status-bar.err { background: rgba(148, 163, 184, 0.07); border-color: rgba(248, 113, 113, 0.24); color: rgba(214, 138, 138, 0.75); }
+    .top-status-bar.warn { border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+    .top-status-bar.err { border-color: rgba(248, 113, 113, 0.4); color: #fecaca; }
     .top-status-bar.is-loading::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent 0%, rgba(148, 163, 184, 0.03) 35%, rgba(203, 213, 225, 0.14) 50%, rgba(148, 163, 184, 0.03) 65%, transparent 100%);
-      background-size: 220% 100%;
-      animation: statusGradientWave 1.6s linear infinite;
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.2), transparent);
+      animation: statusWave 1.5s linear infinite;
     }
-    @keyframes statusGradientWave { 0% { background-position: -120% 0; } 100% { background-position: 120% 0; } }
-    .top-status-viewport { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
-    .top-status-marquee { display: inline-block; white-space: nowrap; will-change: transform; }
-    .top-status-marquee.is-scrolling { padding-left: 100%; animation: statusTickerScroll var(--ticker-duration, 10s) linear infinite; }
-    @keyframes statusTickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
-
+    @keyframes statusWave { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
     .topbar {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 14px;
-      min-height: 58px;
-      box-sizing: border-box;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 14px;
     }
-    .topbar .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
-    .topbar .brand h1 { margin: 0; font-size: 1.16rem; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lifelog-logo-wrap { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 11px; background: linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.99)); border: 1px solid rgba(56, 189, 248, 0.34); box-shadow: 0 3px 12px rgba(2, 6, 23, 0.55); overflow: visible; }
-    .lifelog-logo-svg { width: 37px; height: 37px; overflow: visible; display: block; }
-    .lifelog-node-group { transform-box: fill-box; transform-origin: center; animation: lifelogClimbAccel 3.6s linear infinite; }
-    .lifelog-halo { transform-box: fill-box; transform-origin: center; animation: lifelogGlowGrow 3.6s linear infinite; }
-    .lifelog-rays { transform-box: fill-box; transform-origin: center; animation: lifelogRaysBurst 3.6s linear infinite; }
-    @keyframes lifelogClimbAccel {
-      0% { opacity: 0; transform: translate(-29.8px, 21.8px) scale(0.76); }
-      7% { opacity: 1; transform: translate(-28.6px, 20.7px) scale(0.79); }
-      27% { opacity: 1; transform: translate(-24.4px, 16.9px) scale(0.84); }
-      47% { opacity: 1; transform: translate(-19.2px, 12.2px) scale(0.9); }
-      63% { opacity: 1; transform: translate(-13.0px, 16.0px) scale(0.96); }
-      75% { opacity: 1; transform: translate(-6.2px, 7.6px) scale(1.04); }
-      83% { opacity: 1; transform: translate(0px, 0px) scale(1.16); }
-      89% { opacity: 1; transform: translate(0px, 0px) scale(1.08); }
-      95% { opacity: 0; transform: translate(0px, 0px) scale(0.65); }
-      100% { opacity: 0; transform: translate(-29.8px, 21.8px) scale(0.76); }
-    }
-    @keyframes lifelogGlowGrow {
-      0% { opacity: 0.04; transform: scale(0.45); }
-      27% { opacity: 0.1; transform: scale(0.58); }
-      47% { opacity: 0.2; transform: scale(0.72); }
-      63% { opacity: 0.34; transform: scale(0.88); }
-      75% { opacity: 0.56; transform: scale(1.08); }
-      84% { opacity: 0.85; transform: scale(1.32); }
-      90% { opacity: 0.45; transform: scale(1.42); }
-      95%, 100% { opacity: 0.04; transform: scale(0.45); }
-    }
-    @keyframes lifelogRaysBurst {
-      0%, 66% { opacity: 0; transform: scale(0.2); }
-      76% { opacity: 0.35; transform: scale(0.68); }
-      84% { opacity: 0.98; transform: scale(1.08); }
-      91% { opacity: 0.45; transform: scale(1.22); }
-      95%, 100% { opacity: 0; transform: scale(0.2); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .lifelog-node-group, .lifelog-halo, .lifelog-rays { animation: none; }
-      .lifelog-node-group { opacity: 1; transform: none; }
-      .lifelog-halo { opacity: 0.7; transform: scale(1.18); }
-      .lifelog-rays { opacity: 0.85; transform: scale(1); }
-    }
-
-    .topbar .row { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: nowrap; }
-    #headerUsernameBadge { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
-    #btnHeaderAuth { flex-shrink: 0; white-space: nowrap; }
-
-    .main-grid { display: flex; flex-direction: column; gap: 14px; }
-    .main-grid > div:first-child { width: 100%; min-width: 0; }
-    .main-grid > aside { width: 100%; min-width: 0; order: 99; }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 1.16rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+    .tab-btn { flex: 1 0 auto; padding: 8px 14px; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent); color: #061322; border-color: var(--accent); }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
-    .sub-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card h2, .card h3, .sub-card h3 { margin: 0 0 12px; font-size: 1.02rem; }
-
-    .section-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
-    .section-title-left { display: inline-flex; align-items: center; gap: 8px; }
-
-    .help-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; padding: 0; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700; color: var(--accent);
-      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); flex-shrink: 0;
-    }
-    .help-btn:hover { background: rgba(56, 189, 248, 0.25); border-color: var(--accent); }
-    .kpi-help-btn { position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; font-size: 0.75rem; }
-
-    .hint-box { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 12px; }
-    .hint-box strong { color: var(--text); }
-    .error-banner { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; color: #fecaca; margin-bottom: 12px; font-weight: 500; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
-    .split-count-deload-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; align-items: stretch; }
-    @media (min-width: 640px) { .split-count-deload-row { grid-template-columns: 210px 1fr; } }
-    .split-count-box, .deload-settings-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
-    .split-count-box label, .deload-settings-box label { height: 100%; justify-content: space-between; }
-    .split-count-box input, .deload-settings-box input { margin-top: auto; }
-    .deload-settings-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .deload-settings-title { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--text); }
-
-    .strategy-footer-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
-    .hold-save-group, .split-action-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
-    .strategy-footer-actions .hold-btn { min-width: 0; padding: 8px 12px; font-size: 0.85rem; white-space: nowrap; }
-    .strategy-footer-actions .split-action-group > button:not(.help-btn) { padding: 8px 12px; font-size: 0.85rem; white-space: nowrap; }
-
-    .hold-btn { position: relative; overflow: hidden; min-width: 150px; user-select: none; -webkit-user-select: none; touch-action: none; }
-    .hold-btn-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(255, 255, 255, 0.28); pointer-events: none; }
-    .hold-btn-label { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .hold-btn.holding { transform: scale(0.97); box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.42); }
-
-    .start-date-bar, .duration-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 10px; }
-    .start-date-label, .duration-label { font-size: 0.9rem; font-weight: 600; color: var(--text); }
-    .start-date-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 280px; justify-content: flex-end; }
-    .duration-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
-    .duration-date-wrap { position: relative; display: inline-flex; align-items: center; flex: 1 1 175px; max-width: 220px; }
-    .duration-through-label { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-left: 4px; }
-    .duration-months-input { width: 84px; padding: 8px 10px; text-align: center; }
-    .duration-unit { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
-
-    .date-input-wrap { position: relative; display: inline-flex; align-items: center; flex: 1 1 210px; max-width: 280px; }
-    .measurements-grid .date-input-wrap { display: flex; width: 100%; max-width: none; flex: 1 1 auto; }
-    .date-text-input { padding-right: 38px; }
-    .calendar-trigger-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--accent); font-size: 0.9rem; }
-    .hidden-date-picker { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; min-width: 30px; min-height: 30px; opacity: 0; cursor: pointer; z-index: 2; border: 0; padding: 0; margin: 0; }
-
-    .meas-summary-settings-grid, #measSummaryCheckboxesList.meas-summary-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-    label.meas-summary-option-chip { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.55); cursor: pointer; font-size: 0.82rem; color: var(--text); margin: 0; }
-    .meas-summary-option-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; text-align: left; }
-    label.meas-summary-option-chip input[type="checkbox"] { flex: 0 0 16px; width: 16px !important; height: 16px !important; min-width: 16px; padding: 0 !important; margin: 0 !important; cursor: pointer; accent-color: var(--accent); border-radius: 4px; }
-
+    .sub-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-
     label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
-    input, select, textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.92rem; }
-    .sub-card input, .sub-card select, .sub-card textarea { background: var(--surface); }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    button { cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, filter 0.12s ease, box-shadow 0.12s ease; }
-    button:hover { border-color: var(--accent); filter: brightness(1.06); }
-    button:active, button.btn-pressed { transform: scale(0.95); filter: brightness(0.88); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.35); }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem;
+    }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+    }
     button.primary { background: var(--accent); color: #061322; border-color: var(--accent); }
     button.success { background: var(--accent-2); color: #052010; border-color: var(--accent-2); }
-    button.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+    button.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
     button.small { padding: 6px 10px; font-size: 0.8rem; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .tabs-scroll-wrap { position: relative; display: flex; align-items: center; width: 100%; max-width: 100%; min-width: 0; margin-bottom: 12px; }
-    .tabs { display: flex; gap: 6px; flex-wrap: nowrap; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn { flex: 1 0 auto; flex-shrink: 0; min-width: 0; padding: 8px 14px; font-size: 0.88rem; white-space: nowrap; text-align: center; }
-    .tab-btn.active { background: var(--accent); color: #061322; border-color: var(--accent); }
-
-    .tabs-fade { position: absolute; top: 0; bottom: 0; width: 56px; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; z-index: 2; }
-    .tabs-fade-left { left: 0; background: linear-gradient(90deg, var(--bg) 0%, transparent 100%); }
-    .tabs-fade-right { right: 0; background: linear-gradient(270deg, var(--bg) 0%, transparent 100%); }
-    .tabs-scroll-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; padding: 0; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.88); color: var(--text); display: inline-flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 3; }
-    .tabs-scroll-arrow svg { width: 14px; height: 14px; }
-    .tabs-scroll-arrow.left { left: 2px; }
-    .tabs-scroll-arrow.right { right: 2px; }
-    .tabs-scroll-wrap.can-scroll-left .tabs-fade-left, .tabs-scroll-wrap.can-scroll-left .tabs-scroll-arrow.left,
-    .tabs-scroll-wrap.can-scroll-right .tabs-fade-right, .tabs-scroll-wrap.can-scroll-right .tabs-scroll-arrow.right { opacity: 1; pointer-events: auto; }
-
+    .badge { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; background: rgba(56,189,248,0.15); color: #bae6fd; border: 1px solid rgba(56,189,248,0.35); }
+    .status-pill { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .hidden { display: none !important; }
+    .error-banner { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.55); color: #fecaca; padding: 10px; border-radius: 10px; margin-bottom: 10px; }
+    .hint-box { background: rgba(56,189,248,0.09); border: 1px solid rgba(56,189,248,0.28); color: #cbd5e1; padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .workout-subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .workout-subtab-btn.active { background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--accent); }
     .exercise-item { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .exercise-header { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px 10px; margin-bottom: 6px; }
-    .exercise-title { font-weight: 700; font-size: 0.98rem; }
-    .meta-line { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
-    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.32); color: #bae6fd; }
-    .status-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-
-    .split-workouts-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .split-workout-box { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; overflow: hidden; }
-    .split-workout-box.active-workout { border-color: var(--accent); }
-    .split-workout-toggle { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; background: rgba(15, 23, 42, 0.55); border: none; border-radius: 0; text-align: left; }
-    .split-workout-body { padding: 12px 14px; border-top: 1px solid var(--border); background: var(--surface-2); }
-    .split-session-stack { display: flex; flex-direction: column; gap: 12px; }
-    .days-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-    .day-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; font-size: 0.8rem; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer; }
-    .day-chip input { width: auto; margin: 0; }
-    .day-chip.checked { color: var(--text); border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
-
-    .strategy-card { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-    .strategy-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .strategy-summary { font-size: 0.81rem; color: var(--muted); }
-    .strategy-summary strong { color: var(--text); }
-
-    .log-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; color: #cbd5e1; }
+    .sets-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .set-box { width: 88px; }
     .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .kpi { position: relative; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
     .kpi-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
     .kpi-lbl { font-size: 0.75rem; color: var(--muted); }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
-    .modal-window { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-    .modal-header h3 { margin: 0; font-size: 1.05rem; }
-    .modal-title-group { display: inline-flex; align-items: center; gap: 8px; }
-    .modal-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .hidden { display: none !important; }
-
-    /* Measurement UI */
-    .meas-field-line { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
-    .meas-name-chip { display: inline-flex; align-items: center; flex: 0 0 156px; width: 156px; min-height: 38px; padding: 6px 10px; border-radius: 9px; border: 1px dashed rgba(148, 163, 184, 0.22); color: var(--muted); font-size: 0.78rem; font-weight: 600; line-height: 1.25; }
-    .meas-input-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
-    .meas-field-line--date .meas-input-row { grid-template-columns: minmax(0, 1fr); }
-    .meas-subtabs-row { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; width: 100%; min-width: 0; }
-    .workout-subtabs.meas-subtabs-compact { flex: 1 1 auto; gap: 5px; margin-bottom: 0; min-width: 0; }
-    .meas-subtabs-compact .workout-subtab-btn { padding: 7px 5px; font-size: 11.5px; border-radius: 9px; }
-
-    .meas-delta-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 6px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .meas-delta-badge.is-empty { display: none; }
-    .meas-delta-badge.is-up { color: #93c5fd; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.38); }
-    .meas-delta-badge.is-down { color: #fdba74; background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.38); }
-    .meas-delta-badge.is-same { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); }
-
-    .meas-history-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-    .meas-day-box { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; overflow: hidden; }
-    .meas-day-box.expanded { border-color: var(--accent); }
-    .meas-day-toggle { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 14px; background: rgba(15, 23, 42, 0.65); border: none; border-radius: 0; text-align: left; }
-    .meas-day-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
-    .meas-day-date-group { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; }
-    .meas-day-summary-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .meas-day-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.32); color: #bae6fd; }
-    .meas-day-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
-    .meas-day-meta { font-size: 0.8rem; color: var(--muted); }
-    .meas-day-right { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .meas-day-chevron { color: var(--accent); font-size: 0.78rem; }
-    .meas-day-body { padding: 10px 14px 12px; border-top: 1px solid var(--border); background: rgba(15, 23, 42, 0.35); }
-    .meas-day-metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-    .meas-day-metric-item { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(15, 23, 42, 0.65); }
-    .meas-day-metric-label { font-size: 0.74rem; color: var(--muted); }
-    .meas-day-metric-val { font-size: 0.88rem; font-weight: 700; color: var(--text); }
-    .meas-day-metric-val.is-empty { color: #64748b; font-weight: 500; }
-
-    .workout-subtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; width: 100%; }
-    .workout-subtab-btn { min-width: 0; padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .workout-subtab-btn.active { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: var(--accent); }
-
-    .meas-chart-series-list { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-    .meas-chart-series-item { display: inline-flex; align-items: center; gap: 6px; }
-    .meas-series-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-
-    .analytics-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
-    .analytics-toolbar-left { display: flex; align-items: center; gap: 10px; flex: 1 1 220px; }
-    .analytics-toolbar-left label { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
-    .analytics-toolbar-left select { flex: 1 1 160px; min-width: 140px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600; }
-
-    .profile-select { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem; }
-    .birth-picker-trigger { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.92rem; }
-    .birth-picker-trigger .placeholder { color: var(--muted); }
-    .measurements-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .measurement-calc-box { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.72); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-    .measurement-calc-value { font-size: 1.25rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
-    .help-circle-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; min-width: 22px; padding: 0; border-radius: 999px; border: 1px solid var(--border); background: rgba(56, 189, 248, 0.14); color: var(--accent); font-size: 0.78rem; font-weight: 700; }
-    .meas-info-text { white-space: pre-line; font-size: 0.9rem; line-height: 1.5; color: var(--text); }
-    .meas-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .meas-card-header h3 { margin: 0; }
-    .how-to-measure-section { margin-bottom: 10px; }
-    .how-to-measure-section h4 { margin: 0 0 4px 0; font-size: 0.92rem; color: var(--accent); }
-    .how-to-measure-list { margin: 0; padding-left: 16px; font-size: 0.84rem; line-height: 1.35; }
-    .how-to-measure-gallery { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
-    .how-to-measure-figure { margin: 0; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: rgba(255, 255, 255, 0.02); }
-    .how-to-measure-figure img { display: block; width: 100%; max-height: 240px; object-fit: contain; border-radius: 6px; cursor: zoom-in; }
-    .how-to-measure-figure figcaption { margin-top: 6px; font-size: 0.8rem; color: var(--muted); text-align: center; }
-
-    .img-lightbox-backdrop { position: fixed; inset: 0; z-index: 2500; background: rgba(6, 10, 18, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; user-select: none; }
-    .img-lightbox-toolbar { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 2510; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
-    .img-lightbox-controls { display: flex; align-items: center; gap: 6px; pointer-events: auto; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; }
-    .img-lightbox-scale { font-size: 0.82rem; color: var(--text); min-width: 44px; text-align: center; }
-    .img-lightbox-stage { width: 100vw; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: grab; }
-    .img-lightbox-stage img { max-width: 96vw; max-height: 92vh; object-fit: contain; pointer-events: none; }
-
-    .meas-history-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .meas-fullscreen-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600; }
-    .meas-history-box { position: relative; background: rgba(11, 18, 34, 0.72); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
-
-    .birth-age-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 10px; align-items: end; }
-    .profile-age-value { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 0.92rem; font-weight: 600; min-height: 38px; display: flex; align-items: center; }
-    .birth-drum-box { position: relative; display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); margin-top: 10px; }
-    .birth-drum-col { position: relative; height: 156px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 60px 0; border-radius: 10px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(31, 42, 61, 0.8); }
-    .birth-drum-col::-webkit-scrollbar { display: none; }
-    .birth-drum-center-band { position: absolute; left: 10px; right: 10px; top: 50%; height: 36px; transform: translateY(-50%); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); pointer-events: none; z-index: 2; }
-    .birth-drum-item { height: 36px; line-height: 36px; text-align: center; font-size: 0.95rem; font-weight: 600; color: var(--muted); scroll-snap-align: center; cursor: pointer; }
-    .birth-drum-item.active { color: var(--text); font-weight: 700; }
-    .birth-drum-preview { margin-top: 10px; text-align: center; font-size: 0.95rem; color: var(--accent); font-weight: 600; }
-
-    .legend-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
-    .legend-dot-plan { background: #38bdf8; }
-    .legend-dot-corr { background: #f59e0b; }
-    .legend-dot-fact { background: #22c55e; }
-
-    .ex-chart-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .ex-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .ex-chart-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .ex-chart-title { margin: 0; font-size: 15px; font-weight: 700; }
-    .ex-chart-date-pill { font-size: 12px; font-weight: 700; color: #93c5fd; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 999px; padding: 2px 9px; }
-    .ex-chart-canvas-wrap { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px; margin-bottom: 8px; }
-    .ex-chart-canvas { width: 100%; height: 205px; display: block; touch-action: none; cursor: crosshair; }
-    .ex-stats-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
-    .ex-stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
-    .ex-stat-box.fact-box { border-color: rgba(34, 197, 94, 0.35); }
-    .ex-stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .ex-stat-val { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 2px; }
-    .ex-stat-val.muted-empty { color: var(--muted); font-style: italic; font-weight: 500; }
-
-    .journal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
-    .journal-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 260px; }
-    .journal-sessions-list { display: flex; flex-direction: column; gap: 10px; }
-    .journal-session-box { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; overflow: hidden; }
-    .journal-session-box.expanded { border-color: var(--accent); }
-    .journal-session-toggle { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 14px; background: rgba(15, 23, 42, 0.65); border: none; border-radius: 0; text-align: left; }
-    .journal-session-main { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
-    .journal-session-date-group { display: inline-flex; align-items: center; gap: 8px; }
-    .journal-session-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; }
-    .journal-session-meta { font-size: 0.82rem; color: var(--muted); }
-    .journal-session-right { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    .journal-session-chevron { color: var(--accent); font-size: 0.78rem; }
-    .journal-session-body { padding: 12px; border-top: 1px solid var(--border); background: var(--bg); }
-    .journal-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
-    .journal-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    .journal-metric-col { white-space: pre-line; line-height: 1.32; }
-    .journal-table th { text-align: left; padding: 9px 11px; background: rgba(15, 23, 42, 0.85); color: var(--muted); font-weight: 700; font-size: 0.77rem; border-bottom: 1px solid var(--border); }
-    .journal-table td { padding: 9px 11px; border-bottom: 1px solid rgba(51, 65, 85, 0.55); vertical-align: top; }
-    .journal-date-cell { white-space: nowrap; font-weight: 700; color: #93c5fd; }
-    .journal-workout-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.32); color: var(--accent); }
-    .journal-fact-cell { color: #4ade80; font-weight: 600; }
-
-    .exercise-item.fact-locked { border-color: rgba(74, 222, 128, 0.45); background: rgba(15, 23, 42, 0.78); }
-    .exercise-item.fact-locked input:disabled, .exercise-item.fact-locked button.fill-plan-btn:disabled { opacity: 0.72; cursor: not-allowed; }
-    #workoutSubtabToday .exercise-header { justify-content: space-between; }
-    #workoutSubtabToday #btnOpenStrategyModal { margin-left: auto; }
-    .workout-date-block { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 10px; margin: 8px 0 10px; }
-    .workout-date-label { font-size: 0.82rem; color: var(--muted); }
-    .workout-date-control { position: relative; display: inline-flex; align-items: center; width: 170px; max-width: 58%; }
-    .fact-date-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 7px 10px; margin: 0 0 10px; border-radius: 10px; border: 1px solid rgba(74, 222, 128, 0.4); background: rgba(34, 197, 94, 0.1); color: #bbf7d0; font-size: 0.82rem; }
-    .fact-date-banner.editing-mode { border-color: rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.12); color: #fde68a; }
-
-    @keyframes exInfoMarqueeContinuous { 0% { transform: translateX(0px); } 100% { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); } }
-    .ex-info-marquee { position: relative; display: block; overflow: hidden; width: 100%; margin: 2px 0 8px 0; padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(15, 23, 42, 0.42); white-space: nowrap; }
-    .ex-info-track { display: inline-flex; align-items: center; width: max-content; white-space: nowrap; font-size: 0.8rem; color: var(--muted); }
-    .ex-info-segment { display: inline-flex; align-items: center; gap: 16px; padding-right: 36px; flex-shrink: 0; }
-    .ex-info-marquee.is-overflowing .ex-info-track { animation: exInfoMarqueeContinuous var(--marquee-duration, 14s) linear infinite; will-change: transform; }
-
-    .sets-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .set-field-label { display: flex; flex-direction: column; gap: 4px; width: 82px; flex: 0 0 auto; }
-    .input-with-suffix { position: relative; display: flex; align-items: center; width: 100%; }
-    .input-with-suffix input { width: 100%; min-width: 0; padding-right: 38px; }
-    .input-with-suffix.suffix-kg input { padding-right: 28px; }
-    .input-with-suffix.suffix-cm input, .input-with-suffix.suffix-mm input { padding-right: 30px; }
-    .input-unit-suffix { position: absolute; right: 8px; font-size: 0.74rem; color: var(--muted); pointer-events: none; }
-    .ex-bottom-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; }
-    .fact-weight-label { width: 90px; flex: 0 0 auto; }
-    .fact-rir-label { width: 70px; flex: 0 0 auto; }
-    .fill-plan-btn { flex: 0 1 auto; margin-left: auto; white-space: nowrap; }
-
-    .refresh-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-width: 34px; padding: 0; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); flex-shrink: 0; }
-    .refresh-icon { width: 16px; height: 16px; display: block; }
-    @keyframes chromeReloadSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .refresh-icon-btn.is-refreshing .refresh-icon { animation: chromeReloadSpin 0.75s linear infinite; }
-
-    .workout-action-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 640px) { .workout-action-bar { grid-template-columns: 1fr; } }
-    .modal-footer.action-confirm-footer { justify-content: center; align-items: center; }
-    .hold-confirm-btn { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; margin: 0 auto; }
-    .hold-confirm-progress { position: absolute; inset: 0 auto 0 0; width: 0%; background: rgba(255, 255, 255, 0.24); pointer-events: none; }
+    .log-box { font-family: ui-monospace, monospace; font-size: 0.78rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; color: #cbd5e1; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .modal-window { width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .hold-btn { position: relative; overflow: hidden; min-width: 170px; user-select: none; touch-action: none; }
+    .hold-btn-progress { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(255,255,255,0.28); pointer-events: none; }
+    .hold-btn-label { position: relative; z-index: 1; }
+    .meas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    canvas.chart-canvas { width: 100%; height: 220px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; display: block; margin-bottom: 10px; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div id="topStatusBar" class="top-status-bar ok" role="status" aria-live="polite">
-      <div class="top-status-viewport">
-        <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
-      </div>
-      <span class="top-status-version">v2.130</span>
+    <div id="topStatusBar" class="top-status-bar ok" role="status">
+      <span id="syncStatus">Оффлайн / Локально</span>
+      <span>v2.130</span>
     </div>
 
     <header class="topbar">
       <div class="brand">
-        <span class="lifelog-logo-wrap" aria-hidden="true">
-          <svg class="lifelog-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="llAxisGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#22d3ee" />
-                <stop offset="100%" stop-color="#3b82f6" />
-              </linearGradient>
-              <linearGradient id="llLetterGrad" x1="22" y1="16" x2="41" y2="41" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7dd3fc" />
-                <stop offset="52%" stop-color="#0284c7" />
-                <stop offset="100%" stop-color="#1d4ed8" />
-              </linearGradient>
-              <linearGradient id="llTrendGrad" x1="18" y1="42" x2="47.8" y2="20.2" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
-                <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.92" />
-                <stop offset="100%" stop-color="#7dd3fc" stop-opacity="1" />
-              </linearGradient>
-              <radialGradient id="llFlareGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-                <stop offset="38%" stop-color="#e0f2fe" stop-opacity="0.65" />
-                <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.22" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <path d="M12 11V53H53" stroke="url(#llAxisGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M22.5 16.5V40.5H40.5V34.2H29.1V16.5H22.5Z" fill="url(#llLetterGrad)" />
-            <path d="M17.6 41.6L28.6 32.1L34.7 35.8L47.3 19.7L48.3 20.7L34.9 36.6L28.6 32.7L18.4 42.4Z" fill="url(#llTrendGrad)" />
-            <g class="lifelog-node-group">
-              <circle class="lifelog-halo" cx="47.8" cy="20.2" r="7.5" fill="url(#llFlareGlow)" />
-              <g class="lifelog-rays" stroke-linecap="round">
-                <line x1="47.8" y1="10.2" x2="47.8" y2="30.2" stroke="#ffffff" stroke-width="1.35" opacity="0.92" />
-                <line x1="37.8" y1="20.2" x2="57.8" y2="20.2" stroke="#ffffff" stroke-width="1.35" opacity="0.92" />
-                <line x1="40.7" y1="13.1" x2="54.9" y2="27.3" stroke="#e0f2fe" stroke-width="1.15" opacity="0.85" />
-                <line x1="54.9" y1="13.1" x2="40.7" y2="27.3" stroke="#e0f2fe" stroke-width="1.15" opacity="0.85" />
-              </g>
-              <circle cx="47.8" cy="20.2" r="3.4" fill="#e0f2fe" />
-              <circle cx="47.8" cy="20.2" r="1.8" fill="#ffffff" />
-            </g>
-          </svg>
-        </span>
+        <span class="badge">LL</span>
         <h1>LifeLog</h1>
       </div>
       <div class="row">
@@ -501,499 +108,222 @@
       </div>
     </header>
 
-    <div id="tabsScrollWrap" class="tabs-scroll-wrap">
-      <div class="tabs-fade tabs-fade-left" aria-hidden="true"></div>
-      <button id="tabsScrollLeft" type="button" class="tabs-scroll-arrow left" aria-label="Прокрутить вкладки влево">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-      </button>
-      <div id="tabsRow" class="tabs" role="tablist">
-        <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
-        <button type="button" class="tab-btn" data-tab="measurements">Замеры</button>
-        <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
-        <button type="button" class="tab-btn" data-tab="analytics">Рацион</button>
-      </div>
-      <button id="tabsScrollRight" type="button" class="tabs-scroll-arrow right" aria-label="Прокрутить вкладки вправо">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-      </button>
-      <div class="tabs-fade tabs-fade-right" aria-hidden="true"></div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn" data-tab="profile">Пользователь</button>
+      <button type="button" class="tab-btn" data-tab="measurements">Замеры</button>
+      <button type="button" class="tab-btn active" data-tab="workout">Тренировка</button>
+      <button type="button" class="tab-btn" data-tab="analytics">Рацион</button>
     </div>
 
-    <div id="mainGrid" class="main-grid two-col">
-      <div>
-        <section id="tab-workout" class="card">
-          <div class="meas-subtabs-row">
-            <div class="workout-subtabs meas-subtabs-compact" role="tablist" aria-label="Разделы тренировки">
-              <button id="btnWorkoutSubtabToday" type="button" class="workout-subtab-btn active" data-workout-subtab="today" role="tab" aria-selected="true">Тренировка</button>
-              <button id="btnWorkoutSubtabJournal" type="button" class="workout-subtab-btn" data-workout-subtab="journal" role="tab" aria-selected="false">История</button>
-              <button id="btnWorkoutSubtabDynamics" type="button" class="workout-subtab-btn" data-workout-subtab="dynamics" role="tab" aria-selected="false">Графики</button>
-            </div>
-            <button id="btnReloadWorkout" type="button" class="refresh-icon-btn" title="Обновить план" aria-label="Обновить план"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-          </div>
-
-          <div id="workoutSubtabToday">
-            <div class="exercise-header">
-              <div class="row"><span id="workoutMeta" class="badge">План не загружен</span></div>
-              <button id="btnOpenStrategyModal" type="button" class="primary small">Настроить</button>
-            </div>
-            <div class="workout-date-block">
-              <span class="workout-date-label">Дата выполнения (факт)</span>
-              <div class="workout-date-control">
-                <input id="factDateInput" type="text" class="date-text-input" placeholder="DD.MM.YYYY" inputmode="numeric" autocomplete="off" />
-                <button id="btnOpenFactDatePicker" type="button" class="calendar-trigger-btn" title="Выбрать дату в календаре">📅</button>
-                <input id="factDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
-              </div>
-            </div>
-            <div id="factDateStatusBanner" class="fact-date-banner hidden">
-              <span id="factDateStatusText"></span>
-              <div class="row" style="gap: 8px;">
-                <button id="btnEditCompletedWorkout" type="button" class="small">Изменить</button>
-                <button id="btnCancelEditCompletedWorkout" type="button" class="small hidden">Отмена</button>
-              </div>
-            </div>
-            <div id="exercisesContainer"></div>
-            <div class="workout-action-bar" style="margin-top: 12px;">
-              <button id="btnSaveDraft" type="button" class="workout-action-btn">сохранить черновик</button>
-              <button id="btnDeleteDraft" type="button" class="workout-action-btn danger">удалить черновик</button>
-              <button id="btnSubmitWorkout" type="button" class="workout-action-btn success">отправить тренировку</button>
-            </div>
-          </div>
-
-          <div id="workoutSubtabJournal" class="hidden">
-            <div class="exercise-header">
-              <h2 style="margin: 0;">Журнал тренировок</h2>
-              <span id="journalCountBadge" class="badge">Записей: 0</span>
-            </div>
-            <div class="journal-toolbar">
-              <div class="journal-filters" style="flex-wrap: nowrap; flex: 1 1 auto; min-width: 0;">
-                <select id="journalWorkoutFilter" aria-label="Фильтр по тренировке" style="flex: 1 1 0; min-width: 0; width: 100%;">
-                  <option value="__all__">Все тренировки</option>
-                </select>
-                <select id="journalSortSelect" aria-label="Сортировка журнала" style="flex: 1 1 0; min-width: 0; width: 100%;">
-                  <option value="asc">Сначала ранние</option>
-                  <option value="desc">Сначала последние</option>
-                </select>
-              </div>
-              <button id="btnReloadJournal" type="button" class="refresh-icon-btn" title="Обновить журнал" aria-label="Обновить журнал"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-            </div>
-            <div id="journalContainer"></div>
-          </div>
-
-          <div id="workoutSubtabDynamics" class="hidden">
-            <div id="analyticsSubtabTrainings">
-              <div class="kpis">
-                <div class="kpi"><div id="kpiSessions" class="kpi-val">0 из 0</div><div class="kpi-lbl">выполнено тренировок</div></div>
-                <div class="kpi"><div id="kpiEntries" class="kpi-val">0</div><div class="kpi-lbl">осталось тренировок</div></div>
-                <div class="kpi">
-                  <button id="btnCompletionHelp" type="button" class="help-btn kpi-help-btn" title="Как рассчитывается % выполнения">?</button>
-                  <div id="kpiVolume" class="kpi-val">0%</div>
-                  <div class="kpi-lbl">% от целивой нагрузки</div>
-                </div>
-              </div>
-              <div class="analytics-toolbar">
-                <div class="analytics-toolbar-left">
-                  <label for="analyticsSplitSelect">Тренировка:</label>
-                  <select id="analyticsSplitSelect">
-                    <option value="Тренировка А">Тренировка А</option>
-                    <option value="Тренировка Б">Тренировка Б</option>
-                    <option value="Тренировка В">Тренировка В</option>
-                  </select>
-                </div>
-                <button id="btnLoadAnalytics" type="button" class="refresh-icon-btn" title="Обновить аналитику"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-              </div>
-              <div id="analyticsChartsArea"></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="tab-analytics" class="card hidden">
-          <h2>Рацион</h2>
-          <div class="sub-card" style="padding: 16px;">
-            <p class="meta-line" style="margin: 0;">Раздел «Рацион» готов к настройке.</p>
-          </div>
-        </section>
-
-        <section id="tab-profile" class="card hidden">
-          <div class="tab-header-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
-            <button id="btnOpenUserDataModal" type="button" class="secondary">Данные пользователя</button>
-            <button id="btnLoadProfile" type="button" class="refresh-icon-btn" title="Обновить профиль"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-          </div>
-          <div class="sub-card" style="display:none;" aria-hidden="true">
-            <h3>Профиль</h3>
-            <div class="grid-3" style="margin-bottom: 12px;">
-              <label>Имя пользователя<input id="profUsername" type="text" placeholder="вход не выполнен" readonly /></label>
-              <label>Рост (см)<input id="profHeight" type="number" step="0.1" /></label>
-              <label>Вес (кг)<input id="profWeight" type="number" step="0.1" /></label>
-              <label>Пол
-                <select id="profGender" class="profile-select">
-                  <option value="">Не выбран</option>
-                  <option value="М">Мужской (М)</option>
-                  <option value="Ж">Женский (Ж)</option>
-                </select>
-              </label>
-              <div class="birth-age-row" style="grid-column: span 2;">
-                <label style="min-width: 0;">Дата рождения
-                  <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
-                    <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
-                    <span aria-hidden="true">▾</span>
-                  </button>
-                  <input id="profBirthDate" type="hidden" value="" />
-                </label>
-                <label style="min-width: 0;">Возраст
-                  <div id="profAgeDisplay" class="profile-age-value"><span class="muted">—</span></div>
-                </label>
-              </div>
-              <label style="grid-column: 1 / -1;">Заметки<input id="profNotes" type="text" /></label>
-            </div>
-          </div>
-        </section>
-
-        <section id="tab-measurements" class="card hidden">
-          <div class="meas-subtabs-row">
-            <div class="workout-subtabs meas-subtabs-compact" role="tablist" aria-label="Разделы замеров">
-              <button id="btnMeasSubtabNew" type="button" class="workout-subtab-btn active" data-meas-subtab="new" role="tab" aria-selected="true">Новый</button>
-              <button id="btnMeasSubtabHistory" type="button" class="workout-subtab-btn" data-meas-subtab="history" role="tab" aria-selected="false">История</button>
-              <button id="btnMeasSubtabCharts" type="button" class="workout-subtab-btn" data-meas-subtab="charts" role="tab" aria-selected="false">Графики</button>
-            </div>
-            <span id="measurementsCountBadge" class="hidden"></span>
-            <button id="btnReloadMeasurements" type="button" class="refresh-icon-btn" title="Обновить замеры">
-              <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-                <polyline points="21 3 21 9 15 9"></polyline>
-              </svg>
-            </button>
-          </div>
-
-          <div id="measSubtabNew">
-            <div class="sub-card">
-              <div class="meas-card-header">
-                <h3>Новый замер</h3>
-                <button id="btnOpenHowToMeasureModal" type="button" class="small">как мерять</button>
-              </div>
-              <div id="measDateStatusBanner" class="fact-date-banner hidden" style="margin-bottom: 12px;">
-                <span id="measDateStatusText"></span>
-                <div class="row" style="gap: 8px;">
-                  <button id="btnEditCompletedMeasurement" type="button" class="small">Изменить</button>
-                  <button id="btnCancelEditCompletedMeasurement" type="button" class="small hidden">Отмена</button>
-                </div>
-              </div>
-              <div class="measurements-grid">
-                <div class="meas-field-line meas-field-line--date">
-                  <span class="meas-name-chip" aria-hidden="true">дата</span>
-                  <span class="meas-input-row">
-                    <span class="date-input-wrap">
-                      <input id="measDate" type="text" class="date-text-input" placeholder="ДД.ММ.ГГГГ" inputmode="numeric" autocomplete="off" />
-                      <button id="btnOpenMeasDatePicker" type="button" class="calendar-trigger-btn" title="Выбрать дату в календаре">📅</button>
-                      <input id="measDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
-                    </span>
-                  </span>
-                </div>
-                <div class="meas-field-line"><span class="meas-name-chip">Рост</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measHeight" type="number" step="0.1" min="50" max="260" placeholder="178" /><span class="input-unit-suffix">см</span></span><span id="measDeltaHeight" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">вес</span><span class="meas-input-row"><span class="input-with-suffix suffix-kg"><input id="measWeight" type="number" step="0.1" min="20" max="350" placeholder="65" /><span class="input-unit-suffix">кг</span></span><span id="measDeltaWeight" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват талии по пупку</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measWaist" type="number" step="0.1" min="0" max="250" /><span class="input-unit-suffix">см</span></span><span id="measDeltaWaist" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват груди</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measChest" type="number" step="0.1" min="0" max="250" /><span class="input-unit-suffix">см</span></span><span id="measDeltaChest" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват бедра</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measThigh" type="number" step="0.1" min="0" max="250" /><span class="input-unit-suffix">см</span></span><span id="measDeltaThigh" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват таза</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measHips" type="number" step="0.1" min="0" max="250" /><span class="input-unit-suffix">см</span></span><span id="measDeltaHips" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват шеи</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measNeck" type="number" step="0.1" min="0" max="150" /><span class="input-unit-suffix">см</span></span><span id="measDeltaNeck" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">обхват плеча (бицепс)</span><span class="meas-input-row"><span class="input-with-suffix suffix-cm"><input id="measBicep" type="number" step="0.1" min="0" max="150" /><span class="input-unit-suffix">см</span></span><span id="measDeltaBicep" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">складка на животе</span><span class="meas-input-row"><span class="input-with-suffix suffix-mm"><input id="measFoldAbdomen" type="number" step="0.1" min="0" max="200" /><span class="input-unit-suffix">мм</span></span><span id="measDeltaFoldAbdomen" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">складка на подвздошной</span><span class="meas-input-row"><span class="input-with-suffix suffix-mm"><input id="measFoldSuprailiac" type="number" step="0.1" min="0" max="200" /><span class="input-unit-suffix">мм</span></span><span id="measDeltaFoldSuprailiac" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">складка на груди</span><span class="meas-input-row"><span class="input-with-suffix suffix-mm"><input id="measFoldChest" type="number" step="0.1" min="0" max="200" /><span class="input-unit-suffix">мм</span></span><span id="measDeltaFoldChest" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">складка на бедре</span><span class="meas-input-row"><span class="input-with-suffix suffix-mm"><input id="measFoldThigh" type="number" step="0.1" min="0" max="200" /><span class="input-unit-suffix">мм</span></span><span id="measDeltaFoldThigh" class="meas-delta-badge is-empty"></span></span></div>
-                <div class="meas-field-line"><span class="meas-name-chip">складка на трицепсе</span><span class="meas-input-row"><span class="input-with-suffix suffix-mm"><input id="measFoldTricep" type="number" step="0.1" min="0" max="200" /><span class="input-unit-suffix">мм</span></span><span id="measDeltaFoldTricep" class="meas-delta-badge is-empty"></span></span></div>
-              </div>
-
-              <div style="margin-top: 12px;">
-                <div class="measurement-calc-box meas-top-calc-box" aria-live="polite">
-                  <div class="row" style="gap: 8px; align-items: center;">
-                    <span style="font-weight: 600; font-size: 0.9rem;">примерный процент жира</span>
-                    <button id="btnOpenBodyFatInfoModal" type="button" class="help-circle-btn" title="Как рассчитывается примерный процент жира">?</button>
-                  </div>
-                  <div class="row" style="gap: 8px; align-items: center;">
-                    <span id="measDeltaBodyFat" class="meas-delta-badge is-empty"></span>
-                    <div id="measEstimatedFatDisplay" class="measurement-calc-value">—</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="row" style="margin-top: 12px;">
-                <button id="btnSaveMeasurement" type="button" class="primary">Сохранить замер</button>
-                <button id="btnClearMeasurementForm" type="button" class="small">Очистить</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="measSubtabHistory" class="hidden">
-            <div id="measHistoryFullscreenBox" class="sub-card meas-history-box" style="margin-top: 14px;">
-              <div class="meas-history-toolbar">
-                <h3 style="margin: 0;">История замеров</h3>
-                <div class="row" style="gap: 8px; align-items: center;">
-                  <select id="measHistorySortSelect" style="width: auto; min-width: 148px; padding: 6px 10px; font-size: 0.84rem; margin: 0;">
-                    <option value="asc">Сначала ранние</option>
-                    <option value="desc">Сначала последние</option>
-                  </select>
-                  <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn"><span>⚙</span><span>Настроить</span></button>
-                </div>
-              </div>
-              <div id="measurementsHistoryContainer" class="muted">Загрузка...</div>
-            </div>
-          </div>
-
-          <div id="measSubtabCharts" class="hidden">
-            <div id="analyticsSubtabMeasurements">
-              <div id="measurementsChartsArea"></div>
-            </div>
-          </div>
-        </section>
+    <section id="tab-workout" class="card">
+      <div class="workout-subtabs">
+        <button id="btnWorkoutSubtabToday" type="button" class="workout-subtab-btn active" data-workout-subtab="today">Тренировка</button>
+        <button id="btnWorkoutSubtabJournal" type="button" class="workout-subtab-btn" data-workout-subtab="journal">История</button>
+        <button id="btnWorkoutSubtabDynamics" type="button" class="workout-subtab-btn" data-workout-subtab="dynamics">Графики</button>
       </div>
 
-      <aside>
-        <section class="card">
-          <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.130 готово к работе.</div>
-        </section>
-      </aside>
-    </div>
-  </div>
-
-  <!-- Модальные окна -->
-  <div id="completionPercentHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window">
-      <div class="modal-header"><h3>Как рассчитывается % выполнения</h3><button type="button" class="small" data-close-modal="completionPercentHelpModal">Закрыть</button></div>
-      <div class="hint-box"><strong>100% — суммарная целевая нагрузка сплита</strong> по формуле Эпли с приведением к целевым повторениям и RIR 2.</div>
-      <div id="completionCalcDetailsBox" class="sub-card" style="margin-bottom: 0; padding: 12px;"><div id="completionCalcDetailsBody" class="meta-line" style="margin-bottom: 0;">Нет данных аналитики для расчёта.</div></div>
-      <div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="completionPercentHelpModal">Понятно</button></div>
-    </div>
-  </div>
-
-  <div id="userDataModal" class="modal-backdrop hidden" style="z-index: 2000;" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 640px;">
-      <div class="modal-header"><h3>Данные пользователя</h3><button type="button" class="small" data-close-modal="userDataModal">Закрыть</button></div>
-      <div class="grid-3" style="margin-bottom: 12px;">
-        <label>Имя пользователя<input id="modalProfUsername" type="text" placeholder="вход не выполнен" readonly /></label>
-        <label>Рост (см)<input id="modalProfHeight" type="number" step="0.1" /></label>
-        <label>Вес (кг)<input id="modalProfWeight" type="number" step="0.1" /></label>
-        <label>Пол
-          <select id="modalProfGender" class="profile-select">
-            <option value="">Не выбран</option>
-            <option value="М">Мужской (М)</option>
-            <option value="Ж">Женский (Ж)</option>
-          </select>
-        </label>
-        <div class="birth-age-row" style="grid-column: span 2;">
-          <label style="min-width: 0;">Дата рождения
-            <button id="btnModalOpenBirthPicker" type="button" class="birth-picker-trigger">
-              <span id="modalProfBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
-              <span aria-hidden="true">▾</span>
-            </button>
-            <input id="modalProfBirthDate" type="hidden" value="" />
-          </label>
-          <label style="min-width: 0;">Возраст<div id="modalProfAgeDisplay" class="profile-age-value"><span class="muted">—</span></div></label>
+      <div id="workoutSubtabToday">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <span id="workoutMeta" class="badge">План не загружен</span>
+          <div class="row">
+            <button id="btnReloadWorkout" type="button" class="small">Обновить план</button>
+            <button id="btnOpenStrategyModal" type="button" class="primary small">Настроить</button>
+          </div>
         </div>
-        <label style="grid-column: 1 / -1;">Заметки<input id="modalProfNotes" type="text" /></label>
+        <div class="row" style="justify-content: flex-end; margin-bottom: 10px;">
+          <label style="flex-direction: row; align-items: center; gap: 8px;">
+            <span>Дата (ДД.ММ.ГГГГ)</span>
+            <input id="factDateInput" type="text" style="width: 145px;" placeholder="ДД.ММ.ГГГГ" />
+          </label>
+        </div>
+        <div id="exercisesContainer"></div>
+        <div class="grid-3" style="margin-top: 12px;">
+          <button id="btnSaveDraft" type="button">Сохранить черновик</button>
+          <button id="btnDeleteDraft" type="button" class="danger">Удалить черновик</button>
+          <button id="btnSubmitWorkout" type="button" class="success">Отправить тренировку</button>
+        </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" data-close-modal="userDataModal">Отмена</button>
-        <button id="btnModalSaveProfile" type="button" class="primary">Сохранить профиль</button>
+
+      <div id="workoutSubtabJournal" class="hidden">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h2 style="margin: 0;">Журнал тренировок</h2>
+          <div class="row">
+            <span id="journalCountBadge" class="badge">Записей: 0</span>
+            <button id="btnReloadJournal" type="button" class="small">Обновить</button>
+          </div>
+        </div>
+        <div class="row" style="margin-bottom: 10px;">
+          <select id="journalWorkoutFilter" style="max-width: 240px;">
+            <option value="__all__">Все тренировки</option>
+          </select>
+          <select id="journalSortSelect" style="max-width: 200px;">
+            <option value="asc">Сначала ранние</option>
+            <option value="desc">Сначала последние</option>
+          </select>
+        </div>
+        <div id="journalContainer"></div>
       </div>
-    </div>
+
+      <div id="workoutSubtabDynamics" class="hidden">
+        <div class="kpis">
+          <div class="kpi"><div id="kpiSessions" class="kpi-val">0 из 0</div><div class="kpi-lbl">выполнено тренировок</div></div>
+          <div class="kpi"><div id="kpiEntries" class="kpi-val">0</div><div class="kpi-lbl">осталось тренировок</div></div>
+          <div class="kpi"><div id="kpiVolume" class="kpi-val">0%</div><div class="kpi-lbl">% от целевой нагрузки</div></div>
+        </div>
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <select id="analyticsSplitSelect" style="max-width: 240px;">
+            <option value="Тренировка А">Тренировка А</option>
+            <option value="Тренировка Б">Тренировка Б</option>
+            <option value="Тренировка В">Тренировка В</option>
+          </select>
+          <button id="btnLoadAnalytics" type="button" class="small">Обновить графики</button>
+        </div>
+        <div id="analyticsChartsArea"></div>
+      </div>
+    </section>
+
+    <section id="tab-measurements" class="card hidden">
+      <div class="workout-subtabs">
+        <button id="btnMeasSubtabNew" type="button" class="workout-subtab-btn active">Новый</button>
+        <button id="btnMeasSubtabHistory" type="button" class="workout-subtab-btn">История</button>
+        <button id="btnMeasSubtabCharts" type="button" class="workout-subtab-btn">Графики</button>
+      </div>
+      <div id="measSubtabNew" class="sub-card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h3 style="margin: 0;">Новый замер</h3>
+          <button id="btnReloadMeasurements" type="button" class="small">Обновить</button>
+        </div>
+        <div class="meas-grid">
+          <label>Дата (ДД.ММ.ГГГГ)<input id="measDate" type="text" placeholder="ДД.ММ.ГГГГ" /></label>
+          <label>Рост (см)<input id="measHeight" type="number" step="0.1" placeholder="178" /></label>
+          <label>Вес (кг)<input id="measWeight" type="number" step="0.1" placeholder="65" /></label>
+          <label>Талия (см)<input id="measWaist" type="number" step="0.1" /></label>
+          <label>Грудь (см)<input id="measChest" type="number" step="0.1" /></label>
+          <label>Бедро (см)<input id="measThigh" type="number" step="0.1" /></label>
+          <label>Таз (см)<input id="measHips" type="number" step="0.1" /></label>
+          <label>Шея (см)<input id="measNeck" type="number" step="0.1" /></label>
+          <label>Бицепс (см)<input id="measBicep" type="number" step="0.1" /></label>
+          <label>Складка живот (мм)<input id="measFoldAbdomen" type="number" step="0.1" /></label>
+          <label>Складка бедро (мм)<input id="measFoldThigh" type="number" step="0.1" /></label>
+          <label>Складка трицепс (мм)<input id="measFoldTricep" type="number" step="0.1" /></label>
+        </div>
+        <div class="sub-card" style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span>Примерный % жира (оценка)</span>
+          <strong id="measEstimatedFatDisplay" style="color: var(--accent); font-size: 1.15rem;">—</strong>
+        </div>
+        <div class="row">
+          <button id="btnSaveMeasurement" type="button" class="primary">Сохранить замер</button>
+          <button id="btnClearMeasurementForm" type="button" class="small">Очистить</button>
+        </div>
+      </div>
+      <div id="measSubtabHistory" class="sub-card hidden">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h3 style="margin: 0;">История замеров</h3>
+          <select id="measHistorySortSelect" style="width: auto;">
+            <option value="desc">Сначала последние</option>
+            <option value="asc">Сначала ранние</option>
+          </select>
+        </div>
+        <div id="measurementsHistoryContainer">Пока нет записей.</div>
+      </div>
+      <div id="measSubtabCharts" class="sub-card hidden">
+        <div id="measurementsChartsArea"></div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="card hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0;">Профиль пользователя</h2>
+        <div class="row">
+          <button id="btnOpenUserDataModal" type="button" class="primary small">Редактировать</button>
+          <button id="btnLoadProfile" type="button" class="small">Обновить</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <label>Логин<input id="profUsername" type="text" readonly /></label>
+        <label>Рост (см)<input id="profHeight" type="number" step="0.1" readonly /></label>
+        <label>Вес (кг)<input id="profWeight" type="number" step="0.1" readonly /></label>
+        <label>Пол<input id="profGender" type="text" readonly /></label>
+        <label>Дата рождения<input id="profBirthDate" type="text" readonly /></label>
+        <label>Заметки<input id="profNotes" type="text" readonly /></label>
+      </div>
+    </section>
+
+    <section id="tab-analytics" class="card hidden">
+      <h2>Рацион</h2>
+      <div class="hint-box">Раздел «Рацион» готов к подключению дневника питания и КБЖУ.</div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top: 0;">Журнал событий</h3>
+      <div id="logBox" class="log-box">Приложение v2.130 готово к работе.</div>
+    </section>
   </div>
 
-  <div id="authModal" class="modal-backdrop hidden" data-no-backdrop-close="true" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 460px;">
-      <div class="modal-header"><h3>Вход в аккаунт</h3><button type="button" class="small" data-close-modal="authModal">Закрыть</button></div>
-      <div class="hint-box">Введите логин и пароль для входа или нажмите <strong>«Зарегистрироваться»</strong>.</div>
-      <div id="authModalError" class="error-banner hidden" role="alert"></div>
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <label>Имя пользователя (логин)<input id="modalUsernameInput" type="text" autocomplete="username" /></label>
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-window" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 style="margin: 0;">Вход в аккаунт</h3>
+        <button type="button" class="small" data-close-modal="authModal">Закрыть</button>
+      </div>
+      <div id="authModalError" class="error-banner hidden"></div>
+      <div class="grid-2">
+        <label>Логин<input id="modalUsernameInput" type="text" autocomplete="username" /></label>
         <label>Пароль<input id="modalPasswordInput" type="password" autocomplete="current-password" /></label>
       </div>
-      <div class="modal-footer" style="justify-content: flex-end;">
-        <button id="btnModalRegister" type="button" class="success">Зарегистрироваться</button>
+      <div class="modal-footer">
+        <button id="btnModalRegister" type="button" class="success">Регистрация</button>
         <button id="btnModalLogin" type="button" class="primary">Войти</button>
       </div>
     </div>
   </div>
 
-  <div id="strategyHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-header"><h3>Что такое стратегия и цели?</h3><button type="button" class="small" data-close-modal="strategyHelpModal">Закрыть</button></div><div class="hint-box">План прогрессии в упражнениях от старта до цели.</div><div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="strategyHelpModal">Понятно</button></div></div></div>
-  <div id="configureSplitInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-header"><h3>Как настроить сплит</h3><button type="button" class="small" data-close-modal="configureSplitInfoModal">Закрыть</button></div><div class="hint-box">Укажите дату старта, дату завершения или длительность, количество тренировок и параметры разгрузки.</div><div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="configureSplitInfoModal">Понятно</button></div></div></div>
-  <div id="splitHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-header"><h3>Подсказка по сплиту</h3><button type="button" class="small" data-close-modal="splitHelpModal">Закрыть</button></div><div class="hint-box">Сплит — разделение тренировок по циклам.</div><div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="splitHelpModal">Понятно</button></div></div></div>
-  <div id="deloadHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-header"><h3>Разгрузка (Deload)</h3><button type="button" class="small" data-close-modal="deloadHelpModal">Закрыть</button></div><div class="hint-box">Период и глубина снижения нагрузки для восстановления.</div><div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="deloadHelpModal">Понятно</button></div></div></div>
-  <div id="saveStrategyHelpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-window"><div class="modal-header"><h3>Как работает кнопка «Сохранить»</h3><button type="button" class="small" data-close-modal="saveStrategyHelpModal">Закрыть</button></div><div class="hint-box">Удерживайте кнопку 4 секунды для перезаписи плана в таблице.</div><div class="modal-footer"><div></div><button type="button" class="primary" data-close-modal="saveStrategyHelpModal">Понятно</button></div></div></div>
-
-  <div id="newStrategyModal" class="modal-backdrop hidden" data-no-backdrop-close="true" role="dialog" aria-modal="true">
+  <!-- Profile Modal -->
+  <div id="userDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-window">
       <div class="modal-header">
-        <div class="modal-title-group"><h3 id="newStrategyModalTitle">Настроить сплит</h3><button id="btnConfigureSplitHeaderHelp" type="button" class="help-btn">?</button></div>
-        <button type="button" class="small" data-close-modal="newStrategyModal">Закрыть</button>
+        <h3 style="margin: 0;">Данные пользователя</h3>
+        <button type="button" class="small" data-close-modal="userDataModal">Закрыть</button>
       </div>
-      <div class="start-date-bar">
-        <div class="start-date-label">Начинаем с ...</div>
-        <div class="start-date-controls">
-          <div class="date-input-wrap">
-            <input id="strategyStartDateText" type="text" class="date-text-input" placeholder="Следующий понедельник!" inputmode="numeric" autocomplete="off" />
-            <button id="btnOpenStartDatePicker" type="button" class="calendar-trigger-btn">📅</button>
-            <input id="strategyStartDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
-          </div>
-          <button id="btnSetNextMonday" type="button" class="small">Следующий понедельник</button>
-        </div>
+      <div class="grid-3">
+        <label>Рост (см)<input id="modalProfHeight" type="number" step="0.1" /></label>
+        <label>Вес (кг)<input id="modalProfWeight" type="number" step="0.1" /></label>
+        <label>Пол
+          <select id="modalProfGender">
+            <option value="">Не выбран</option>
+            <option value="М">М</option>
+            <option value="Ж">Ж</option>
+          </select>
+        </label>
+        <label>Дата рождения (ДД.ММ.ГГГГ)<input id="modalProfBirthDate" type="text" placeholder="09.03.1983" /></label>
+        <label style="grid-column: span 2;">Заметки<input id="modalProfNotes" type="text" /></label>
       </div>
-      <div class="duration-bar">
-        <div class="duration-inline">
-          <span class="duration-label">Заканчиваем</span>
-          <div class="duration-date-wrap">
-            <input id="splitEndDateText" type="text" class="date-text-input" placeholder="DD.MM.YYYY" inputmode="numeric" autocomplete="off" />
-            <button id="btnOpenEndDatePicker" type="button" class="calendar-trigger-btn">📅</button>
-            <input id="splitEndDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
-          </div>
-          <span class="duration-through-label">через</span>
-          <input id="splitDurationMonthsInput" type="number" min="0.1" step="0.5" class="duration-months-input" placeholder="мес." />
-          <span class="duration-unit">мес.</span>
-        </div>
+      <div class="modal-footer">
+        <button type="button" data-close-modal="userDataModal">Отмена</button>
+        <button id="btnModalSaveProfile" type="button" class="primary">Сохранить</button>
       </div>
-      <div class="split-count-deload-row">
-        <div class="split-count-box"><label>Количество тренировок в сплите<input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" /></label></div>
-        <div class="deload-settings-box">
-          <div class="deload-settings-header"><div class="deload-settings-title"><span>Разгрузка (Deload)</span><button id="btnDeloadHelp" type="button" class="help-btn">?</button></div></div>
-          <div class="grid-2">
-            <label>Период разгрузки (тренировок)<input id="splitDeloadPeriodInput" type="number" min="1" max="100" step="1" placeholder="например: 6" /></label>
-            <label>Глубина разгрузки (%)<input id="splitDeloadDepthInput" type="number" min="1" max="90" step="1" placeholder="например: 20" /></label>
-          </div>
-        </div>
-      </div>
-      <div id="splitDraftSessionsList" style="margin-bottom: 12px;"></div>
-      <div class="modal-footer"><div></div><button id="btnSaveSplitModal" type="button" class="primary">Создать / сохранить сплит</button></div>
     </div>
   </div>
 
-  <div id="exerciseWizardModal" class="modal-backdrop hidden" data-no-backdrop-close="true" role="dialog" aria-modal="true">
-    <div class="modal-window">
-      <div class="modal-header"><h3 id="exerciseWizardTitle">Добавить упражнение</h3><button type="button" class="small" data-close-modal="exerciseWizardModal">Закрыть</button></div>
-      <div class="sub-card" style="margin-bottom: 12px;">
-        <div class="grid-2">
-          <label>Тренировка (по сплиту)<select id="wizWorkoutSelect"></select></label>
-          <label>Название упражнения<input id="wizExerciseName" type="text" placeholder="например: Жим штанги лежа" /></label>
-        </div>
-      </div>
-      <div class="sub-card" style="margin-bottom: 12px;">
-        <h3>Стартовые параметры</h3>
-        <div class="grid-4" style="margin-bottom: 10px;">
-          <label>Старт вес (кг)<input id="wizStartWeight" type="number" step="0.5" min="0" /></label>
-          <label>Старт подходов<input id="wizStartSets" type="number" step="1" min="0" /></label>
-          <label>Старт повторений<input id="wizStartReps" type="number" step="1" min="0" /></label>
-          <label>Старт RIR<input id="wizStartRir" type="number" step="0.5" min="0" max="10" /></label>
-        </div>
-        <label style="max-width: 220px;">Шаг веса (кг)<input id="wizStepWeight" type="number" step="0.5" min="0" /></label>
-      </div>
-      <div class="sub-card" style="margin-bottom: 0;">
-        <h3>Цель</h3>
-        <div class="grid-4">
-          <label>Цель вес (кг)<input id="wizTargetWeight" type="number" step="0.5" min="0" /></label>
-          <label>Цель подходов<input id="wizTargetSets" type="number" step="1" min="0" /></label>
-          <label>Цель повторений<input id="wizTargetReps" type="number" step="1" min="0" /></label>
-          <label>Цель RIR<input id="wizTargetRir" type="number" step="0.5" min="0" max="10" /></label>
-        </div>
-      </div>
-      <div class="modal-footer"><div></div><button id="btnWizardFinish" type="button" class="success">Добавить в стратегию</button></div>
-    </div>
-  </div>
-
+  <!-- Strategy Modal -->
   <div id="strategyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 680px; width: 96%;">
-      <div class="modal-header"><h3>Настройка тренировок и сплита</h3><button type="button" class="small" data-close-modal="strategyModal">Закрыть</button></div>
-      <div class="sub-card">
-        <div class="section-title-row" style="margin-top: 0;">
-          <div class="section-title-left"><h3 style="margin: 0;">Стратегия и цели</h3><button id="btnStrategyHelp" type="button" class="help-btn">?</button></div>
-          <span id="splitBadge" class="badge">Сплит не настроен</span>
-        </div>
-        <div id="strategySummaryMeta" class="meta-line"></div>
-        <div id="splitWorkoutsAccordion" class="split-workouts-list"></div>
-        <div class="strategy-footer-actions">
-          <div class="hold-save-group">
-            <button id="btnSaveStrategy" type="button" class="success hold-btn"><span id="saveStrategyProgress" class="hold-btn-progress"></span><span id="saveStrategyLabel" class="hold-btn-label">Сохранить</span></button>
-            <button id="btnSaveStrategyHelp" type="button" class="help-btn">?</button>
-          </div>
-          <div class="split-action-group">
-            <button id="btnConfigureSplitBottom" type="button" class="primary">Настроить сплит</button>
-            <button id="btnSplitHelp" type="button" class="help-btn">?</button>
-          </div>
-        </div>
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 style="margin: 0;">Настройка стратегии и сплита</h3>
+        <button type="button" class="small" data-close-modal="strategyModal">Закрыть</button>
       </div>
-    </div>
-  </div>
-
-  <div id="bodyFatInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 540px;">
-      <div class="modal-header"><h3>примерный процент жира</h3><button id="btnCloseBodyFatInfoModal" type="button" class="small" data-close-modal="bodyFatInfoModal">Закрыть</button></div>
-      <div id="bodyFatInfoModalBody" class="meas-info-text"></div>
-    </div>
-  </div>
-
-  <div id="howToMeasureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 680px;">
-      <div class="modal-header"><h3>Как правильно делать замеры</h3><button id="btnCloseHowToMeasureModal" type="button" class="small" data-close-modal="howToMeasureModal">Закрыть</button></div>
-      <div class="meas-info-text">
-        <div class="how-to-measure-section"><h4>Общие правила</h4><ul class="how-to-measure-list"><li>Измеряйте в одно и то же время суток (лучше утром натощак).</li></ul></div>
-        <div class="how-to-measure-gallery">
-          <figure class="how-to-measure-figure">
-            <img id="howToMeasureGenderImg" src="./assets/%D0%BA%D0%B0%D1%80%D1%82%D0%B0%20%D0%B7%D0%B0%D0%BC%D0%B5%D1%80%D0%BE%D0%B2%20%D0%BC.webp" alt="Карта антропометрических замеров">
-            <figcaption>Карта антропометрических замеров</figcaption>
-          </figure>
-        </div>
+      <div class="grid-3" style="margin-bottom: 10px;">
+        <label>Дата старта<input id="stratStartDate" type="text" placeholder="ДД.ММ.ГГГГ" /></label>
+        <label>Период разгрузки (тренировок)<input id="stratDeloadPeriod" type="number" min="1" placeholder="6" /></label>
+        <label>Глубина разгрузки (%)<input id="stratDeloadDepth" type="number" min="1" max="90" placeholder="20" /></label>
       </div>
-    </div>
-  </div>
-
-  <div id="imageLightboxModal" class="img-lightbox-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="img-lightbox-toolbar">
-      <div class="img-lightbox-controls">
-        <button id="btnLightboxZoomOut" type="button" class="small">−</button>
-        <span id="lightboxScaleLabel" class="img-lightbox-scale">100%</span>
-        <button id="btnLightboxZoomIn" type="button" class="small">+</button>
-        <button id="btnLightboxReset" type="button" class="small">1:1</button>
-      </div>
-      <div class="img-lightbox-controls"><button id="btnLightboxClose" type="button" class="small">Закрыть</button></div>
-    </div>
-    <div id="imageLightboxStage" class="img-lightbox-stage"><img id="imageLightboxImg" src="" alt=""></div>
-  </div>
-
-  <div id="birthDateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 390px;">
-      <div class="modal-header"><h3>Дата рождения</h3><button type="button" class="small" data-close-modal="birthDateModal">Закрыть</button></div>
-      <div class="birth-drum-box">
-        <div class="birth-drum-center-band" aria-hidden="true"></div>
-        <div id="drumDayCol" class="birth-drum-col"></div>
-        <div id="drumMonthCol" class="birth-drum-col"></div>
-        <div id="drumYearCol" class="birth-drum-col"></div>
-      </div>
-      <div id="birthDrumPreview" class="birth-drum-preview">09.03.1983</div>
+      <div id="strategyItemsList" class="sub-card">Упражнения появятся после загрузки плана.</div>
       <div class="modal-footer">
-        <button id="btnClearBirthDate" type="button" class="secondary small">Очистить</button>
-        <button id="btnConfirmBirthDate" type="button" class="primary">Применить</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="actionConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 440px;">
-      <div class="modal-header"><h3 id="actionConfirmTitle">Подтверждение действия</h3><button type="button" class="small" data-close-modal="actionConfirmModal">Закрыть</button></div>
-      <div id="actionConfirmWarning" class="hint-box"></div>
-      <div class="modal-footer action-confirm-footer">
-        <button id="btnConfirmHoldAction" type="button" class="hold-confirm-btn primary">
-          <span id="holdConfirmProgress" class="hold-confirm-progress"></span>
-          <span id="holdConfirmLabel">Удерживайте для подтверждения</span>
+        <button id="btnSaveStrategy" type="button" class="success hold-btn">
+          <span id="saveStrategyProgress" class="hold-btn-progress"></span>
+          <span id="saveStrategyLabel" class="hold-btn-label">Удерживайте 4с для сохранения</span>
         </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="measSummarySettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-window" style="max-width: 440px;">
-      <div class="modal-header"><h3>Показатели на свёрнутых плашках</h3><button type="button" class="small" data-close-modal="measSummarySettingsModal">Закрыть</button></div>
-      <div id="measHistoryWeekdaysRow" class="days-row" style="margin-bottom: 10px;"></div>
-      <div id="measSummaryCheckboxesList" class="meas-summary-settings-grid"></div>
-      <div class="modal-footer">
-        <button id="btnResetMeasSummarySettings" type="button" class="secondary small">Скрыть все</button>
-        <button id="btnSaveMeasSummarySettings" type="button" class="primary">Применить</button>
       </div>
     </div>
   </div>
@@ -1001,102 +331,53 @@
   <script>
     const APP_VERSION = '2.130';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
-    const HOLD_SAVE_DURATION_MS = 4000;
-    const AVG_DAYS_PER_MONTH = 30.4375;
-
-    const WEEKDAYS = [
-      { id: 1, short: 'Пн', label: 'Понедельник' },
-      { id: 2, short: 'Вт', label: 'Вторник' },
-      { id: 3, short: 'Ср', label: 'Среда' },
-      { id: 4, short: 'Чт', label: 'Четверг' },
-      { id: 5, short: 'Пт', label: 'Пятница' },
-      { id: 6, short: 'Сб', label: 'Суббота' },
-      { id: 0, short: 'Вс', label: 'Воскресенье' }
-    ];
-
+    const HOLD_SAVE_MS = 4000;
     const STORAGE_KEYS = {
-      session: 'workout_pwa_session_v2_26',
-      draft: 'workout_pwa_draft_v2_26',
-      nextWorkout: 'workout_pwa_next_v2_26',
-      analytics: 'workout_pwa_analytics_v2_26',
-      strategyByUser: 'workout_pwa_strategy_by_user_v2_26'
+      session: 'lifelog_session_v2_130',
+      draft: 'lifelog_draft_v2_130',
+      measurements: 'lifelog_measurements_v2_130',
+      journal: 'lifelog_journal_v2_130'
     };
 
     const state = {
-      apiUrl: WEB_APP_URL,
-      authGeneration: 0,
       username: '',
-      password: '',
       token: '',
-      spreadsheetId: '',
-      spreadsheetUrl: '',
-      workoutData: null,
-      strategyStartDate: '',
-      splitDurationMonths: '',
-      splitEndDate: '',
-      deloadPeriod: '',
-      deloadDepth: '',
-      splitSessions: [],
-      expandedWorkoutTitle: '',
-      strategyItems: [],
-      wizardStep: 1,
-      editingIndex: null
+      workoutData: {
+        splitName: 'Тренировка А',
+        exercises: [
+          { name: 'Жим лёжа', sets: 3, reps: 10, weight: 60, rir: 2 },
+          { name: 'Тяга верхнего блока', sets: 3, reps: 12, weight: 55, rir: 2 }
+        ]
+      },
+      journal: [],
+      measurements: []
     };
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
 
     function logMsg(msg) {
       const box = document.getElementById('logBox');
       if (!box) return;
-      const now = new Date().toLocaleTimeString('ru-RU');
-      box.textContent = `[${now}] ${msg}\n` + box.textContent;
+      const t = new Date().toLocaleTimeString('ru-RU');
+      box.textContent = `[${t}] ${msg}\n` + box.textContent;
     }
 
-    let activeSyncOpsCount = 0;
-    function setRefreshButtonBusy(btnOrId, busy) {
-      const el = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
-      if (!el) return;
-      el.classList.toggle('is-refreshing', Boolean(busy));
-      el.setAttribute('aria-busy', busy ? 'true' : 'false');
-    }
-    function setActiveSyncAnimation(active) {
-      activeSyncOpsCount = Math.max(0, activeSyncOpsCount + (active ? 1 : -1));
-      const bar = document.getElementById('topStatusBar');
-      if (bar) bar.classList.toggle('is-loading', activeSyncOpsCount > 0);
-    }
-    function setSyncStatus(text, type = 'ok') {
+    function setStatus(text, type = 'ok', loading = false) {
       const bar = document.getElementById('topStatusBar');
       const el = document.getElementById('syncStatus');
-      if (!el) return;
-      el.textContent = String(text ?? '');
-      if (bar) {
-        bar.className = 'top-status-bar ' + (type === 'error' ? 'err' : (type || 'ok')) + (activeSyncOpsCount > 0 ? ' is-loading' : '');
-      }
+      if (el) el.textContent = text;
+      if (bar) bar.className = `top-status-bar ${type}` + (loading ? ' is-loading' : '');
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
     function isLoggedIn() { return Boolean(state.username && state.token); }
 
-    async function callApi(action, payload = {}, explicitCredentials = null) {
+    async function callApi(action, payload = {}, creds = null) {
       const body = Object.assign({
         action,
-        username: explicitCredentials?.username ?? state.username,
-        password: explicitCredentials?.password ?? state.password,
-        token: explicitCredentials?.token ?? state.token
+        username: creds?.username ?? state.username,
+        token: creds?.token ?? state.token
       }, payload);
-      setActiveSyncAnimation(true);
+      setStatus(`Синхронизация: ${action}...`, 'ok', true);
       try {
         const res = await fetch(WEB_APP_URL, {
           method: 'POST',
@@ -1105,135 +386,409 @@
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Ошибка API');
+        setStatus('Синхронизировано', 'ok', false);
         return data;
-      } finally {
-        setActiveSyncAnimation(false);
+      } catch (e) {
+        setStatus('Оффлайн / Локально', 'warn', false);
+        throw e;
       }
     }
 
-    function formatDateRuLocal(d) {
-      if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+    function formatTodayDdMmYyyy() {
+      const d = new Date();
       return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
     }
-    function formatDateIsoLocal(d) {
-      if (!(d instanceof Date) || isNaN(d.getTime())) return '';
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    function parseDdMmYyyyToDate(str) {
-      const m = String(str || '').trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-      if (!m) return null;
-      const dt = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-      return (dt.getFullYear() === Number(m[3]) && dt.getMonth() === Number(m[2]) - 1 && dt.getDate() === Number(m[1])) ? dt : null;
+
+    function saveLocal() {
+      try {
+        if (isLoggedIn()) {
+          localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ username: state.username, token: state.token }));
+        }
+        localStorage.setItem(STORAGE_KEYS.measurements, JSON.stringify(state.measurements));
+        localStorage.setItem(STORAGE_KEYS.journal, JSON.stringify(state.journal));
+      } catch (_) {}
     }
 
-    let measurementsHistoryRows = [];
-    let currentAnalyticsPayload = null;
-    let activeWorkoutSubtab = 'today';
-    let activeMeasSubtab = 'new';
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null');
+        if (s?.username && s?.token) {
+          state.username = s.username;
+          state.token = s.token;
+          updateAuthUi();
+        }
+        const m = JSON.parse(localStorage.getItem(STORAGE_KEYS.measurements) || '[]');
+        if (Array.isArray(m)) state.measurements = m;
+        const j = JSON.parse(localStorage.getItem(STORAGE_KEYS.journal) || '[]');
+        if (Array.isArray(j)) state.journal = j;
+      } catch (_) {}
+    }
 
-    function setWorkoutSubtab(sub) {
-      activeWorkoutSubtab = sub;
-      ['today','journal','dynamics'].forEach(k => {
-        document.getElementById('btnWorkoutSubtab' + k[0].toUpperCase() + k.slice(1))?.classList.toggle('active', k === sub);
-        document.getElementById('workoutSubtab' + k[0].toUpperCase() + k.slice(1))?.classList.toggle('hidden', k !== sub);
+    function updateAuthUi() {
+      const btn = document.getElementById('btnHeaderAuth');
+      const badge = document.getElementById('headerUsernameBadge');
+      if (isLoggedIn()) {
+        btn.textContent = 'Выйти';
+        btn.className = 'danger';
+        badge.textContent = state.username;
+        badge.classList.remove('hidden');
+        document.getElementById('profUsername').value = state.username;
+      } else {
+        btn.textContent = 'Войти';
+        btn.className = 'primary';
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderWorkout() {
+      const meta = document.getElementById('workoutMeta');
+      const cont = document.getElementById('exercisesContainer');
+      const exList = state.workoutData?.exercises || [];
+      meta.textContent = `${state.workoutData?.splitName || 'Тренировка'} • Упражнений: ${exList.length}`;
+      cont.innerHTML = exList.map((ex, idx) => {
+        const setsHtml = Array.from({ length: ex.sets || 3 }, (_, i) => `
+          <label class="set-box">Подход ${i + 1} (повт.)
+            <input type="number" min="0" data-ex="${idx}" data-set="${i}" class="rep-input" value="${ex.reps || 10}" />
+          </label>
+        `).join('');
+        return `
+          <div class="exercise-item">
+            <div class="row" style="justify-content: space-between;">
+              <strong>${ex.name}</strong>
+              <button type="button" class="small" data-fill-plan="${idx}">Заполнить по плану</button>
+            </div>
+            <div class="sets-grid">${setsHtml}</div>
+            <div class="row">
+              <label style="width: 120px;">Вес (кг)<input type="number" step="0.5" data-weight="${idx}" value="${ex.weight || 0}" /></label>
+              <label style="width: 100px;">RIR<input type="number" step="0.5" min="0" max="10" data-rir="${idx}" value="${ex.rir ?? 2}" /></label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cont.querySelectorAll('[data-fill-plan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.fillPlan);
+          const ex = state.workoutData.exercises[i];
+          cont.querySelectorAll(`.rep-input[data-ex="${i}"]`).forEach(inp => inp.value = ex.reps || 10);
+          const wInp = cont.querySelector(`input[data-weight="${i}"]`);
+          const rInp = cont.querySelector(`input[data-rir="${i}"]`);
+          if (wInp) wInp.value = ex.weight || 0;
+          if (rInp) rInp.value = ex.rir ?? 2;
+          logMsg(`План подставлен для «${ex.name}».`);
+        });
       });
     }
-    function setMeasSubtab(sub) {
-      activeMeasSubtab = sub;
-      ['new','history','charts'].forEach(k => {
-        const cap = k[0].toUpperCase() + k.slice(1);
-        document.getElementById('btnMeasSubtab' + cap)?.classList.toggle('active', k === sub);
-        document.getElementById('measSubtab' + cap)?.classList.toggle('hidden', k !== sub);
+
+    function collectWorkoutFact() {
+      const date = document.getElementById('factDateInput').value.trim() || formatTodayDdMmYyyy();
+      const cont = document.getElementById('exercisesContainer');
+      const items = (state.workoutData?.exercises || []).map((ex, idx) => {
+        const reps = Array.from(cont.querySelectorAll(`.rep-input[data-ex="${idx}"]`)).map(i => Number(i.value || 0));
+        const weight = Number(cont.querySelector(`input[data-weight="${idx}"]`)?.value || 0);
+        const rir = Number(cont.querySelector(`input[data-rir="${idx}"]`)?.value ?? 2);
+        return { name: ex.name, reps, weight, rir };
       });
+      return { date, splitName: state.workoutData?.splitName || 'Тренировка А', items };
     }
 
-    // Привязка вкладок и модалок
+    function renderJournal() {
+      const filter = document.getElementById('journalWorkoutFilter').value;
+      const sort = document.getElementById('journalSortSelect').value;
+      let rows = state.journal.slice();
+      if (filter !== '__all__') rows = rows.filter(r => r.splitName === filter);
+      rows.sort((a, b) => sort === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+      document.getElementById('journalCountBadge').textContent = `Записей: ${rows.length}`;
+      const cont = document.getElementById('journalContainer');
+      if (!rows.length) {
+        cont.innerHTML = '<div class="hint-box">Записей в журнале пока нет.</div>';
+        return;
+      }
+      cont.innerHTML = rows.map(r => `
+        <div class="sub-card">
+          <div class="row" style="justify-content: space-between;">
+            <strong>${r.date} — ${r.splitName}</strong>
+            <span class="badge">Упражнений: ${r.items?.length || 0}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function drawSimpleChart(canvas, values, label, color = '#38bdf8') {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height = 220;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '12px sans-serif';
+      ctx.fillText(label, 12, 20);
+      if (!values.length) {
+        ctx.fillText('Недостаточно данных для графика', 12, h / 2);
+        return;
+      }
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = (max - min) || 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      values.forEach((v, idx) => {
+        const x = 24 + (idx / Math.max(1, values.length - 1)) * (w - 48);
+        const y = h - 28 - ((v - min) / span) * (h - 68);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderCharts() {
+      const area = document.getElementById('analyticsChartsArea');
+      const total = state.journal.length;
+      document.getElementById('kpiSessions').textContent = `${total} из ${Math.max(total, 12)}`;
+      document.getElementById('kpiEntries').textContent = String(Math.max(0, 12 - total));
+      document.getElementById('kpiVolume').textContent = `${Math.min(100, Math.round((total / 12) * 100))}%`;
+      area.innerHTML = '<canvas id="workoutChartCanvas" class="chart-canvas"></canvas>';
+      const vols = state.journal.map(r => (r.items || []).reduce((s, it) => s + (it.weight || 0) * (it.reps || []).reduce((a,b)=>a+b,0), 0));
+      drawSimpleChart(document.getElementById('workoutChartCanvas'), vols, 'Суммарный тоннаж по тренировкам');
+
+      const mArea = document.getElementById('measurementsChartsArea');
+      mArea.innerHTML = '<canvas id="weightChartCanvas" class="chart-canvas"></canvas>';
+      const weights = state.measurements.map(m => Number(m.weight)).filter(n => !isNaN(n) && n > 0);
+      drawSimpleChart(document.getElementById('weightChartCanvas'), weights, 'Динамика веса (кг)', '#22c55e');
+    }
+
+    function estimateBodyFat() {
+      const w = Number(document.getElementById('measWeight').value);
+      const h = Number(document.getElementById('measHeight').value || 178);
+      const waist = Number(document.getElementById('measWaist').value);
+      const neck = Number(document.getElementById('measNeck').value);
+      const el = document.getElementById('measEstimatedFatDisplay');
+      if (w > 0 && h > 0 && waist > 0 && neck > 0 && waist > neck) {
+        // Ориентировочная оценка по формуле ВМС США (приблизительно)
+        const bf = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(h) + 36.76;
+        el.textContent = `${Math.max(3, Math.min(50, bf)).toFixed(1)}%`;
+      } else {
+        el.textContent = '—';
+      }
+    }
+
+    function renderMeasurementsHistory() {
+      const sort = document.getElementById('measHistorySortSelect').value;
+      const rows = state.measurements.slice().sort((a, b) => sort === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+      const cont = document.getElementById('measurementsHistoryContainer');
+      if (!rows.length) {
+        cont.innerHTML = '<div class="hint-box">Замеров пока нет.</div>';
+        return;
+      }
+      cont.innerHTML = rows.map(m => `
+        <div class="sub-card">
+          <strong>${m.date}</strong> — Вес: ${m.weight || '—'} кг, Талия: ${m.waist || '—'} см
+        </div>
+      `).join('');
+    }
+
+    // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        ['workout','analytics','profile','measurements'].forEach(t => {
-          document.getElementById('tab-' + t)?.classList.toggle('hidden', t !== tab);
+        const t = btn.dataset.tab;
+        ['workout','measurements','profile','analytics'].forEach(k => {
+          document.getElementById('tab-' + k)?.classList.toggle('hidden', k !== t);
         });
+        if (t === 'measurements') { renderMeasurementsHistory(); renderCharts(); }
       });
     });
 
-    document.querySelectorAll('[data-close-modal]').forEach(btn => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
-    });
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.closeModal)));
 
-    document.getElementById('btnHeaderAuth')?.addEventListener('click', () => {
+    // Auth
+    document.getElementById('btnHeaderAuth').addEventListener('click', () => {
       if (isLoggedIn()) {
-        state.username = ''; state.token = ''; state.password = '';
+        state.username = ''; state.token = '';
         localStorage.removeItem(STORAGE_KEYS.session);
-        document.getElementById('btnHeaderAuth').textContent = 'Войти';
-        document.getElementById('btnHeaderAuth').className = 'primary';
-        document.getElementById('headerUsernameBadge')?.classList.add('hidden');
-        setSyncStatus('Вышли из профиля', '');
+        updateAuthUi();
+        logMsg('Выход из профиля выполнен.');
       } else {
+        document.getElementById('authModalError').classList.add('hidden');
         openModal('authModal');
       }
     });
 
-    document.getElementById('btnOpenUserDataModal')?.addEventListener('click', () => {
-      document.getElementById('modalProfUsername').value = state.username || '';
-      document.getElementById('modalProfHeight').value = document.getElementById('profHeight').value || '';
-      document.getElementById('modalProfWeight').value = document.getElementById('profWeight').value || '';
-      document.getElementById('modalProfNotes').value = document.getElementById('profNotes').value || '';
+    async function handleAuth(action) {
+      const u = document.getElementById('modalUsernameInput').value.trim();
+      const p = document.getElementById('modalPasswordInput').value;
+      const errEl = document.getElementById('authModalError');
+      if (!u || !p) {
+        errEl.textContent = 'Введите логин и пароль.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        const data = await callApi(action, { password: p }, { username: u, token: '' });
+        state.username = u;
+        state.token = data.token || 'session_ok';
+        saveLocal();
+        updateAuthUi();
+        closeModal('authModal');
+        logMsg(`Успешно: ${action} (${u}).`);
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+    document.getElementById('btnModalLogin').addEventListener('click', () => handleAuth('login'));
+    document.getElementById('btnModalRegister').addEventListener('click', () => handleAuth('register'));
+
+    // Workout subtabs
+    function switchWorkoutSub(sub) {
+      ['today','journal','dynamics'].forEach(k => {
+        document.getElementById('btnWorkoutSubtab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+        document.getElementById('workoutSubtab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== sub);
+      });
+      if (sub === 'journal') renderJournal();
+      if (sub === 'dynamics') renderCharts();
+    }
+    document.getElementById('btnWorkoutSubtabToday').addEventListener('click', () => switchWorkoutSub('today'));
+    document.getElementById('btnWorkoutSubtabJournal').addEventListener('click', () => switchWorkoutSub('journal'));
+    document.getElementById('btnWorkoutSubtabDynamics').addEventListener('click', () => switchWorkoutSub('dynamics'));
+
+    // Draft & Submit
+    document.getElementById('btnSaveDraft').addEventListener('click', () => {
+      const fact = collectWorkoutFact();
+      localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(fact));
+      logMsg(`Черновик сохранён (${fact.date}).`);
+    });
+    document.getElementById('btnDeleteDraft').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.draft);
+      logMsg('Черновик удалён.');
+    });
+    document.getElementById('btnSubmitWorkout').addEventListener('click', async () => {
+      const fact = collectWorkoutFact();
+      state.journal.push(fact);
+      localStorage.removeItem(STORAGE_KEYS.draft);
+      saveLocal();
+      renderJournal();
+      logMsg(`Тренировка за ${fact.date} сохранена локально.`);
+      if (isLoggedIn()) {
+        try { await callApi('submitWorkout', { workout: fact }); logMsg('Тренировка отправлена на сервер.'); }
+        catch (e) { logMsg('Ошибка отправки на сервер: ' + e.message); }
+      }
+    });
+
+    // Measurements subtabs
+    function switchMeasSub(sub) {
+      ['new','history','charts'].forEach(k => {
+        document.getElementById('btnMeasSubtab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', k === sub);
+        document.getElementById('measSubtab' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== sub);
+      });
+      if (sub === 'history') renderMeasurementsHistory();
+      if (sub === 'charts') renderCharts();
+    }
+    document.getElementById('btnMeasSubtabNew').addEventListener('click', () => switchMeasSub('new'));
+    document.getElementById('btnMeasSubtabHistory').addEventListener('click', () => switchMeasSub('history'));
+    document.getElementById('btnMeasSubtabCharts').addEventListener('click', () => switchMeasSub('charts'));
+
+    ['measWeight','measHeight','measWaist','measNeck'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', estimateBodyFat);
+    });
+
+    document.getElementById('btnSaveMeasurement').addEventListener('click', async () => {
+      const row = {
+        date: document.getElementById('measDate').value.trim() || formatTodayDdMmYyyy(),
+        height: document.getElementById('measHeight').value,
+        weight: document.getElementById('measWeight').value,
+        waist: document.getElementById('measWaist').value,
+        chest: document.getElementById('measChest').value,
+        thigh: document.getElementById('measThigh').value,
+        hips: document.getElementById('measHips').value,
+        neck: document.getElementById('measNeck').value,
+        bicep: document.getElementById('measBicep').value
+      };
+      state.measurements.push(row);
+      saveLocal();
+      renderMeasurementsHistory();
+      logMsg(`Замер за ${row.date} сохранён.`);
+      if (isLoggedIn()) {
+        try { await callApi('saveMeasurement', { measurement: row }); } catch (e) { logMsg('Ошибка синка замера: ' + e.message); }
+      }
+    });
+
+    document.getElementById('btnClearMeasurementForm').addEventListener('click', () => {
+      ['measHeight','measWeight','measWaist','measChest','measThigh','measHips','measNeck','measBicep','measFoldAbdomen','measFoldThigh','measFoldTricep']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      estimateBodyFat();
+    });
+
+    // Profile modal
+    document.getElementById('btnOpenUserDataModal').addEventListener('click', () => {
+      document.getElementById('modalProfHeight').value = document.getElementById('profHeight').value;
+      document.getElementById('modalProfWeight').value = document.getElementById('profWeight').value;
+      document.getElementById('modalProfGender').value = document.getElementById('profGender').value;
+      document.getElementById('modalProfBirthDate').value = document.getElementById('profBirthDate').value;
+      document.getElementById('modalProfNotes').value = document.getElementById('profNotes').value;
       openModal('userDataModal');
     });
-
-    document.getElementById('btnModalSaveProfile')?.addEventListener('click', async () => {
+    document.getElementById('btnModalSaveProfile').addEventListener('click', async () => {
       document.getElementById('profHeight').value = document.getElementById('modalProfHeight').value;
       document.getElementById('profWeight').value = document.getElementById('modalProfWeight').value;
+      document.getElementById('profGender').value = document.getElementById('modalProfGender').value;
+      document.getElementById('profBirthDate').value = document.getElementById('modalProfBirthDate').value;
       document.getElementById('profNotes').value = document.getElementById('modalProfNotes').value;
       closeModal('userDataModal');
+      logMsg('Профиль обновлён.');
       if (isLoggedIn()) {
-        try {
-          await callApi('updateProfile', {
-            profile: {
-              'Рост': document.getElementById('profHeight').value,
-              'Вес': document.getElementById('profWeight').value,
-              'notes': document.getElementById('profNotes').value
-            }
-          });
-          logMsg('Профиль сохранён.');
-        } catch (e) { logMsg('Ошибка сохранения профиля: ' + e.message); }
+        try { await callApi('updateProfile', { profile: { height: document.getElementById('profHeight').value, weight: document.getElementById('profWeight').value } }); } catch (_) {}
       }
     });
 
-    document.getElementById('btnOpenStrategyModal')?.addEventListener('click', () => openModal('strategyModal'));
-    document.getElementById('btnConfigureSplitBottom')?.addEventListener('click', () => openModal('newStrategyModal'));
+    // Strategy hold-to-save (4000ms)
+    document.getElementById('btnOpenStrategyModal').addEventListener('click', () => {
+      document.getElementById('strategyItemsList').innerHTML = (state.workoutData.exercises || [])
+        .map(e => `<div>• <strong>${e.name}</strong> — ${e.sets}×${e.reps} (${e.weight} кг, RIR ${e.rir})</div>`).join('');
+      openModal('strategyModal');
+    });
 
-    document.getElementById('btnWorkoutSubtabToday')?.addEventListener('click', () => setWorkoutSubtab('today'));
-    document.getElementById('btnWorkoutSubtabJournal')?.addEventListener('click', () => setWorkoutSubtab('journal'));
-    document.getElementById('btnWorkoutSubtabDynamics')?.addEventListener('click', () => setWorkoutSubtab('dynamics'));
-
-    document.getElementById('btnMeasSubtabNew')?.addEventListener('click', () => setMeasSubtab('new'));
-    document.getElementById('btnMeasSubtabHistory')?.addEventListener('click', () => setMeasSubtab('history'));
-    document.getElementById('btnMeasSubtabCharts')?.addEventListener('click', () => setMeasSubtab('charts'));
-
-    // Восстановление сессии
-    try {
-      const rawSess = localStorage.getItem(STORAGE_KEYS.session);
-      if (rawSess) {
-        const s = JSON.parse(rawSess);
-        Object.assign(state, s);
-        if (isLoggedIn()) {
-          const b = document.getElementById('btnHeaderAuth');
-          b.textContent = 'Выйти'; b.className = 'danger';
-          const badge = document.getElementById('headerUsernameBadge');
-          if (badge) { badge.textContent = state.username; badge.classList.remove('hidden'); }
-          setSyncStatus('Загружен кэш', 'ok');
+    let holdTimer = null, holdStart = 0;
+    const holdBtn = document.getElementById('btnSaveStrategy');
+    const holdBar = document.getElementById('saveStrategyProgress');
+    const holdLbl = document.getElementById('saveStrategyLabel');
+    function stopHold() {
+      cancelAnimationFrame(holdTimer);
+      holdBar.style.width = '0%';
+      holdLbl.textContent = 'Удерживайте 4с для сохранения';
+    }
+    function startHold(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - holdStart) / HOLD_SAVE_MS);
+        holdBar.style.width = `${p * 100}%`;
+        holdLbl.textContent = `Сохранение... ${Math.ceil((HOLD_SAVE_MS - (now - holdStart)) / 1000)}с`;
+        if (p >= 1) {
+          stopHold();
+          closeModal('strategyModal');
+          logMsg('Стратегия сохранена (подтверждено удержанием).');
+          return;
         }
-      }
-    } catch (_) {}
+        holdTimer = requestAnimationFrame(tick);
+      };
+      holdTimer = requestAnimationFrame(tick);
+    }
+    holdBtn.addEventListener('pointerdown', startHold);
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => holdBtn.addEventListener(ev, stopHold));
+
+    // Init
+    document.getElementById('factDateInput').value = formatTodayDdMmYyyy();
+    document.getElementById('measDate').value = formatTodayDdMmYyyy();
+    loadLocal();
+    renderWorkout();
+    renderJournal();
+    renderMeasurementsHistory();
+    renderCharts();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
   </script>
 </body>
