@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.125</title>
+  <title>LifeLog — v2.126</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -1337,7 +1337,7 @@
       display: none !important;
     }
 
-    /* === Measurement Trend Deltas (v2.125) === */
+    /* === Measurement Trend Deltas (v2.126) === */
     .meas-label-row {
       display: flex;
       align-items: center;
@@ -1468,7 +1468,7 @@
       background: rgba(249, 115, 22, 0.16);
       border-color: rgba(249, 115, 22, 0.38);
     }
-    /* === Collapsible Measurement History Blocks (v2.125) === */
+    /* === Collapsible Measurement History Blocks (v2.126) === */
     .meas-history-list {
       display: flex;
       flex-direction: column;
@@ -1612,7 +1612,7 @@
       border-color: rgba(148, 163, 184, 0.3);
     }
 
-    /* === Analytics Sub-tabs & Measurement Dynamics (v2.125) === */
+    /* === Analytics Sub-tabs & Measurement Dynamics (v2.126) === */
     .analytics-subtabs {
       display: flex;
       gap: 8px;
@@ -2945,7 +2945,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.125</span>
+      <span class="top-status-version">v2.126</span>
     </div>
 
     <header class="topbar">
@@ -3151,9 +3151,11 @@
         </section>
 
         <section id="tab-profile" class="card hidden">
-          <h2>Пользователь</h2>
-
-          <div class="sub-card">
+          <div class="tab-header-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+            <button id="btnOpenUserDataModal" type="button" class="secondary">Данные пользователя</button>
+            <button id="btnLoadProfile" type="button" class="refresh-icon-btn" title="Обновить профиль" aria-label="Обновить профиль"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
+          </div>
+          <div class="sub-card" style="display:none;" aria-hidden="true">
             <h3>Профиль</h3>
             <div class="grid-3" style="margin-bottom: 12px;">
               <label>
@@ -3195,13 +3197,7 @@
                 <input id="profNotes" type="text" />
               </label>
             </div>
-            <div class="row">
-              <button id="btnLoadProfile" type="button" class="refresh-icon-btn" title="Обновить профиль" aria-label="Обновить профиль"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg></button>
-              <button id="btnSaveProfile" type="button" class="primary">Сохранить профиль</button>
-            </div>
           </div>
-
-
         </section>
 
         
@@ -3443,7 +3439,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.125 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.126 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -3474,6 +3470,60 @@
       <div class="modal-footer">
         <div></div>
         <button type="button" class="primary" data-close-modal="completionPercentHelpModal">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Данные пользователя -->
+  <div id="userDataModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userDataModalTitle">
+    <div class="modal-window" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 id="userDataModalTitle">Данные пользователя</h3>
+        <button type="button" class="small" data-close-modal="userDataModal">Закрыть</button>
+      </div>
+      <div class="grid-3" style="margin-bottom: 12px;">
+        <label>
+          Имя пользователя
+          <input id="modalProfUsername" type="text" placeholder="вход не выполнен" readonly />
+        </label>
+        <label>
+          Рост (см)
+          <input id="modalProfHeight" type="number" step="0.1" />
+        </label>
+        <label>
+          Вес (кг)
+          <input id="modalProfWeight" type="number" step="0.1" />
+        </label>
+        <label>
+          Пол
+          <select id="modalProfGender" class="profile-select">
+            <option value="">Не выбран</option>
+            <option value="М">Мужской (М)</option>
+            <option value="Ж">Женский (Ж)</option>
+          </select>
+        </label>
+        <div class="birth-age-row" style="grid-column: span 2;">
+          <label style="min-width: 0;">
+            Дата рождения
+            <button id="btnModalOpenBirthPicker" type="button" class="birth-picker-trigger">
+              <span id="modalProfBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <input id="modalProfBirthDate" type="hidden" value="" />
+          </label>
+          <label style="min-width: 0;">
+            Возраст
+            <div id="modalProfAgeDisplay" class="profile-age-value"><span class="muted">—</span></div>
+          </label>
+        </div>
+        <label style="grid-column: 1 / -1;">
+          Заметки
+          <input id="modalProfNotes" type="text" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" data-close-modal="userDataModal">Отмена</button>
+        <button id="btnModalSaveProfile" type="button" class="primary">Сохранить профиль</button>
       </div>
     </div>
   </div>
@@ -4030,7 +4080,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '2.125';
+    const APP_VERSION = '2.126';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8281,7 +8331,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.125).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.126).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -10101,6 +10151,87 @@
 
       prefillMeasurementsDefaultsFromProfile();
     })();
+  
+    (function initUserDataModal() {
+      const modal = document.getElementById('userDataModal');
+      const openBtn = document.getElementById('btnOpenUserDataModal');
+      const saveBtn = document.getElementById('btnModalSaveProfile');
+      if (!modal || !openBtn) return;
+
+      function syncProfileFields(sourcePrefix, targetPrefix) {
+        const mapIds = [
+          ['Username', 'value'],
+          ['Height', 'value'],
+          ['Weight', 'value'],
+          ['Gender', 'value'],
+          ['BirthDate', 'value'],
+          ['Notes', 'value']
+        ];
+        mapIds.forEach(([suffix, prop]) => {
+          const src = document.getElementById(sourcePrefix + suffix);
+          const dst = document.getElementById(targetPrefix + suffix);
+          if (src && dst) dst[prop] = src[prop];
+        });
+        const srcDisp = document.getElementById(sourcePrefix + 'BirthDateDisplay');
+        const dstDisp = document.getElementById(targetPrefix + 'BirthDateDisplay');
+        if (srcDisp && dstDisp) {
+          dstDisp.textContent = srcDisp.textContent;
+          dstDisp.className = srcDisp.className;
+        }
+        const srcAge = document.getElementById(sourcePrefix + 'AgeDisplay');
+        const dstAge = document.getElementById(targetPrefix + 'AgeDisplay');
+        if (srcAge && dstAge) {
+          dstAge.innerHTML = srcAge.innerHTML;
+        }
+      }
+
+      function openUserDataModal() {
+        syncProfileFields('prof', 'modalProf');
+        modal.classList.remove('hidden');
+      }
+
+      function closeUserDataModal() {
+        modal.classList.add('hidden');
+      }
+
+      openBtn.addEventListener('click', openUserDataModal);
+      modal.querySelectorAll('[data-close-modal="userDataModal"]').forEach(el => {
+        el.addEventListener('click', closeUserDataModal);
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeUserDataModal();
+      });
+
+      const modalBirthBtn = document.getElementById('btnModalOpenBirthPicker');
+      if (modalBirthBtn) {
+        modalBirthBtn.addEventListener('click', () => {
+          const origBtn = document.getElementById('btnOpenBirthPicker');
+          if (origBtn) origBtn.click();
+        });
+      }
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+          syncProfileFields('modalProf', 'prof');
+          if (typeof saveProfile === 'function') {
+            await saveProfile();
+          }
+          closeUserDataModal();
+        });
+      }
+
+      // Keep modal in sync after loadProfile updates prof* fields
+      const origLoadProfile = window.loadProfile;
+      if (typeof loadProfile === 'function') {
+        const loadBtn = document.getElementById('btnLoadProfile');
+        if (loadBtn) {
+          loadBtn.addEventListener('click', () => {
+            setTimeout(() => syncProfileFields('prof', 'modalProf'), 350);
+          });
+        }
+      }
+    })();
+
   </script>
 </body>
 </html>
