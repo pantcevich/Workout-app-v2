@@ -3149,6 +3149,41 @@
       color: var(--accent);
     }
 
+  
+    .day-report-config-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .day-report-config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .day-report-config-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .day-report-config-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 12px;
+      margin-top: 2px;
+    }
+
   </style>
 <script>
 (function() {
@@ -3685,7 +3720,7 @@
           <div class="section-header-row" style="gap: 8px; flex-wrap: wrap;">
             <h2>отчет дня</h2>
             <div class="day-report-header-actions">
-              <button id="btnConfigureDayReport" type="button" class="secondary small">настроить отчет</button>
+              <button id="btnOpenDayReportConfig" type="button" class="secondary small">настроить отчет</button>
               <button id="btnCopyDayReport" type="button" class="secondary small">копировать отчет</button>
               <button
                 id="btnShareDayReport"
@@ -4159,38 +4194,6 @@
         <button id="btnCloseBodyFatInfoModal" type="button" class="small" data-close-modal="bodyFatInfoModal">Закрыть</button>
       </div>
       <div id="bodyFatInfoModalBody" class="meas-info-text"></div>
-    </div>
-  </div>
-
-  <!-- Модальное окно: настройка отчета дня -->
-  <div id="dayReportConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dayReportConfigModalTitle">
-    <div class="modal-window" style="max-width: 480px;">
-      <div class="modal-header">
-        <h3 id="dayReportConfigModalTitle">Настройка отчета дня</h3>
-        <button id="btnCloseDayReportConfigModal" type="button" class="small" data-close-modal="dayReportConfigModal">Закрыть</button>
-      </div>
-      <p class="meta-line" style="margin-top: 0;">Выберите разделы и конкретные замеры, которые будут входить в отчет дня и копируемый текст.</p>
-      <div class="user-data-list" style="margin-bottom: 12px;">
-        <label class="user-data-row" style="cursor: pointer;">
-          <span class="user-data-label">Тренировки</span>
-          <input id="dayReportCfgIncludeWorkouts" type="checkbox" checked />
-        </label>
-        <label class="user-data-row" style="cursor: pointer;">
-          <span class="user-data-label">Замеры</span>
-          <input id="dayReportCfgIncludeMeasurements" type="checkbox" checked />
-        </label>
-      </div>
-      <div class="row" style="justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
-        <div class="meta-line" style="margin: 0;">Какие замеры включать:</div>
-        <div class="row" style="gap: 6px;">
-          <button id="btnDayReportMeasAll" type="button" class="small secondary">Все</button>
-          <button id="btnDayReportMeasNone" type="button" class="small secondary">Очистить</button>
-        </div>
-      </div>
-      <div id="dayReportMeasFieldsList" class="user-data-list" style="max-height: 45vh; overflow-y: auto; padding-right: 4px; margin-bottom: 14px;"></div>
-      <div class="row" style="justify-content: flex-end; gap: 8px;">
-        <button id="btnSaveDayReportConfig" type="button" class="primary small">Сохранить</button>
-      </div>
     </div>
   </div>
 
@@ -9125,20 +9128,119 @@
 
     function renderDayReportForSelectedDate() {
       const box = document.getElementById('dayReportSummaryBox');
+      const dateInput = document.getElementById('dayReportDate');
       if (!box) return;
 
-      const data = collectDayReportData();
+      const targetKey = normalizeDayReportDateKey(dateInput ? dateInput.value : '');
+      const payload = getDayReportAnalyticsPayload();
+      const workoutItems = [];
+
+      if (payload && Array.isArray(payload.exercises) && targetKey) {
+        payload.exercises.forEach((ex, exIdx) => {
+          const splitName = String((ex && ex.split) || '').trim();
+          const exName = String((ex && ex.exercise) || '').trim() || `Упражнение ${exIdx + 1}`;
+          const pts = (typeof buildTrajectoryPoints === 'function') ? buildTrajectoryPoints(ex.points) : [];
+          pts.forEach(pt => {
+            if (!pt || !pt.hasFact) return;
+            const factKey = normalizeDayReportDateKey(pt.factDate || pt.date || '');
+            if (factKey !== targetKey) return;
+            let factText = '';
+            const sets = Array.isArray(pt.factSets) ? pt.factSets : [];
+            const hasPerSetReps = sets.length > 0 && !sets.every(v => v === sets[0]);
+            if (hasPerSetReps) {
+              const workW = pt.factWeight !== null && pt.factWeight !== undefined
+                ? pt.factWeight
+                : (pt.corrWeight !== null ? pt.corrWeight : pt.planWeight);
+              const wStr = (typeof fmtWeightVal === 'function') ? fmtWeightVal(workW) : String(workW ?? '');
+              const repsDisp = sets.map(v => String(Math.round(Number(v)))).join('/');
+              const rirStr = pt.factRir !== null && pt.factRir !== undefined
+                ? `RIR${typeof fmtRirVal === 'function' ? fmtRirVal(pt.factRir) : pt.factRir}`
+                : 'RIR2';
+              factText = `${wStr}\u00a0кг ${repsDisp} ${rirStr}`.trim();
+            } else {
+              factText = (typeof fmtJournalFactCell === 'function')
+                ? fmtJournalFactCell(pt)
+                : [pt.factWeight, pt.factReps].filter(Boolean).join(' × ');
+            }
+            factText = String(factText || 'выполнено')
+              .replace(/<br\s*\/?>/gi, ' ')
+              .replace(/\r?\n+/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            workoutItems.push({
+              split: splitName,
+              exercise: exName,
+              factText: factText || 'выполнено'
+            });
+          });
+        });
+      }
+
+      const measRows = getDayReportMeasurementsRows();
+      let measRow = null;
+      if (targetKey && Array.isArray(measRows)) {
+        if (typeof findMeasurementRowByDateKey === 'function') {
+          measRow = findMeasurementRowByDateKey(targetKey);
+        }
+        if (!measRow) {
+          measRow = measRows.find(r => normalizeDayReportDateKey(r && r['дата']) === targetKey) || null;
+        }
+      }
+
+      const measFields = [
+        { key: 'вес', label: 'Вес', unit: 'кг' },
+        { key: 'примерный процент жира', label: '% жира', unit: '%' },
+        { key: 'Рост', label: 'Рост', unit: 'см' },
+        { key: 'обхват талии по пупку', label: 'Талия', unit: 'см' },
+        { key: 'обхват груди', label: 'Грудь', unit: 'см' },
+        { key: 'обхват таза', label: 'Таз', unit: 'см' },
+        { key: 'обхват бедра', label: 'Бедро', unit: 'см' },
+        { key: 'обхват плеча (бицепс)', label: 'Плечо (бицепс)', unit: 'см' },
+        { key: 'обхват шеи', label: 'Шея', unit: 'см' },
+        { key: 'складка на животе', label: 'Складка живот', unit: 'мм' },
+        { key: 'складка на подвздошной', label: 'Складка подвздошная', unit: 'мм' },
+        { key: 'складка на груди', label: 'Складка грудь', unit: 'мм' },
+        { key: 'складка на бедре', label: 'Складка бедро', unit: 'мм' },
+        { key: 'складка на трицепсе', label: 'Складка трицепс', unit: 'мм' }
+      ];
+
+      const measEntries = [];
+      if (measRow && typeof measRow === 'object') {
+        const lowerMap = {};
+        Object.keys(measRow).forEach(k => {
+          lowerMap[String(k || '').trim().toLowerCase()] = measRow[k];
+        });
+        const cfg = getDayReportConfig();
+        measFields.forEach(f => {
+          if (cfg.measurementFields && cfg.measurementFields[f.key] === false) return;
+          const rawVal = measRow[f.key] !== undefined ? measRow[f.key] : lowerMap[f.key.toLowerCase()];
+          const txt = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
+          if (txt !== '' && txt !== '—') {
+            measEntries.push({ label: f.label, val: `${txt} ${f.unit}`.trim() });
+          }
+        });
+      }
+
       const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(String(s)) : String(s));
 
       let htmlOut = '';
 
-      if (data.cfg.includeWorkouts) {
-        const workoutTitleSuffix = data.splitShortLabel ? ` ${esc(data.splitShortLabel)}` : '';
+      const splitNames = Array.from(new Set(
+        workoutItems.map(w => String(w.split || '').trim()).filter(Boolean)
+      ));
+      const splitShortLabel = splitNames
+        .map(s => s.replace(/^тренировка\s*[«"']?\s*/i, '').replace(/[»"']$/g, '').trim() || s)
+        .join(', ');
+      const workoutTitleSuffix = splitShortLabel ? ` ${esc(splitShortLabel)}` : '';
+
+      const cfg = getDayReportConfig();
+
+      if (cfg.includeWorkouts !== false) {
         htmlOut += '<div>';
         htmlOut += `<div class="day-report-group-title">Тренировка${workoutTitleSuffix}</div>`;
-        if (data.workoutItems.length) {
+        if (workoutItems.length) {
           htmlOut += '<div class="day-report-list">';
-          data.workoutItems.forEach(w => {
+          workoutItems.forEach(w => {
             htmlOut += `<div class="day-report-item"><span class="day-report-item-main">${esc(w.exercise)}</span><span class="day-report-item-val">${esc(w.factText)}</span></div>`;
           });
           htmlOut += '</div>';
@@ -9148,17 +9250,17 @@
         htmlOut += '</div>';
       }
 
-      if (data.cfg.includeMeasurements) {
+      if (cfg.includeMeasurements !== false) {
         htmlOut += '<div>';
         htmlOut += '<div class="day-report-group-title">Замеры</div>';
-        if (data.measEntries.length) {
+        if (measEntries.length) {
           htmlOut += '<div class="day-report-list">';
-          data.measEntries.forEach(m => {
+          measEntries.forEach(m => {
             htmlOut += `<div class="day-report-item"><span class="day-report-item-main">${esc(m.label)}</span><span class="day-report-item-val">${esc(m.val)}</span></div>`;
           });
           htmlOut += '</div>';
         } else {
-          htmlOut += '<div class="meta-line">Нет выбранных замеров за дату.</div>';
+          htmlOut += '<div class="meta-line">Нет замеров за выбранную дату.</div>';
         }
         htmlOut += '</div>';
       }
@@ -9169,6 +9271,8 @@
 
       box.innerHTML = htmlOut;
     }
+
+    
     function collectDayReportData() {
       const dateInput = document.getElementById('dayReportDate');
       const rawDate = dateInput ? String(dateInput.value || '').trim() : '';
@@ -9247,26 +9351,7 @@
         .map(s => s.replace(/^тренировка\s*[«"']?\s*/i, '').replace(/[»"']$/g, '').trim() || s)
         .join(', ');
 
-      const cfg = loadDayReportConfig();
-      const allowedMeasSet = new Set((cfg.measurementKeys || []).map(k => String(k).toLowerCase()));
-      const filteredWorkoutItems = cfg.includeWorkouts ? workoutItems : [];
-      const filteredMeasEntries = cfg.includeMeasurements
-        ? measEntries.filter(m => allowedMeasSet.has(String(m.key || '').toLowerCase()))
-        : [];
-      const filteredSplitNames = Array.from(new Set(
-        filteredWorkoutItems.map(w => String(w.split || '').trim()).filter(Boolean)
-      ));
-      const filteredSplitShortLabel = filteredSplitNames
-        .map(s => s.replace(/^тренировка\s*[«"']?\s*/i, '').replace(/[»"']$/g, '').trim() || s)
-        .join(', ');
-
-      return {
-        rawDate,
-        cfg,
-        splitShortLabel: filteredSplitShortLabel,
-        workoutItems: filteredWorkoutItems,
-        measEntries: filteredMeasEntries
-      };
+      return { rawDate, splitShortLabel, workoutItems, measEntries };
     }
 
     function buildDayReportText() {
@@ -9274,7 +9359,9 @@
       const lines = [];
       lines.push(`Отчет дня${data.rawDate ? ` — ${data.rawDate}` : ''}`);
 
-      if (data.cfg.includeWorkouts) {
+      const cfg = getDayReportConfig();
+
+      if (cfg.includeWorkouts !== false) {
         const workoutHeader = data.splitShortLabel ? `Тренировка ${data.splitShortLabel}` : 'Тренировка';
         lines.push('');
         lines.push(workoutHeader);
@@ -9292,7 +9379,7 @@
         }
       }
 
-      if (data.cfg.includeMeasurements) {
+      if (cfg.includeMeasurements !== false) {
         lines.push('');
         lines.push('Замеры');
         if (data.measEntries.length) {
@@ -9306,6 +9393,7 @@
 
       return lines.join('\n');
     }
+
     async function copyTextWithFallback(text) {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         try {
@@ -9371,79 +9459,8 @@
       }
     })();
 
-    (function initDayReportConfigModal() {
-      const btnOpen = document.getElementById('btnConfigureDayReport');
-      const modal = document.getElementById('dayReportConfigModal');
-      const btnClose = document.getElementById('btnCloseDayReportConfigModal');
-      const btnSave = document.getElementById('btnSaveDayReportConfig');
-      const btnAll = document.getElementById('btnDayReportMeasAll');
-      const btnNone = document.getElementById('btnDayReportMeasNone');
-      const chkWorkouts = document.getElementById('dayReportCfgIncludeWorkouts');
-      const chkMeas = document.getElementById('dayReportCfgIncludeMeasurements');
-      const listEl = document.getElementById('dayReportMeasFieldsList');
-      if (!btnOpen || !modal || !listEl) return;
-
-      const renderCheckboxes = (cfg) => {
-        const selected = new Set((cfg.measurementKeys || []).map(k => String(k).toLowerCase()));
-        listEl.innerHTML = DAY_REPORT_MEAS_FIELDS.map(f => {
-          const checked = selected.has(f.key.toLowerCase()) ? 'checked' : '';
-          return `<label class="user-data-row" style="cursor: pointer;">
-            <span class="user-data-label">${escapeHtml(f.label)} <span class="meta-line">(${escapeHtml(f.unit)})</span></span>
-            <input type="checkbox" class="day-report-meas-chk" data-meas-key="${escapeHtml(f.key)}" ${checked} />
-          </label>`;
-        }).join('');
-      };
-
-      const openModal = () => {
-        const cfg = loadDayReportConfig();
-        if (chkWorkouts) chkWorkouts.checked = cfg.includeWorkouts !== false;
-        if (chkMeas) chkMeas.checked = cfg.includeMeasurements !== false;
-        renderCheckboxes(cfg);
-        modal.classList.remove('hidden');
-      };
-
-      const closeModal = () => {
-        modal.classList.add('hidden');
-      };
-
-      btnOpen.addEventListener('click', openModal);
-      if (btnClose) btnClose.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-
-      if (btnAll) {
-        btnAll.addEventListener('click', () => {
-          listEl.querySelectorAll('.day-report-meas-chk').forEach(cb => { cb.checked = true; });
-        });
-      }
-      if (btnNone) {
-        btnNone.addEventListener('click', () => {
-          listEl.querySelectorAll('.day-report-meas-chk').forEach(cb => { cb.checked = false; });
-        });
-      }
-
-      if (btnSave) {
-        btnSave.addEventListener('click', () => {
-          const keys = [];
-          listEl.querySelectorAll('.day-report-meas-chk').forEach(cb => {
-            if (cb.checked) keys.push(cb.getAttribute('data-meas-key'));
-          });
-          const cfg = {
-            includeWorkouts: chkWorkouts ? Boolean(chkWorkouts.checked) : true,
-            includeMeasurements: chkMeas ? Boolean(chkMeas.checked) : true,
-            measurementKeys: keys
-          };
-          saveDayReportConfig(cfg);
-          closeModal();
-          if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
-          if (typeof logMsg === 'function') logMsg('Настройки отчета дня сохранены.');
-        });
-      }
-    })();
-
     
-    const DAY_REPORT_MEAS_FIELDS = [
+    const DAY_REPORT_MEAS_KEYS = [
       { key: 'вес', label: 'Вес', unit: 'кг' },
       { key: 'примерный процент жира', label: '% жира', unit: '%' },
       { key: 'Рост', label: 'Рост', unit: 'см' },
@@ -9461,27 +9478,34 @@
     ];
 
     function getDefaultDayReportConfig() {
+      const fields = {};
+      DAY_REPORT_MEAS_KEYS.forEach(f => { fields[f.key] = true; });
       return {
         includeWorkouts: true,
         includeMeasurements: true,
-        measurementKeys: DAY_REPORT_MEAS_FIELDS.map(f => f.key)
+        measurementFields: fields
       };
     }
 
-    function loadDayReportConfig() {
+    function getDayReportConfig() {
       const def = getDefaultDayReportConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.dayReportConfig);
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return def;
-        const keys = Array.isArray(parsed.measurementKeys)
-          ? parsed.measurementKeys.map(k => String(k || '').trim()).filter(Boolean)
-          : def.measurementKeys;
+        const mergedFields = Object.assign({}, def.measurementFields);
+        if (parsed.measurementFields && typeof parsed.measurementFields === 'object') {
+          DAY_REPORT_MEAS_KEYS.forEach(f => {
+            if (typeof parsed.measurementFields[f.key] === 'boolean') {
+              mergedFields[f.key] = parsed.measurementFields[f.key];
+            }
+          });
+        }
         return {
-          includeWorkouts: parsed.includeWorkouts !== false,
-          includeMeasurements: parsed.includeMeasurements !== false,
-          measurementKeys: keys
+          includeWorkouts: typeof parsed.includeWorkouts === 'boolean' ? parsed.includeWorkouts : true,
+          includeMeasurements: typeof parsed.includeMeasurements === 'boolean' ? parsed.includeMeasurements : true,
+          measurementFields: mergedFields
         };
       } catch (_) {
         return def;
@@ -9493,6 +9517,104 @@
         localStorage.setItem(STORAGE_KEYS.dayReportConfig, JSON.stringify(cfg));
       } catch (_) {}
     }
+
+    (function initDayReportConfigModal() {
+      const btnOpen = document.getElementById('btnOpenDayReportConfig');
+      const modal = document.getElementById('dayReportConfigModal');
+      const btnClose = document.getElementById('btnCloseDayReportConfig');
+      const btnSave = document.getElementById('btnSaveDayReportConfig');
+      const btnAll = document.getElementById('btnDayReportCfgAll');
+      const btnClear = document.getElementById('btnDayReportCfgClear');
+      const chkWorkouts = document.getElementById('cfgReportIncludeWorkouts');
+      const chkMeas = document.getElementById('cfgReportIncludeMeasurements');
+      const listEl = document.getElementById('cfgReportMeasFieldsList');
+      if (!btnOpen || !modal || !listEl) return;
+
+      const renderFieldCheckboxes = (cfg) => {
+        const disabled = !(chkMeas && chkMeas.checked);
+        listEl.innerHTML = DAY_REPORT_MEAS_KEYS.map(f => {
+          const checked = cfg.measurementFields[f.key] !== false;
+          const escLbl = (typeof escapeHtml === 'function') ? escapeHtml(f.label) : f.label;
+          return `<label class="day-report-config-row" style="${disabled ? 'opacity:0.5;' : ''}">` +
+            `<span>${escLbl} <span class="meta-line">(${f.unit})</span></span>` +
+            `<input type="checkbox" data-meas-cfg-key="${f.key}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} />` +
+            `</label>`;
+        }).join('');
+      };
+
+      const openModal = () => {
+        const cfg = getDayReportConfig();
+        if (chkWorkouts) chkWorkouts.checked = cfg.includeWorkouts !== false;
+        if (chkMeas) chkMeas.checked = cfg.includeMeasurements !== false;
+        renderFieldCheckboxes(cfg);
+        modal.classList.remove('hidden');
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+      };
+
+      btnOpen.addEventListener('click', openModal);
+      if (btnClose) btnClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      if (chkMeas) {
+        chkMeas.addEventListener('change', () => {
+          const currentFields = {};
+          listEl.querySelectorAll('input[data-meas-cfg-key]').forEach(inp => {
+            currentFields[inp.getAttribute('data-meas-cfg-key')] = inp.checked;
+          });
+          renderFieldCheckboxes({
+            includeWorkouts: chkWorkouts ? chkWorkouts.checked : true,
+            includeMeasurements: chkMeas.checked,
+            measurementFields: currentFields
+          });
+        });
+      }
+
+      if (btnAll) {
+        btnAll.addEventListener('click', () => {
+          if (chkWorkouts) chkWorkouts.checked = true;
+          if (chkMeas) chkMeas.checked = true;
+          const allCfg = getDefaultDayReportConfig();
+          renderFieldCheckboxes(allCfg);
+        });
+      }
+
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
+          if (chkWorkouts) chkWorkouts.checked = false;
+          if (chkMeas) chkMeas.checked = false;
+          const emptyCfg = getDefaultDayReportConfig();
+          DAY_REPORT_MEAS_KEYS.forEach(f => { emptyCfg.measurementFields[f.key] = false; });
+          renderFieldCheckboxes(emptyCfg);
+        });
+      }
+
+      if (btnSave) {
+        btnSave.addEventListener('click', () => {
+          const fields = {};
+          listEl.querySelectorAll('input[data-meas-cfg-key]').forEach(inp => {
+            fields[inp.getAttribute('data-meas-cfg-key')] = inp.checked;
+          });
+          const cfg = {
+            includeWorkouts: chkWorkouts ? chkWorkouts.checked : true,
+            includeMeasurements: chkMeas ? chkMeas.checked : true,
+            measurementFields: fields
+          };
+          saveDayReportConfig(cfg);
+          closeModal();
+          if (typeof renderDayReportForSelectedDate === 'function') {
+            renderDayReportForSelectedDate();
+          }
+          if (typeof logMsg === 'function') {
+            logMsg('Настройки отчета дня сохранены.');
+          }
+        });
+      }
+    })();
 
     function activateTab(tabName, options = {}) {
       const validTabs = ['profile', 'measurements', 'workout', 'analytics', 'day-report'];
@@ -12362,5 +12484,35 @@
       prefillMeasurementsDefaultsFromProfile();
     })();
   </script>
+
+  <!-- Модальное окно: настройка отчета дня -->
+  <div id="dayReportConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dayReportConfigModalTitle">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="dayReportConfigModalTitle">Настройка отчета дня</h3>
+        <button id="btnCloseDayReportConfig" type="button" class="small" data-close-modal="dayReportConfigModal">Закрыть</button>
+      </div>
+      <div class="meta-line" style="margin-bottom: 10px;">Выберите разделы и замеры, которые будут входить в отчет.</div>
+      <div class="day-report-config-list">
+        <label class="day-report-config-row" style="font-weight: 600;">
+          <span>Тренировки</span>
+          <input id="cfgReportIncludeWorkouts" type="checkbox" checked />
+        </label>
+        <label class="day-report-config-row" style="font-weight: 600;">
+          <span>Замеры</span>
+          <input id="cfgReportIncludeMeasurements" type="checkbox" checked />
+        </label>
+        <div id="cfgReportMeasFieldsList" class="day-report-config-sublist"></div>
+      </div>
+      <div class="row" style="margin-top: 14px; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div class="row" style="gap: 8px;">
+          <button id="btnDayReportCfgAll" type="button" class="secondary small">Все</button>
+          <button id="btnDayReportCfgClear" type="button" class="secondary small">Очистить</button>
+        </div>
+        <button id="btnSaveDayReportConfig" type="button" class="primary small">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
