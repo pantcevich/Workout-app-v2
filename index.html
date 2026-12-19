@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.149</title>
+  <title>LifeLog — v2.150</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -2945,7 +2945,59 @@
     }
 
 
-</style>
+
+    .user-data-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      grid-column: 1 / -1;
+    }
+    .user-data-col-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: end;
+      gap: 12px;
+      padding: 0 2px;
+    }
+    .user-data-col-header .col-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+    .user-data-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      align-items: center;
+      gap: 12px;
+    }
+    .user-data-row > label {
+      min-width: 0;
+      margin: 0;
+    }
+    .user-data-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.85rem;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .user-data-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent, #38bdf8);
+      cursor: pointer;
+    }
+
+  </style>
 <script>
 (function() {
   try {
@@ -2981,7 +3033,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.149</span>
+      <span class="top-status-version">v2.150</span>
     </div>
 
     <header class="topbar">
@@ -3200,31 +3252,31 @@
             <div class="grid-3" style="margin-bottom: 12px;">
               <div id="profileSummaryCard" class="sub-card" style="grid-column: 1 / -1; margin-bottom: 4px;">
                 <div class="grid-2" style="gap: 10px;">
-                  <div>
+                  <div data-vis-key="username">
                     <div class="meta-line">Имя пользователя</div>
                     <div id="profDisplayUsername" style="font-weight: 600;">—</div>
                   </div>
-                  <div>
+                  <div data-vis-key="height">
                     <div class="meta-line">Рост (см)</div>
                     <div id="profDisplayHeight" style="font-weight: 600;">—</div>
                   </div>
-                  <div>
+                  <div data-vis-key="weight">
                     <div class="meta-line">Вес (кг)</div>
                     <div id="profDisplayWeight" style="font-weight: 600;">—</div>
                   </div>
-                  <div>
+                  <div data-vis-key="gender">
                     <div class="meta-line">Пол</div>
                     <div id="profDisplayGender" style="font-weight: 600;">—</div>
                   </div>
-                  <div>
+                  <div data-vis-key="birthDate">
                     <div class="meta-line">Дата рождения</div>
                     <div id="profDisplayBirthDate" style="font-weight: 600;">—</div>
                   </div>
-                  <div>
+                  <div data-vis-key="age">
                     <div class="meta-line">Возраст</div>
                     <div id="profDisplayAge" style="font-weight: 600;">—</div>
                   </div>
-                  <div style="grid-column: 1 / -1;">
+                  <div data-vis-key="notes" style="grid-column: 1 / -1;">
                     <div class="meta-line">Заметки</div>
                     <div id="profDisplayNotes" style="font-weight: 600; white-space: pre-wrap;">—</div>
                   </div>
@@ -3475,7 +3527,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.149 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.150 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4068,46 +4120,95 @@
         <button type="button" class="small" data-close-modal="userDataModal">Закрыть</button>
       </div>
       <p class="meta-line" style="margin-top: 0;">Дополнительные параметры, цели и ограничения (сохраняются локально для текущего профиля).</p>
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div class="grid-2" style="grid-column: 1 / -1; gap: 10px;">
+      <div class="user-data-list" style="margin-bottom: 12px;">
+        <div class="user-data-col-header">
+          <div class="meta-line" style="margin: 0;">Параметры</div>
+          <div class="col-hint">показывать на главном экране</div>
+        </div>
+
+        <div class="user-data-row">
           <label>
-                Имя пользователя
-                <input id="profUsername" type="text" placeholder="вход не выполнен" readonly />
-              </label>
+            Имя пользователя
+            <input id="profUsername" type="text" placeholder="вход не выполнен" readonly />
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeUsername" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
           <label>
-                Рост (см)
-                <input id="profHeight" type="number" step="0.1" />
-              </label>
+            Рост (см)
+            <input id="profHeight" type="number" step="0.1" />
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeHeight" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
           <label>
-                Вес (кг)
-                <input id="profWeight" type="number" step="0.1" />
-              </label>
+            Вес (кг)
+            <input id="profWeight" type="number" step="0.1" />
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeWeight" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
           <label>
-                Пол
-                <select id="profGender" class="profile-select">
-                  <option value="">Не выбран</option>
-                  <option value="М">Мужской (М)</option>
-                  <option value="Ж">Женский (Ж)</option>
-                </select>
-              </label>
-          <div class="birth-age-row" style="grid-column: span 2;">
-                <label style="min-width: 0;">
-                  Дата рождения
-                  <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
-                    <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
-                    <span aria-hidden="true">▾</span>
-                  </button>
-                  <input id="profBirthDate" type="hidden" value="" />
-                </label>
-                <label style="min-width: 0;">
-                  Возраст
-                  <div id="profAgeDisplay" class="profile-age-value"><span class="muted">—</span></div>
-                </label>
-              </div>
-          <label style="grid-column: 1 / -1;">
-                Заметки
-                <input id="profNotes" type="text" />
-              </label>
+            Пол
+            <select id="profGender" class="profile-select">
+              <option value="">Не выбран</option>
+              <option value="М">Мужской (М)</option>
+              <option value="Ж">Женский (Ж)</option>
+            </select>
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeGender" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
+          <label style="min-width: 0;">
+            Дата рождения
+            <button id="btnOpenBirthPicker" type="button" class="birth-picker-trigger">
+              <span id="profBirthDateDisplay" class="placeholder">ДД.ММ.ГГГГ</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <input id="profBirthDate" type="hidden" value="" />
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeBirthDate" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
+          <label style="min-width: 0;">
+            Возраст
+            <div id="profAgeDisplay" class="profile-age-value"><span class="muted">—</span></div>
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeAge" type="checkbox" checked />
+            <span>Да</span>
+          </label>
+        </div>
+
+        <div class="user-data-row">
+          <label>
+            Заметки
+            <input id="profNotes" type="text" />
+          </label>
+          <label class="user-data-toggle" title="Показывать на главном экране">
+            <input id="showOnHomeNotes" type="checkbox" checked />
+            <span>Да</span>
+          </label>
         </div>
       </div>
       <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
@@ -4129,7 +4230,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.149';
+    const APP_VERSION = '2.150';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -4154,7 +4255,8 @@
       measurementDraft: 'workout_pwa_measurement_draft_v2_138',
       universalDraft: 'workout_pwa_universal_draft_v2_140',
       measurementsCache: 'workout_pwa_measurements_cache_v2_141',
-      profileCache: 'workout_pwa_profile_cache_v2_145'
+      profileCache: 'workout_pwa_profile_cache_v2_145',
+      userDataVisibility: 'workout_pwa_user_data_visibility_v2_150'
     };
 
     const state = {
@@ -8675,6 +8777,56 @@
     }
 
 
+    const USER_DATA_VIS_MAP = {
+      username: 'showOnHomeUsername',
+      height: 'showOnHomeHeight',
+      weight: 'showOnHomeWeight',
+      gender: 'showOnHomeGender',
+      birthDate: 'showOnHomeBirthDate',
+      age: 'showOnHomeAge',
+      notes: 'showOnHomeNotes'
+    };
+
+    function getUserDataVisibilityState() {
+      const defaults = {
+        username: true,
+        height: true,
+        weight: true,
+        gender: true,
+        birthDate: true,
+        age: true,
+        notes: true
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.userDataVisibility);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, defaults, parsed && typeof parsed === 'object' ? parsed : {});
+      } catch (_) {
+        return defaults;
+      }
+    }
+
+    function saveUserDataVisibilityState() {
+      const stateVis = {};
+      Object.keys(USER_DATA_VIS_MAP).forEach(key => {
+        const cb = document.getElementById(USER_DATA_VIS_MAP[key]);
+        stateVis[key] = cb ? Boolean(cb.checked) : true;
+      });
+      try {
+        localStorage.setItem(STORAGE_KEYS.userDataVisibility, JSON.stringify(stateVis));
+      } catch (_) {}
+      return stateVis;
+    }
+
+    function restoreUserDataVisibilityState() {
+      const vis = getUserDataVisibilityState();
+      Object.keys(USER_DATA_VIS_MAP).forEach(key => {
+        const cb = document.getElementById(USER_DATA_VIS_MAP[key]);
+        if (cb) cb.checked = vis[key] !== false;
+      });
+    }
+
     function syncProfileSummaryDisplay() {
       const u = (document.getElementById('profUsername')?.value || state?.username || '').trim();
       const h = (document.getElementById('profHeight')?.value || '').trim();
@@ -8702,6 +8854,13 @@
       if (elB) elB.textContent = bDisp || '—';
       if (elA) elA.textContent = ageDisp || '—';
       if (elN) elN.textContent = notes || '—';
+
+      const vis = getUserDataVisibilityState();
+      document.querySelectorAll('#profileSummaryCard [data-vis-key]').forEach(item => {
+        const k = item.getAttribute('data-vis-key');
+        const show = vis[k] !== false;
+        item.classList.toggle('hidden', !show);
+      });
     }
 
     function restoreCachedProfileOnInit() {
@@ -8736,15 +8895,25 @@
 
 
     (function bindMovedProfileSummarySync() {
+      restoreUserDataVisibilityState();
       ['profUsername', 'profHeight', 'profWeight', 'profGender', 'profBirthDate', 'profNotes'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', syncProfileSummaryDisplay);
         el.addEventListener('change', syncProfileSummaryDisplay);
       });
-      const btnSaveUserData = document.querySelector('#userDataModal .primary');
+      Object.values(USER_DATA_VIS_MAP).forEach(cbId => {
+        const cb = document.getElementById(cbId);
+        if (!cb) return;
+        cb.addEventListener('change', () => {
+          saveUserDataVisibilityState();
+          syncProfileSummaryDisplay();
+        });
+      });
+      const btnSaveUserData = document.getElementById('btnSaveUserData') || document.querySelector('#userDataModal .primary');
       if (btnSaveUserData) {
         btnSaveUserData.addEventListener('click', () => {
+          saveUserDataVisibilityState();
           syncProfileSummaryDisplay();
           if (typeof saveProfile === 'function' && typeof isLoggedIn === 'function' && isLoggedIn()) {
             saveProfile();
@@ -8825,7 +8994,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.149).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.150).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
