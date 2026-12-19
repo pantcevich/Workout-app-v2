@@ -4062,24 +4062,17 @@
   </div>
 
   <!-- Модальное окно: настройка параметров графика замеров -->
-  <div id="measChartSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measChartSettingsModalTitle">
-    <div class="modal-window" style="max-width: 500px; max-height: 85vh; display: flex; flex-direction: column;">
+  <div id="measChartCfgModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measChartCfgModalTitle">
+    <div class="modal-window" style="max-width: 460px; max-height: 85vh; display: flex; flex-direction: column;">
       <div class="modal-header">
-        <h3 id="measChartSettingsModalTitle">Настройка графика</h3>
-        <button id="btnCloseMeasChartSettingsModal" type="button" class="small" data-close-modal="measChartSettingsModal">Закрыть</button>
+        <h3 id="measChartCfgModalTitle">Настройка графика</h3>
+        <button id="btnCloseMeasChartCfgModal" type="button" class="small" data-close-modal="measChartCfgModal">Закрыть</button>
       </div>
-      <p class="meta-line" style="margin-top: 0;">Отметьте параметры замеров, которые нужно отображать на этом графике.</p>
-      <div class="user-data-col-header" style="margin-bottom: 8px;">
-        <div class="meta-line" style="margin: 0;">Параметры</div>
-        <div class="col-hint">на графике</div>
-      </div>
-      <div id="measChartSettingsList" class="user-data-list" style="overflow-y: auto; padding-right: 4px; margin-bottom: 14px; flex: 1 1 auto;"></div>
+      <p class="meta-line" style="margin-top: 0;">Отметьте параметры, которые нужно отображать на этом графике.</p>
+      <div id="measChartCfgList" class="user-data-list" style="overflow-y: auto; padding-right: 4px; margin-bottom: 12px; flex: 1 1 auto;"></div>
       <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        <div class="row" style="gap: 8px;">
-          <button id="btnMeasChartSelectAll" type="button" class="secondary small">Выбрать все</button>
-          <button id="btnMeasChartResetDefault" type="button" class="secondary small">По умолчанию</button>
-        </div>
-        <button id="btnSaveMeasChartSettings" type="button" class="primary small">Сохранить</button>
+        <button id="btnMeasChartCfgAll" type="button" class="secondary small">Все</button>
+        <button id="btnMeasChartCfgSave" type="button" class="primary small">Сохранить</button>
       </div>
     </div>
   </div>
@@ -7755,48 +7748,37 @@
       saveMeasurementChartSeriesState(st);
     }
 
-    let activeMeasChartModalIdx = -1;
+    
+    let activeMeasChartCfgInst = null;
 
-    function getMeasurementChartDefaultKeys(chartId, allSeries) {
-      const defaultsByChart = {
-        weight: ['weight'],
-        bodyfat: ['bodyfat'],
-        folds: ['foldAbdomen', 'foldSuprailiac', 'foldChest', 'foldThigh', 'foldTricep'],
-        girths: ['waist', 'chest', 'hips', 'thigh', 'bicep', 'neck']
-      };
-      if (defaultsByChart[chartId]) return defaultsByChart[chartId].slice();
-      return (allSeries || []).map(s => s.key || s.label);
-    }
-
-    function openMeasurementChartSettingsModal(chartIdx) {
-      const inst = (measurementChartInstances || [])[chartIdx];
+    function openMeasurementChartCfgModal(inst) {
       if (!inst) return;
-      activeMeasChartModalIdx = chartIdx;
-
-      const titleEl = document.getElementById('measChartSettingsModalTitle');
+      activeMeasChartCfgInst = inst;
+      const titleEl = document.getElementById('measChartCfgModalTitle');
       if (titleEl) titleEl.textContent = `Настройка: ${inst.title || 'График'}`;
 
-      const listEl = document.getElementById('measChartSettingsList');
+      const listEl = document.getElementById('measChartCfgList');
       if (!listEl) return;
       listEl.innerHTML = '';
 
-      const rows = inst.catalogRows || [];
-      const defaultKeys = new Set(getMeasurementChartDefaultKeys(inst.id, inst.allSeries));
-      const existingByKey = new Map((inst.allSeries || []).map(s => [s.key || s.label, s]));
+      const existingKeys = new Set((inst.allSeries || []).map(s => s.key || s.label));
+      const combinedItems = (inst.allSeries || []).slice();
 
-      const paramsToShow = ALL_MEASUREMENT_PARAM_CATALOG.filter(cat => {
-        if (existingByKey.has(cat.key)) return true;
-        return rows.some(r => {
+      ALL_MEASUREMENT_PARAM_CATALOG.forEach(cat => {
+        if (existingKeys.has(cat.key)) return;
+        const hasData = (inst.catalogRows || []).some(r => {
           const v = cat.extractor(r);
           return v !== null && Number.isFinite(v);
         });
+        if (!hasData) return;
+        const built = buildSeriesFromCatalogItem(inst.catalogRows || [], cat);
+        if (built) {
+          existingKeys.add(built.key);
+          combinedItems.push(Object.assign({}, built, { isExtra: true }));
+        }
       });
 
-      paramsToShow.forEach(cat => {
-        const existing = existingByKey.get(cat.key);
-        const labelText = `${cat.label} (${cat.unit})`;
-        const isChecked = existing ? isMeasurementSeriesVisible(inst.id, existing.label) : false;
-
+      combinedItems.forEach(item => {
         const row = document.createElement('div');
         row.className = 'user-data-row';
 
@@ -7810,102 +7792,104 @@
 
         const dot = document.createElement('span');
         dot.className = 'meas-series-dot';
+        dot.style.background = item.color;
         dot.style.flex = '0 0 auto';
-        dot.style.background = existing ? existing.color : cat.color;
 
-        const txt = document.createElement('span');
-        txt.textContent = labelText;
+        const lbl = document.createElement('span');
+        lbl.textContent = `${item.label} (${item.unit || inst.unit || ''})`;
 
         box.appendChild(dot);
-        box.appendChild(txt);
+        box.appendChild(lbl);
 
-        const toggle = document.createElement('label');
-        toggle.className = 'user-data-toggle';
-        toggle.title = 'Показывать параметр на графике';
+        const toggleLbl = document.createElement('label');
+        toggleLbl.className = 'user-data-toggle';
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
-        cb.dataset.paramKey = cat.key;
-        cb.dataset.paramLabel = existing ? existing.label : cat.label;
-        cb.dataset.isDefault = defaultKeys.has(cat.key) ? '1' : '0';
-        cb.checked = isChecked;
+        cb.dataset.seriesKey = item.key || item.label;
+        cb.dataset.seriesLabel = item.label;
+        cb.dataset.isExtra = item.isExtra ? '1' : '0';
+        const isCurrentlyOnChart = (inst.allSeries || []).some(s => (s.key || s.label) === (item.key || item.label));
+        cb.checked = isCurrentlyOnChart && isMeasurementSeriesVisible(inst.id, item.label);
 
-        toggle.appendChild(cb);
+        toggleLbl.appendChild(cb);
         row.appendChild(box);
-        row.appendChild(toggle);
+        row.appendChild(toggleLbl);
         listEl.appendChild(row);
       });
 
-      if (typeof openModal === 'function') openModal('measChartSettingsModal');
+      if (typeof openModal === 'function') openModal('measChartCfgModal');
     }
 
-    (function initMeasurementChartSettingsModal() {
-      const btnAll = document.getElementById('btnMeasChartSelectAll');
+    (function initMeasChartCfgModalHandlers() {
+      const btnAll = document.getElementById('btnMeasChartCfgAll');
       if (btnAll) {
         btnAll.addEventListener('click', () => {
-          document.querySelectorAll('#measChartSettingsList input[type="checkbox"]').forEach(cb => {
+          document.querySelectorAll('#measChartCfgList input[type="checkbox"]').forEach(cb => {
             cb.checked = true;
           });
         });
       }
-      const btnReset = document.getElementById('btnMeasChartResetDefault');
-      if (btnReset) {
-        btnReset.addEventListener('click', () => {
-          const cbs = Array.from(document.querySelectorAll('#measChartSettingsList input[type="checkbox"]'));
-          const anyDefault = cbs.some(cb => cb.dataset.isDefault === '1');
-          cbs.forEach(cb => {
-            cb.checked = anyDefault ? (cb.dataset.isDefault === '1') : true;
-          });
-        });
-      }
-      const btnSave = document.getElementById('btnSaveMeasChartSettings');
+      const btnSave = document.getElementById('btnMeasChartCfgSave');
       if (btnSave) {
         btnSave.addEventListener('click', () => {
-          const inst = (measurementChartInstances || [])[activeMeasChartModalIdx];
+          const inst = activeMeasChartCfgInst;
           if (!inst) return;
-          const cbs = Array.from(document.querySelectorAll('#measChartSettingsList input[type="checkbox"]'));
-          const chosenKeys = cbs.filter(cb => cb.checked).map(cb => cb.dataset.paramKey);
-          if (!chosenKeys.length) {
+          const checkboxes = Array.from(document.querySelectorAll('#measChartCfgList input[type="checkbox"]'));
+          const checked = checkboxes.filter(cb => cb.checked);
+          if (checked.length === 0) {
             if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для графика.');
             return;
           }
 
-          const existingByKey = new Map((inst.allSeries || []).map(s => [s.key || s.label, s]));
-          const nextAllSeries = (inst.allSeries || []).slice();
-          const extraKeys = [];
-          const defaultKeys = new Set(getMeasurementChartDefaultKeys(inst.id, inst.allSeries));
+          const extraMap = getMeasurementChartExtraSeriesState();
+          const nextExtraKeys = [];
+          const nextAllSeries = [];
+          const existingMap = new Map((inst.allSeries || []).map(s => [s.key || s.label, s]));
 
-          chosenKeys.forEach(key => {
-            if (!existingByKey.has(key)) {
-              const catItem = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === key);
-              if (catItem) {
-                const built = buildSeriesFromCatalogItem(inst.catalogRows || [], catItem);
-                if (built) {
-                  existingByKey.set(key, built);
-                  nextAllSeries.push(built);
+          checkboxes.forEach(cb => {
+            const key = cb.dataset.seriesKey;
+            const label = cb.dataset.seriesLabel;
+            const isExtra = cb.dataset.isExtra === '1';
+            if (cb.checked) {
+              let sObj = existingMap.get(key);
+              if (!sObj) {
+                const cat = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === key);
+                if (cat) sObj = buildSeriesFromCatalogItem(inst.catalogRows || [], cat);
+              }
+              if (sObj) {
+                nextAllSeries.push(sObj);
+                const wasDefault = (inst.allSeries || []).some(orig => (orig.key || orig.label) === key && !orig.isExtra);
+                if (isExtra || (!wasDefault && key !== inst.id)) {
+                  const defaultKeysForChart = {
+                    weight: ['weight'],
+                    bodyfat: ['bodyfat'],
+                    folds: ['foldAbdomen', 'foldSuprailiac', 'foldChest', 'foldThigh', 'foldTricep'],
+                    girths: ['waist', 'chest', 'hips', 'thigh', 'bicep', 'neck']
+                  }[inst.id] || [];
+                  if (!defaultKeysForChart.includes(key)) nextExtraKeys.push(key);
                 }
               }
+              setMeasurementSeriesVisible(inst.id, label, true);
+            } else {
+              setMeasurementSeriesVisible(inst.id, label, false);
             }
-            if (!defaultKeys.has(key)) extraKeys.push(key);
           });
 
-          const chosenSet = new Set(chosenKeys);
-          nextAllSeries.forEach(s => {
-            const k = s.key || s.label;
-            setMeasurementSeriesVisible(inst.id, s.label, chosenSet.has(k));
-          });
-          setMeasurementChartExtraSeries(inst.id, extraKeys);
-
+          extraMap[inst.id] = nextExtraKeys;
+          setMeasurementChartExtraSeries(inst.id, nextExtraKeys);
           inst.allSeries = nextAllSeries;
-          inst.series = nextAllSeries.filter(s => chosenSet.has(s.key || s.label));
+          inst.series = nextAllSeries.filter(s => isMeasurementSeriesVisible(inst.id, s.label));
+          if (!inst.series.length && nextAllSeries.length) {
+            inst.series = [nextAllSeries[0]];
+            setMeasurementSeriesVisible(inst.id, nextAllSeries[0].label, true);
+          }
+
           updateMeasurementChartSelection(inst, inst.activeIndex);
-          if (typeof closeModal === 'function') closeModal('measChartSettingsModal');
-          if (typeof logMsg === 'function') logMsg(`Настройки графика «${inst.title}» сохранены.`);
+          if (typeof closeModal === 'function') closeModal('measChartCfgModal');
         });
       }
     })();
-
-
 
     function renderMeasurementDynamicsCharts(rows) {
       const area = document.getElementById('measurementsChartsArea');
@@ -7991,12 +7975,388 @@
           activeIndex: def.labels.length - 1
         };
 
-                const cfgBtn = area.querySelector(`.meas-chart-cfg-btn[data-chart-idx="${idx}"]`);
+        const cfgBtn = area.querySelector(`.meas-chart-cfg-btn[data-chart-idx="${idx}"]`);
         if (cfgBtn) {
           cfgBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openMeasurementChartSettingsModal(idx);
+            openMeasurementChartCfgModal(inst);
           });
+        }
+
+        const canvas = document.getElementById(`measChartCanvas_${idx}`);
+        if (canvas) {
+          const pickPoint = (clientX) => {
+            const n = inst.labels.length;
+            if (!n) return;
+            const rect = canvas.getBoundingClientRect();
+            const padLeft = 42;
+            const padRight = 12;
+            const plotW = Math.max(40, rect.width - padLeft - padRight);
+            const relX = clientX - rect.left - padLeft;
+            const ratio = Math.max(0, Math.min(1, relX / plotW));
+            const picked = Math.round(ratio * (n - 1));
+            updateMeasurementChartSelection(inst, picked);
+          };
+
+          canvas.addEventListener('click', (e) => pickPoint(e.clientX));
+          canvas.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse' && (e.buttons & 1) === 1) {
+              pickPoint(e.clientX);
+            }
+          });
+        }
+
+        updateMeasurementChartSelection(inst, inst.activeIndex);
+        return inst;
+      });
+    }
+
+    function renderAnalytics(data) {
+      currentAnalyticsPayload = data || {};
+      const metrics = computeSplitProgressMetrics(currentAnalyticsPayload);
+      document.getElementById('kpiSessions').textContent = metrics.sessionsLabel;
+      document.getElementById('kpiEntries').textContent = metrics.remainingLabel;
+      document.getElementById('kpiVolume').textContent = metrics.completionLabel;
+
+      renderAnalyticsExerciseCharts(currentAnalyticsPayload);
+      renderWorkoutJournal(currentAnalyticsPayload);
+      if (activeAnalyticsSubtab === 'measurements') {
+        renderMeasurementDynamicsCharts(measurementsHistoryRows);
+      }
+    }
+
+    async function loadProfile() {
+      if (!isLoggedIn()) {
+        logMsg('Вход не выполнен — загрузка профиля пропущена.');
+        return;
+      }
+      const reqGen = state.authGeneration;
+      setRefreshButtonBusy('btnLoadProfile', true);
+      try {
+        const res = await callApi('getProfile');
+        try { localStorage.setItem(STORAGE_KEYS.profileCache, JSON.stringify(res)); } catch (_) {}
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
+        const p = res.profile || {};
+        if (p['Имя пользователя']) {
+          state.username = String(p['Имя пользователя']).trim();
+          syncProfileUsernameField();
+        }
+        setProfileLockedMetricDisplay('profHeight', p['Рост'] || p['рост'] || '', 'см');
+        setProfileLockedMetricDisplay('profWeight', p['Вес'] || p['вес'] || '', 'кг');
+        setProfileGenderValue(p['пол'] || p['Пол'] || '');
+        setProfileBirthDateValue(formatBirthDateFromSheet(p['дата рождения'] || p['Дата рождения'] || ''));
+        document.getElementById('profNotes').value = p['notes'] || '';
+        if (typeof applyMeasurementsHeightWeightToProfile === 'function') {
+          applyMeasurementsHeightWeightToProfile(true);
+        }
+        if (typeof syncProfileSummaryDisplay === 'function') {
+          syncProfileSummaryDisplay();
+        }
+        if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
+          applyServerStrategyState(res.strategy);
+        }
+        logMsg('Профиль загружен из таблицы.');
+      } catch (err) {
+        if (reqGen !== state.authGeneration || !isLoggedIn()) return;
+        logMsg('Ошибка загрузки профиля: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnLoadProfile', false);
+      }
+    }
+
+    async function saveProfile() {
+      if (!isLoggedIn()) {
+        logMsg('Сначала выполните вход в профиль.');
+        return;
+      }
+      try {
+        const profileObj = {
+          'Рост': document.getElementById('profHeight').value,
+          'Вес': document.getElementById('profWeight').value,
+          'пол': document.getElementById('profGender').value,
+          'дата рождения': document.getElementById('profBirthDate').value,
+          'notes': document.getElementById('profNotes').value
+        };
+        await callApi('updateProfile', { profile: profileObj });
+        logMsg('Профиль сохранён в лист «Пользователь».');
+      } catch (err) {
+        logMsg('Ошибка сохранения профиля: ' + err.message);
+      }
+    }
+
+    async function saveStrategy() {
+      if (!isLoggedIn()) {
+        logMsg('Сначала выполните вход в профиль.');
+        return;
+      }
+      try {
+        saveStrategyBuilderState();
+        setSyncStatus('Сохранение стратегии...', 'warn');
+        logMsg('Отправка стратегии и сплита в таблицу...');
+        const rows = buildStrategyRowsForSheet();
+        const res = await callApi('saveStrategy', { rows });
+        setSyncStatus('Стратегия сохранена', 'ok');
+        logMsg(`Стратегия сохранена (${res.savedRows} строк, столбцов факта: ${res.factSetColumns}).`);
+      } catch (err) {
+        setSyncStatus('Ошибка сохранения стратегии', 'warn');
+        logMsg('Ошибка сохранения стратегии: ' + err.message);
+      }
+    }
+
+    // Удержание 4 секунды для кнопки «Сохранить»
+    const saveStrategyBtn = document.getElementById('btnSaveStrategy');
+    const saveStrategyProgress = document.getElementById('saveStrategyProgress');
+    const saveStrategyLabel = document.getElementById('saveStrategyLabel');
+
+    let holdRafId = null;
+    let holdStartTime = 0;
+    let holdCompleted = false;
+
+    function resetSaveHold(cancelledByUser = false) {
+      if (holdRafId !== null) {
+        cancelAnimationFrame(holdRafId);
+        holdRafId = null;
+      }
+      const wasHolding = saveStrategyBtn.classList.contains('holding');
+      saveStrategyBtn.classList.remove('holding');
+      saveStrategyProgress.style.width = '0%';
+      saveStrategyLabel.textContent = 'Сохранить';
+      if (wasHolding && !holdCompleted && cancelledByUser) {
+        logMsg('Удержание прервано до 4 сек. — сохранение отменено.');
+      }
+      holdStartTime = 0;
+    }
+
+    function stepSaveHold(timestamp) {
+      if (!holdStartTime) holdStartTime = timestamp;
+      const elapsed = timestamp - holdStartTime;
+      const ratio = Math.min(1, elapsed / HOLD_SAVE_DURATION_MS);
+      saveStrategyProgress.style.width = `${(ratio * 100).toFixed(1)}%`;
+      const remSec = Math.max(0.1, ((HOLD_SAVE_DURATION_MS - elapsed) / 1000)).toFixed(1);
+      saveStrategyLabel.textContent = `Удерживайте ${remSec}с`;
+
+      if (ratio >= 1) {
+        holdCompleted = true;
+        resetSaveHold(false);
+        saveStrategy();
+        return;
+      }
+      holdRafId = requestAnimationFrame(stepSaveHold);
+    }
+
+    saveStrategyBtn.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      holdCompleted = false;
+      holdStartTime = performance.now();
+      saveStrategyBtn.classList.add('holding');
+      saveStrategyLabel.textContent = 'Удерживайте 4.0с';
+      saveStrategyProgress.style.width = '0%';
+      logMsg('Начато удержание кнопки «Сохранить» (нужно 4 сек.)...');
+      if (holdRafId !== null) cancelAnimationFrame(holdRafId);
+      holdRafId = requestAnimationFrame(stepSaveHold);
+    });
+
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(evtName => {
+      saveStrategyBtn.addEventListener(evtName, () => {
+        if (saveStrategyBtn.classList.contains('holding') && !holdCompleted) {
+          resetSaveHold(true);
+        }
+      });
+    });
+
+    saveStrategyBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!holdCompleted) {
+        logMsg('Кнопка «Сохранить» срабатывает только при удержании 4 секунды.');
+      }
+      holdCompleted = false;
+    });
+
+    saveStrategyBtn.addEventListener('keydown', (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !saveStrategyBtn.classList.contains('holding')) {
+        e.preventDefault();
+        holdCompleted = false;
+        holdStartTime = performance.now();
+        saveStrategyBtn.classList.add('holding');
+        logMsg('Начато удержание кнопки «Сохранить» (нужно 4 сек.)...');
+        holdRafId = requestAnimationFrame(stepSaveHold);
+      }
+    });
+
+    saveStrategyBtn.addEventListener('keyup', (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && saveStrategyBtn.classList.contains('holding') && !holdCompleted) {
+        resetSaveHold(true);
+      }
+    });
+
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.id !== 'btnSaveStrategy') {
+        bindPressFeedback(btn);
+      }
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModal(btn.getAttribute('data-close-modal'));
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (backdrop.getAttribute('data-no-backdrop-close') === 'true') return;
+        if (e.target === backdrop) {
+          backdrop.classList.add('hidden');
+        }
+      });
+    });
+
+    document.getElementById('btnHeaderAuth').addEventListener('click', () => {
+      if (isLoggedIn()) {
+        saveStrategyBuilderState();
+        state.authGeneration += 1;
+        state.username = '';
+        state.password = '';
+        state.token = '';
+        state.spreadsheetId = '';
+        state.spreadsheetUrl = '';
+        saveSession();
+        clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
+        resetStrategyStateToEmpty(false);
+        setSyncStatus('Вышли из профиля', '');
+        logMsg('Сессия очищена.');
+      } else {
+        openAuthModal();
+      }
+    });
+
+    document.getElementById('modalUsernameInput').addEventListener('input', () => setAuthModalError(''));
+    document.getElementById('modalPasswordInput').addEventListener('input', () => setAuthModalError(''));
+
+    document.getElementById('btnModalLogin').addEventListener('click', async () => {
+      setAuthModalError('');
+      const u = document.getElementById('modalUsernameInput').value.trim();
+      const p = document.getElementById('modalPasswordInput').value.trim();
+      if (!u) {
+        const msg = 'Введите имя пользователя (логин).';
+        setAuthModalError(msg);
+        logMsg(msg);
+        document.getElementById('modalUsernameInput').focus();
+        return;
+      }
+      setAuthButtonsLoading(true);
+      const reqGen = ++state.authGeneration;
+      try {
+        const res = await callApi('login', {}, { username: u, password: p, token: '' });
+        if (reqGen !== state.authGeneration) return;
+        state.apiUrl = WEB_APP_URL;
+        state.username = res.user.username;
+        state.password = p;
+        state.token = res.user.token;
+        state.spreadsheetId = res.user.spreadsheetId;
+        state.spreadsheetUrl = res.user.spreadsheetUrl;
+        saveSession();
+        clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
+        loadStrategyBuilderState();
+        if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
+          applyServerStrategyState(res.strategy);
+        }
+        setAuthModalError('');
+        closeModal('authModal');
+        setSyncStatus('Авторизован', 'ok');
+        logMsg(`Вход выполнен: ${state.username}`);
+        await loadNextWorkout();
+        await loadProfile();
+        await loadAnalytics();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Ошибка входа';
+        setAuthModalError(msg);
+        logMsg('Ошибка входа: ' + msg);
+      } finally {
+        setAuthButtonsLoading(false);
+      }
+    });
+
+    document.getElementById('btnModalRegister').addEventListener('click', async () => {
+      setAuthModalError('');
+      const u = document.getElementById('modalUsernameInput').value.trim();
+      const p = document.getElementById('modalPasswordInput').value.trim();
+      if (!u) {
+        const msg = 'Введите имя пользователя (логин) для регистрации.';
+        setAuthModalError(msg);
+        logMsg(msg);
+        document.getElementById('modalUsernameInput').focus();
+        return;
+      }
+      setAuthButtonsLoading(true);
+      const reqGen = ++state.authGeneration;
+      try {
+        const res = await callApi('createUser', {}, { username: u, password: p, token: '' });
+        if (reqGen !== state.authGeneration) return;
+        state.apiUrl = WEB_APP_URL;
+        state.username = res.user.username;
+        state.password = p;
+        state.token = res.user.token;
+        state.spreadsheetId = res.user.spreadsheetId;
+        state.spreadsheetUrl = res.user.spreadsheetUrl;
+        saveSession();
+        clearProfileFields();
+        clearWorkoutAndAnalyticsUi();
+        resetStrategyStateToEmpty(true);
+        setAuthModalError('');
+        closeModal('authModal');
+        setSyncStatus('Профиль создан', 'ok');
+        logMsg(`Создан профиль ${state.username} и скопирована таблица. Блок «Стратегия и цели» пуст.`);
+        await loadNextWorkout();
+        await loadProfile();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Ошибка регистрации';
+        setAuthModalError(msg);
+        logMsg('Ошибка регистрации: ' + msg);
+      } finally {
+        setAuthButtonsLoading(false);
+      }
+    });
+
+    function fmtNumRu(val, dec = 1) {
+      if (val === null || val === undefined || !Number.isFinite(val)) return '0';
+      const factor = Math.pow(10, dec);
+      const rounded = Math.round(val * factor) / factor;
+      return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace('.', ',');
+    }
+
+    function buildCompletionCalculationBreakdown(data) {
+      const payload = data || {};
+      const exercisesList = Array.isArray(payload.exercises) ? payload.exercises : [];
+      if (!exercisesList.length) {
+        return '<div class="meta-line" style="margin-bottom: 0;">Нет данных упражнений для расчёта. Нажмите «Обновить аналитику».</div>';
+      }
+
+      let targetTotalLoad = 0;
+      let currentEquivalentLoad = 0;
+      const rows = [];
+
+      exercisesList.forEach(ex => {
+        const pts = Array.isArray(ex.points) ? ex.points : [];
+        const builtPts = buildTrajectoryPoints(pts);
+
+        let targetW = toFiniteNumOrNull(ex.targetWeight);
+        let targetSets = toFiniteNumOrNull(ex.targetSets);
+        let targetReps = toFiniteNumOrNull(ex.targetReps);
+        let targetRir = toFiniteNumOrNull(ex.targetRir) ?? 2;
+
+        if (targetW === null && builtPts.length > 0) {
+          for (let i = builtPts.length - 1; i >= 0; i--) {
+            if (builtPts[i].planWeight !== null && builtPts[i].planWeight > 0) {
+              targetW = builtPts[i].planWeight;
+              if (targetSets === null) targetSets = builtPts[i].planSets;
+              if (targetReps === null) targetReps = builtPts[i].planReps;
+              if (builtPts[i].targetRir !== null) targetRir = builtPts[i].targetRir;
+              break;
+            }
+          }
         }
 
         let exTargetLoad = 0;
