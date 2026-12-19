@@ -1,4 +1,4 @@
-const APP_VERSION = '2.194';
+const APP_VERSION = '2.195';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1447,6 +1447,20 @@ function handleSaveMeasurement(userSpreadsheet, params, auth) {
   return { user: auth.username, saved: true, rowIndex: targetRow };
 }
 
+function normalizeDietDateKey(val) {
+  if (!val) return '';
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    const tz = Session.getScriptTimeZone() || 'Europe/Minsk';
+    return Utilities.formatDate(val, tz, 'dd.MM.yyyy');
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+  if (m) {
+    return m[1].padStart(2, '0') + '.' + m[2].padStart(2, '0') + '.' + m[3];
+  }
+  return s;
+}
+
 function handleSaveDiet(userSpreadsheet, params, auth) {
   const sheetName = 'рацион';
   let sheet = userSpreadsheet.getSheetByName(sheetName);
@@ -1456,7 +1470,9 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
   }
 
   const rowObj = (params && params.row && typeof params.row === 'object') ? params.row : params;
-  const dateVal = String(rowObj['дата'] || rowObj.date || '').trim();
+  const rawDate = String(rowObj['дата'] || rowObj.date || '').trim();
+  const dateKey = normalizeDietDateKey(rawDate);
+  const dateVal = dateKey || rawDate;
   const kcalVal = rowObj['кКал'] !== undefined ? rowObj['кКал'] : (rowObj.kcal ?? '');
   const proteinVal = rowObj['Белки'] !== undefined ? rowObj['Белки'] : (rowObj.protein ?? '');
   const fatVal = rowObj['Жиры'] !== undefined ? rowObj['Жиры'] : (rowObj.fat ?? '');
@@ -1466,20 +1482,28 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
   const rowValues = [dateVal, kcalVal, proteinVal, fatVal, carbsVal, dietVal];
   const lastRow = sheet.getLastRow();
   let targetRow = lastRow + 1;
+  const matchedRows = [];
 
-  if (lastRow >= 2 && dateVal) {
+  if (lastRow >= 2 && dateKey) {
     const dates = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
     for (let i = 0; i < dates.length; i++) {
-      const cellStr = String(dates[i][0] || '').trim();
-      if (cellStr === dateVal) {
-        targetRow = i + 2;
-        break;
+      const cellKey = normalizeDietDateKey(dates[i][0]);
+      if (cellKey && cellKey === dateKey) {
+        matchedRows.push(i + 2);
       }
     }
   }
 
+  if (matchedRows.length > 0) {
+    targetRow = matchedRows[0];
+    // Удаляем дубликаты той же даты снизу вверх, чтобы не оставалось повторных строк
+    for (let k = matchedRows.length - 1; k >= 1; k--) {
+      sheet.deleteRow(matchedRows[k]);
+    }
+  }
+
   sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
-  return { sheet: sheetName, row: targetRow, user: auth.username };
+  return { sheet: sheetName, row: targetRow, removedDuplicates: Math.max(0, matchedRows.length - 1), user: auth.username };
 }
 
 function handleGetDiet(userSpreadsheet, params, auth) {
