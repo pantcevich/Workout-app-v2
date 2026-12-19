@@ -3071,63 +3071,60 @@
     }
 
   
-    .day-report-section {
-      display: grid;
-      gap: 6px;
+    .day-report-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .day-report-section-title {
-      font-size: 0.82rem;
+    .day-report-group-title {
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted, #94a3b8);
+      color: var(--muted);
+      margin-bottom: 6px;
     }
     .day-report-list {
-      display: grid;
-      gap: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .day-report-row {
+    .day-report-item {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 10px;
-      padding: 6px 8px;
+      padding: 7px 10px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.88rem;
-      line-height: 1.35;
-    }
-    .day-report-row-label {
-      color: var(--text, #e2e8f0);
-      font-weight: 500;
-    }
-    .day-report-row-val {
-      color: var(--accent, #38bdf8);
-      font-weight: 600;
-      text-align: right;
-      white-space: nowrap;
-    }
-    .day-report-workout-item {
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(30, 41, 59, 0.45);
       border: 1px solid rgba(148, 163, 184, 0.14);
       font-size: 0.86rem;
       line-height: 1.35;
+      user-select: none;
     }
-    .day-report-workout-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+    .day-report-item-main {
+      color: var(--text);
+      font-weight: 500;
+      min-width: 0;
+    }
+    .day-report-item-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .day-report-item-val {
+      color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .day-report-workout-meta {
-      color: var(--muted, #94a3b8);
-      font-size: 0.8rem;
-      margin-top: 2px;
-    }
-</style>
+
+  </style>
 <script>
 (function() {
   try {
@@ -3679,8 +3676,8 @@
               </span>
             </span>
           </div>
-          <div id="dayReportContent" class="sub-card" style="display: grid; gap: 12px;">
-            <div class="meta-line">Загрузка данных за выбранную дату…</div>
+          <div id="dayReportSummaryBox" class="day-report-box" aria-live="polite">
+            <div class="meta-line">Загрузка данных за выбранную дату...</div>
           </div>
         </section>
       </div>
@@ -8995,151 +8992,165 @@
           const ru = fromIsoDate(nativePicker.value);
           if (ru) {
             dateInput.value = ru;
-            renderDayReportForSelectedDate();
+            if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
           }
         });
       }
-      dateInput.addEventListener('change', () => renderDayReportForSelectedDate());
-      renderDayReportForSelectedDate();
-      }
+      dateInput.addEventListener('input', () => {
+        if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
+      });
+      dateInput.addEventListener('change', () => {
+        if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
+      });
     })();
 
-    
-    function escapeDayReportHtml(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function normalizeDayReportDateKey(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (typeof normalizeMeasurementDateKey === 'function') {
+        const k = normalizeMeasurementDateKey(s);
+        if (k) return k;
+      }
+      let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      m = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+      if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      return s.toLowerCase();
     }
 
-    function getAnalyticsPayloadForDayReport() {
+    function getDayReportAnalyticsPayload() {
       if (currentAnalyticsPayload && Array.isArray(currentAnalyticsPayload.exercises)) {
         return currentAnalyticsPayload;
       }
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.analytics);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.exercises)) return parsed;
-        }
-      } catch (_) {}
-      return null;
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && Array.isArray(parsed.exercises)) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
     }
 
-    function getMeasurementsRowsForDayReport() {
-      if (Array.isArray(measurementsHistoryRows) && measurementsHistoryRows.length) {
+    function getDayReportMeasurementsRows() {
+      if (Array.isArray(measurementsHistoryRows) && measurementsHistoryRows.length > 0) {
         return measurementsHistoryRows;
       }
-      if (Array.isArray(window.__LAST_MEASUREMENT_ROWS__) && window.__LAST_MEASUREMENT_ROWS__.length) {
-        return window.__LAST_MEASUREMENT_ROWS__;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.measurementsCache);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
       }
-      return [];
     }
 
     function renderDayReportForSelectedDate() {
-      const container = document.getElementById('dayReportContent');
-      if (!container) return;
-
+      const box = document.getElementById('dayReportSummaryBox');
       const dateInput = document.getElementById('dayReportDate');
-      const rawDate = dateInput ? dateInput.value.trim() : '';
-      const targetKey = typeof normalizeMeasurementDateKey === 'function'
-        ? normalizeMeasurementDateKey(rawDate)
-        : rawDate;
+      if (!box) return;
 
-      // 1. Measurements for selected date
-      const measRows = getMeasurementsRowsForDayReport();
-      const matchedMeas = measRows.find(r => {
-        const rk = typeof normalizeMeasurementDateKey === 'function'
-          ? normalizeMeasurementDateKey(r && r['дата'])
-          : String((r && r['дата']) || '').trim();
-        return targetKey && rk === targetKey;
-      }) || null;
+      const targetKey = normalizeDayReportDateKey(dateInput ? dateInput.value : '');
+      const payload = getDayReportAnalyticsPayload();
+      const workoutItems = [];
+
+      if (payload && Array.isArray(payload.exercises) && targetKey) {
+        payload.exercises.forEach((ex, exIdx) => {
+          const splitName = String((ex && ex.split) || '').trim();
+          const exName = String((ex && ex.exercise) || '').trim() || `Упражнение ${exIdx + 1}`;
+          const pts = (typeof buildTrajectoryPoints === 'function') ? buildTrajectoryPoints(ex.points) : [];
+          pts.forEach(pt => {
+            if (!pt || !pt.hasFact) return;
+            const factKey = normalizeDayReportDateKey(pt.factDate || pt.date || '');
+            if (factKey !== targetKey) return;
+            const factText = (typeof fmtJournalFactCell === 'function')
+              ? fmtJournalFactCell(pt)
+              : [pt.factWeight, pt.factReps].filter(Boolean).join(' × ');
+            workoutItems.push({
+              split: splitName,
+              exercise: exName,
+              factText: factText || 'выполнено'
+            });
+          });
+        });
+      }
+
+      const measRows = getDayReportMeasurementsRows();
+      let measRow = null;
+      if (targetKey && Array.isArray(measRows)) {
+        if (typeof findMeasurementRowByDateKey === 'function') {
+          measRow = findMeasurementRowByDateKey(targetKey);
+        }
+        if (!measRow) {
+          measRow = measRows.find(r => normalizeDayReportDateKey(r && r['дата']) === targetKey) || null;
+        }
+      }
 
       const measFields = [
-        ['Рост', 'Рост', 'см'],
-        ['Вес', 'вес', 'кг'],
-        ['% жира', 'примерный процент жира', '%'],
-        ['Талия', 'обхват талии по пупку', 'см'],
-        ['Грудь', 'обхват груди', 'см'],
-        ['Таз', 'обхват таза', 'см'],
-        ['Бедро', 'обхват бедра', 'см'],
-        ['Шея', 'обхват шеи', 'см'],
-        ['Плечо (бицепс)', 'обхват плеча (бицепс)', 'см'],
-        ['Живот', 'складка на животе', 'мм'],
-        ['Подвздошная', 'складка на подвздошной', 'мм'],
-        ['Складка грудь', 'складка на груди', 'мм'],
-        ['Складка бедро', 'складка на бедре', 'мм'],
-        ['Складка трицепс', 'складка на трицепсе', 'мм']
+        { key: 'вес', label: 'Вес', unit: 'кг' },
+        { key: 'примерный процент жира', label: '% жира', unit: '%' },
+        { key: 'Рост', label: 'Рост', unit: 'см' },
+        { key: 'обхват талии по пупку', label: 'Талия', unit: 'см' },
+        { key: 'обхват груди', label: 'Грудь', unit: 'см' },
+        { key: 'обхват таза', label: 'Таз', unit: 'см' },
+        { key: 'обхват бедра', label: 'Бедро', unit: 'см' },
+        { key: 'обхват плеча (бицепс)', label: 'Плечо (бицепс)', unit: 'см' },
+        { key: 'обхват шеи', label: 'Шея', unit: 'см' },
+        { key: 'складка на животе', label: 'Складка живот', unit: 'мм' },
+        { key: 'складка на подвздошной', label: 'Складка подвздошная', unit: 'мм' },
+        { key: 'складка на груди', label: 'Складка грудь', unit: 'мм' },
+        { key: 'складка на бедре', label: 'Складка бедро', unit: 'мм' },
+        { key: 'складка на трицепсе', label: 'Складка трицепс', unit: 'мм' }
       ];
 
-      let measHtml = '';
-      if (!matchedMeas) {
-        measHtml = '<div class="meta-line">Замеров за выбранную дату нет.</div>';
-      } else {
-        const rowsHtml = measFields
-          .map(([label, key, unit]) => {
-            const rawVal = matchedMeas[key];
-            if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return '';
-            const cleanVal = String(rawVal).trim();
-            const suffix = cleanVal.includes(unit) ? '' : ` ${unit}`;
-            return `<div class="day-report-row"><span class="day-report-row-label">${escapeDayReportHtml(label)}</span><span class="day-report-row-val">${escapeDayReportHtml(cleanVal + suffix)}</span></div>`;
-          })
-          .filter(Boolean)
-          .join('');
-        measHtml = rowsHtml
-          ? `<div class="day-report-list">${rowsHtml}</div>`
-          : '<div class="meta-line">Замеров за выбранную дату нет.</div>';
-      }
-
-      // 2. Completed workout entries for selected date
-      const analyticsData = getAnalyticsPayloadForDayReport();
-      const exercisesList = Array.isArray(analyticsData && analyticsData.exercises) ? analyticsData.exercises : [];
-      const workoutEntries = [];
-
-      exercisesList.forEach((ex, exIdx) => {
-        const splitName = String((ex && ex.split) || '').trim() || 'Тренировка';
-        const exName = String((ex && ex.exercise) || '').trim() || `Упражнение ${exIdx + 1}`;
-        const pts = typeof buildTrajectoryPoints === 'function' ? buildTrajectoryPoints(ex.points) : [];
-        pts.forEach(pt => {
-          if (!pt || !pt.hasFact) return;
-          const factDate = pt.factDate || pt.date || pt.planDate || '';
-          const factKey = typeof normalizeMeasurementDateKey === 'function'
-            ? normalizeMeasurementDateKey(factDate)
-            : String(factDate).trim();
-          if (!targetKey || factKey !== targetKey) return;
-          const factText = typeof fmtJournalFactCell === 'function'
-            ? fmtJournalFactCell(pt)
-            : (pt.factText || pt.fact || 'выполнено');
-          const planText = typeof fmtJournalPlanCell === 'function'
-            ? fmtJournalPlanCell(pt)
-            : '';
-          workoutEntries.push({ splitName, exName, factText, planText });
+      const measEntries = [];
+      if (measRow && typeof measRow === 'object') {
+        const lowerMap = {};
+        Object.keys(measRow).forEach(k => {
+          lowerMap[String(k || '').trim().toLowerCase()] = measRow[k];
         });
-      });
-
-      let workoutHtml = '';
-      if (!workoutEntries.length) {
-        workoutHtml = '<div class="meta-line">Выполненных тренировок за выбранную дату нет.</div>';
-      } else {
-        const splitTitle = workoutEntries[0].splitName;
-        const itemsHtml = workoutEntries.map(item => {
-          const meta = item.planText ? `план: ${escapeDayReportHtml(item.planText)}` : '';
-          return `<div class="day-report-workout-item"><div class="day-report-workout-head"><span>${escapeDayReportHtml(item.exName)}</span><span class="day-report-row-val">${escapeDayReportHtml(item.factText)}</span></div>${meta ? `<div class="day-report-workout-meta">${meta}</div>` : ''}</div>`;
-        }).join('');
-        workoutHtml = `<div class="meta-line" style="margin-bottom: 4px;">Сплит: <strong>${escapeDayReportHtml(splitTitle)}</strong> · упражнений: ${workoutEntries.length}</div><div class="day-report-list">${itemsHtml}</div>`;
+        measFields.forEach(f => {
+          const rawVal = measRow[f.key] !== undefined ? measRow[f.key] : lowerMap[f.key.toLowerCase()];
+          const txt = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
+          if (txt !== '' && txt !== '—') {
+            measEntries.push({ label: f.label, val: `${txt} ${f.unit}`.trim() });
+          }
+        });
       }
 
-      container.innerHTML = `
-        <div class="day-report-section">
-          <div class="day-report-section-title">Тренировка</div>
-          ${workoutHtml}
-        </div>
-        <div class="day-report-section">
-          <div class="day-report-section-title">Замеры</div>
-          ${measHtml}
-        </div>
-      `;
+      const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(String(s)) : String(s));
+
+      let htmlOut = '';
+
+      htmlOut += '<div>';
+      htmlOut += '<div class="day-report-group-title">Тренировка</div>';
+      if (workoutItems.length) {
+        htmlOut += '<div class="day-report-list">';
+        workoutItems.forEach(w => {
+          const meta = w.split ? esc(w.split) : '';
+          htmlOut += `<div class="day-report-item"><span class="day-report-item-main">${esc(w.exercise)}</span><span class="day-report-item-meta">${meta}</span><span class="day-report-item-val">${esc(w.factText)}</span></div>`;
+        });
+        htmlOut += '</div>';
+      } else {
+        htmlOut += '<div class="meta-line">Нет выполненных тренировок за выбранную дату.</div>';
+      }
+      htmlOut += '</div>';
+
+      htmlOut += '<div>';
+      htmlOut += '<div class="day-report-group-title">Замеры</div>';
+      if (measEntries.length) {
+        htmlOut += '<div class="day-report-list">';
+        measEntries.forEach(m => {
+          htmlOut += `<div class="day-report-item"><span class="day-report-item-main">${esc(m.label)}</span><span class="day-report-item-val">${esc(m.val)}</span></div>`;
+        });
+        htmlOut += '</div>';
+      } else {
+        htmlOut += '<div class="meta-line">Нет замеров за выбранную дату.</div>';
+      }
+      htmlOut += '</div>';
+
+      box.innerHTML = htmlOut;
     }
 
     function activateTab(tabName, options = {}) {
