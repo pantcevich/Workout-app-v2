@@ -1,4 +1,4 @@
-const APP_VERSION = '2.191';
+const APP_VERSION = '2.192';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -105,6 +105,10 @@ function handleRequest(e, method) {
       }
       case 'saveMeasurement': {
         const data = handleSaveMeasurement(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'saveDiet': {
+        const data = handleSaveDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       default:
@@ -1437,4 +1441,39 @@ function handleSaveMeasurement(userSpreadsheet, params, auth) {
   SpreadsheetApp.flush();
 
   return { user: auth.username, saved: true, rowIndex: targetRow };
+}
+
+function handleSaveDiet(userSpreadsheet, params, auth) {
+  const sheetName = 'рацион';
+  let sheet = userSpreadsheet.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = userSpreadsheet.insertSheet(sheetName);
+    sheet.getRange(1, 1, 1, 6).setValues([['дата', 'кКал', 'Белки', 'Жиры', 'Углеводы', 'Рацион']]);
+  }
+
+  const rowObj = (params && params.row && typeof params.row === 'object') ? params.row : params;
+  const dateVal = String(rowObj['дата'] || rowObj.date || '').trim();
+  const kcalVal = rowObj['кКал'] !== undefined ? rowObj['кКал'] : (rowObj.kcal ?? '');
+  const proteinVal = rowObj['Белки'] !== undefined ? rowObj['Белки'] : (rowObj.protein ?? '');
+  const fatVal = rowObj['Жиры'] !== undefined ? rowObj['Жиры'] : (rowObj.fat ?? '');
+  const carbsVal = rowObj['Углеводы'] !== undefined ? rowObj['Углеводы'] : (rowObj.carbs ?? '');
+  const dietVal = rowObj['Рацион'] !== undefined ? rowObj['Рацион'] : (rowObj.text ?? '');
+
+  const rowValues = [dateVal, kcalVal, proteinVal, fatVal, carbsVal, dietVal];
+  const lastRow = sheet.getLastRow();
+  let targetRow = lastRow + 1;
+
+  if (lastRow >= 2 && dateVal) {
+    const dates = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < dates.length; i++) {
+      const cellStr = String(dates[i][0] || '').trim();
+      if (cellStr === dateVal) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
+  return { sheet: sheetName, row: targetRow, user: auth.username };
 }
