@@ -1,4 +1,4 @@
-const APP_VERSION = '2.192';
+const APP_VERSION = '2.193';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -105,6 +105,10 @@ function handleRequest(e, method) {
       }
       case 'saveMeasurement': {
         const data = handleSaveMeasurement(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'getDiet': {
+        const data = handleGetDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'saveDiet': {
@@ -1476,4 +1480,42 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
 
   sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
   return { sheet: sheetName, row: targetRow, user: auth.username };
+}
+
+function handleGetDiet(userSpreadsheet, params, auth) {
+  const sheetName = 'рацион';
+  const sheet = userSpreadsheet.getSheetByName(sheetName);
+  if (!sheet) {
+    return { rows: [], user: auth.username };
+  }
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return { rows: [], user: auth.username };
+  }
+  const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+  const tz = Session.getScriptTimeZone() || 'Europe/Minsk';
+  const rows = [];
+  values.forEach(r => {
+    let dateStr = '';
+    if (r[0] instanceof Date && !isNaN(r[0].getTime())) {
+      dateStr = Utilities.formatDate(r[0], tz, 'dd.MM.yyyy');
+    } else {
+      dateStr = String(r[0] || '').trim();
+    }
+    const kcal = r[1] === '' || r[1] === null || r[1] === undefined ? '' : String(r[1]).trim();
+    const protein = r[2] === '' || r[2] === null || r[2] === undefined ? '' : String(r[2]).trim();
+    const fat = r[3] === '' || r[3] === null || r[3] === undefined ? '' : String(r[3]).trim();
+    const carbs = r[4] === '' || r[4] === null || r[4] === undefined ? '' : String(r[4]).trim();
+    const diet = r[5] === '' || r[5] === null || r[5] === undefined ? '' : String(r[5]);
+    if (!dateStr && !kcal && !protein && !fat && !carbs && !String(diet).trim()) return;
+    rows.push({
+      'дата': dateStr,
+      'кКал': kcal,
+      'Белки': protein,
+      'Жиры': fat,
+      'Углеводы': carbs,
+      'Рацион': diet
+    });
+  });
+  return { rows, user: auth.username };
 }
