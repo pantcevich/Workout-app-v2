@@ -6270,7 +6270,109 @@
       return count;
     }
 
+    
+    let workoutOriginalBeforeDateSwitch = null;
+    let workoutSwitchedDateKey = '';
+
+    function findWorkoutSessionByDate(dateIso, analyticsData) {
+      if (!dateIso || !analyticsData || !Array.isArray(analyticsData.exercises)) return null;
+      const items = [];
+      let splitName = '';
+      let planDate = '';
+      analyticsData.exercises.forEach((aEx, exIdx) => {
+        const pts = (typeof buildTrajectoryPoints === 'function') ? buildTrajectoryPoints(aEx.points) : [];
+        pts.forEach(pt => {
+          if (!pt || !pt.hasFact) return;
+          const k = normalizeDateKey(pt.factDate || pt.date || pt.planDate || '');
+          if (k !== dateIso) return;
+          if (!splitName && aEx.split) splitName = String(aEx.split || '').trim();
+          if (!planDate && (pt.planDate || pt.date)) planDate = String(pt.planDate || pt.date || '').trim();
+          const setsArr = Array.isArray(pt.factSets) ? pt.factSets : [pt.factSet1, pt.factSet2, pt.factSet3];
+          items.push({
+            rowIndex: aEx.rowIndex !== undefined ? aEx.rowIndex : exIdx,
+            exercise: aEx.exercise || `Упражнение ${exIdx + 1}`,
+            split: aEx.split || splitName || 'Тренировка',
+            planDate: pt.planDate || pt.date || '',
+            factDate: pt.factDate || isoToDdMmYyyy(dateIso),
+            planWeight: pt.planWeight ?? '',
+            planSets: pt.planSets ?? 3,
+            planReps: pt.planReps ?? '',
+            targetRir: pt.targetRir ?? 2,
+            corrWeight: pt.corrWeight ?? '',
+            factWeight: pt.factWeight ?? '',
+            factSets: setsArr,
+            factRir: pt.factRir ?? 2,
+            lastDone: {
+              factDate: pt.factDate || isoToDdMmYyyy(dateIso),
+              factWeight: pt.factWeight ?? '',
+              sets: setsArr,
+              factRir: pt.factRir ?? 2
+            }
+          });
+        });
+      });
+      if (!items.length) return null;
+      return {
+        workoutName: splitName || 'Тренировка',
+        planDate: planDate || isoToDdMmYyyy(dateIso),
+        exercises: items
+      };
+    }
+
+    function syncWorkoutViewForSelectedDate() {
+      const dateIso = getFactDateInputIso();
+      let analyticsData = currentAnalyticsPayload;
+      if (!analyticsData) {
+        try {
+          const cachedA = localStorage.getItem(STORAGE_KEYS.analytics);
+          if (cachedA) analyticsData = JSON.parse(cachedA);
+        } catch (_) {}
+      }
+      const matchedSession = findWorkoutSessionByDate(dateIso, analyticsData);
+      if (matchedSession) {
+        if (!workoutOriginalBeforeDateSwitch && state.workoutData) {
+          workoutOriginalBeforeDateSwitch = JSON.parse(JSON.stringify(state.workoutData));
+        }
+        if (workoutSwitchedDateKey !== dateIso) {
+          workoutSwitchedDateKey = dateIso;
+          state.workoutData = matchedSession;
+          if (typeof renderExercises === 'function') {
+            renderExercises(matchedSession);
+          }
+          // Pre-populate inputs for the matched session exercises
+          matchedSession.exercises.forEach((ex, idx) => {
+            const rowKey = String(ex.rowIndex ?? idx);
+            const wInp = document.querySelector(`.fact-weight-input[data-row="${rowKey}"]`);
+            const rInp = document.querySelector(`.fact-rir-input[data-row="${rowKey}"]`);
+            if (wInp && ex.factWeight !== '' && ex.factWeight !== null && ex.factWeight !== undefined) {
+              wInp.value = String(ex.factWeight);
+            }
+            if (rInp && ex.factRir !== '' && ex.factRir !== null && ex.factRir !== undefined) {
+              rInp.value = String(ex.factRir);
+            }
+            const sets = Array.isArray(ex.factSets) ? ex.factSets : [];
+            sets.forEach((val, sIdx) => {
+              if (val === null || val === undefined || val === '') return;
+              const sInp = document.querySelector(`.set-input[data-row="${rowKey}"][data-set="${sIdx + 1}"]`);
+              if (sInp) sInp.value = String(val);
+            });
+          });
+        }
+      } else if (workoutOriginalBeforeDateSwitch && workoutSwitchedDateKey) {
+        state.workoutData = workoutOriginalBeforeDateSwitch;
+        workoutOriginalBeforeDateSwitch = null;
+        workoutSwitchedDateKey = '';
+        if (typeof renderExercises === 'function') {
+          renderExercises(state.workoutData);
+        }
+        if (typeof applyDraftToWorkoutInputs === 'function') {
+          applyDraftToWorkoutInputs(state.workoutData);
+        }
+      }
+    }
+
     function applyCompletedDateLockState() {
+      syncWorkoutViewForSelectedDate();
       const data = state.workoutData;
       const container = document.getElementById('exercisesContainer');
       const banner = document.getElementById('factDateStatusBanner');
@@ -6370,23 +6472,9 @@
             if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
           }
         } else if (totalFactsAnyWorkoutOnDate > 0) {
-          const splitCounts = new Map();
-          if (analyticsData && Array.isArray(analyticsData.exercises) && dateIso) {
-            analyticsData.exercises.forEach(aEx => {
-              const sp = String((aEx && aEx.split) || '').trim() || 'другая тренировка';
-              const pts = Array.isArray(aEx && aEx.points) ? aEx.points : [];
-              const hasMatch = pts.some(pt => ptHasFact(pt) && normalizeDateKey(pt.factDate || pt.date || pt.planDate || '') === dateIso);
-              if (hasMatch) {
-                splitCounts.set(sp, (splitCounts.get(sp) || 0) + 1);
-              }
-            });
-          }
-          const detectedSplits = Array.from(splitCounts.keys());
-          const currentSplit = String((data && data.workoutName) || '').trim();
-          const splitsLabel = detectedSplits.length ? detectedSplits.join(', ') : 'другая тренировка';
           banner.classList.remove('hidden');
           banner.classList.add('editing-mode');
-          bannerText.textContent = `За ${dispDate} в таблице записана «${splitsLabel}» (${totalFactsAnyWorkoutOnDate} упр.), а сейчас открыта «${currentSplit || 'текущая тренировка'}». Переключите тренировку или обновите план.`;
+          bannerText.textContent = `В таблице за ${dispDate} уже записан факт по другой тренировке (${totalFactsAnyWorkoutOnDate} упр.). По текущей тренировке записей за эту дату нет.`;
           btnEdit.classList.add('hidden');
           if (btnCancelEdit) btnCancelEdit.classList.add('hidden');
         } else {
@@ -6601,6 +6689,8 @@
       try {
         const res = await callApi('nextWorkout');
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
+        workoutOriginalBeforeDateSwitch = null;
+        workoutSwitchedDateKey = '';
         state.workoutData = res;
         localStorage.setItem(STORAGE_KEYS.nextWorkout, JSON.stringify(res));
         renderExercises(res);
