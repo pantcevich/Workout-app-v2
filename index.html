@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.180</title>
+  <title>LifeLog — v2.181</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3070,7 +3070,64 @@
       cursor: pointer;
     }
 
-  </style>
+  
+    .day-report-section {
+      display: grid;
+      gap: 6px;
+    }
+    .day-report-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted, #94a3b8);
+    }
+    .day-report-list {
+      display: grid;
+      gap: 4px;
+    }
+    .day-report-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .day-report-row-label {
+      color: var(--text, #e2e8f0);
+      font-weight: 500;
+    }
+    .day-report-row-val {
+      color: var(--accent, #38bdf8);
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .day-report-workout-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .day-report-workout-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .day-report-workout-meta {
+      color: var(--muted, #94a3b8);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+</style>
 <script>
 (function() {
   try {
@@ -3106,7 +3163,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.180</span>
+      <span class="top-status-version">v2.181</span>
     </div>
 
     <header class="topbar">
@@ -3622,14 +3679,16 @@
               </span>
             </span>
           </div>
-          <div class="meta-line">в разработке</div>
+          <div id="dayReportContent" class="sub-card" style="display: grid; gap: 12px;">
+            <div class="meta-line">Загрузка данных за выбранную дату…</div>
+          </div>
         </section>
       </div>
 
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.180 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.181 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4399,7 +4458,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.180';
+    const APP_VERSION = '2.181';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8934,10 +8993,154 @@
         });
         nativePicker.addEventListener('change', () => {
           const ru = fromIsoDate(nativePicker.value);
-          if (ru) dateInput.value = ru;
+          if (ru) {
+            dateInput.value = ru;
+            renderDayReportForSelectedDate();
+          }
         });
       }
+      dateInput.addEventListener('change', () => renderDayReportForSelectedDate());
+      renderDayReportForSelectedDate();
+      }
     })();
+
+    
+    function escapeDayReportHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getAnalyticsPayloadForDayReport() {
+      if (currentAnalyticsPayload && Array.isArray(currentAnalyticsPayload.exercises)) {
+        return currentAnalyticsPayload;
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.analytics);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.exercises)) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getMeasurementsRowsForDayReport() {
+      if (Array.isArray(measurementsHistoryRows) && measurementsHistoryRows.length) {
+        return measurementsHistoryRows;
+      }
+      if (Array.isArray(window.__LAST_MEASUREMENT_ROWS__) && window.__LAST_MEASUREMENT_ROWS__.length) {
+        return window.__LAST_MEASUREMENT_ROWS__;
+      }
+      return [];
+    }
+
+    function renderDayReportForSelectedDate() {
+      const container = document.getElementById('dayReportContent');
+      if (!container) return;
+
+      const dateInput = document.getElementById('dayReportDate');
+      const rawDate = dateInput ? dateInput.value.trim() : '';
+      const targetKey = typeof normalizeMeasurementDateKey === 'function'
+        ? normalizeMeasurementDateKey(rawDate)
+        : rawDate;
+
+      // 1. Measurements for selected date
+      const measRows = getMeasurementsRowsForDayReport();
+      const matchedMeas = measRows.find(r => {
+        const rk = typeof normalizeMeasurementDateKey === 'function'
+          ? normalizeMeasurementDateKey(r && r['дата'])
+          : String((r && r['дата']) || '').trim();
+        return targetKey && rk === targetKey;
+      }) || null;
+
+      const measFields = [
+        ['Рост', 'Рост', 'см'],
+        ['Вес', 'вес', 'кг'],
+        ['% жира', 'примерный процент жира', '%'],
+        ['Талия', 'обхват талии по пупку', 'см'],
+        ['Грудь', 'обхват груди', 'см'],
+        ['Таз', 'обхват таза', 'см'],
+        ['Бедро', 'обхват бедра', 'см'],
+        ['Шея', 'обхват шеи', 'см'],
+        ['Плечо (бицепс)', 'обхват плеча (бицепс)', 'см'],
+        ['Живот', 'складка на животе', 'мм'],
+        ['Подвздошная', 'складка на подвздошной', 'мм'],
+        ['Складка грудь', 'складка на груди', 'мм'],
+        ['Складка бедро', 'складка на бедре', 'мм'],
+        ['Складка трицепс', 'складка на трицепсе', 'мм']
+      ];
+
+      let measHtml = '';
+      if (!matchedMeas) {
+        measHtml = '<div class="meta-line">Замеров за выбранную дату нет.</div>';
+      } else {
+        const rowsHtml = measFields
+          .map(([label, key, unit]) => {
+            const rawVal = matchedMeas[key];
+            if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') return '';
+            const cleanVal = String(rawVal).trim();
+            const suffix = cleanVal.includes(unit) ? '' : ` ${unit}`;
+            return `<div class="day-report-row"><span class="day-report-row-label">${escapeDayReportHtml(label)}</span><span class="day-report-row-val">${escapeDayReportHtml(cleanVal + suffix)}</span></div>`;
+          })
+          .filter(Boolean)
+          .join('');
+        measHtml = rowsHtml
+          ? `<div class="day-report-list">${rowsHtml}</div>`
+          : '<div class="meta-line">Замеров за выбранную дату нет.</div>';
+      }
+
+      // 2. Completed workout entries for selected date
+      const analyticsData = getAnalyticsPayloadForDayReport();
+      const exercisesList = Array.isArray(analyticsData && analyticsData.exercises) ? analyticsData.exercises : [];
+      const workoutEntries = [];
+
+      exercisesList.forEach((ex, exIdx) => {
+        const splitName = String((ex && ex.split) || '').trim() || 'Тренировка';
+        const exName = String((ex && ex.exercise) || '').trim() || `Упражнение ${exIdx + 1}`;
+        const pts = typeof buildTrajectoryPoints === 'function' ? buildTrajectoryPoints(ex.points) : [];
+        pts.forEach(pt => {
+          if (!pt || !pt.hasFact) return;
+          const factDate = pt.factDate || pt.date || pt.planDate || '';
+          const factKey = typeof normalizeMeasurementDateKey === 'function'
+            ? normalizeMeasurementDateKey(factDate)
+            : String(factDate).trim();
+          if (!targetKey || factKey !== targetKey) return;
+          const factText = typeof fmtJournalFactCell === 'function'
+            ? fmtJournalFactCell(pt)
+            : (pt.factText || pt.fact || 'выполнено');
+          const planText = typeof fmtJournalPlanCell === 'function'
+            ? fmtJournalPlanCell(pt)
+            : '';
+          workoutEntries.push({ splitName, exName, factText, planText });
+        });
+      });
+
+      let workoutHtml = '';
+      if (!workoutEntries.length) {
+        workoutHtml = '<div class="meta-line">Выполненных тренировок за выбранную дату нет.</div>';
+      } else {
+        const splitTitle = workoutEntries[0].splitName;
+        const itemsHtml = workoutEntries.map(item => {
+          const meta = item.planText ? `план: ${escapeDayReportHtml(item.planText)}` : '';
+          return `<div class="day-report-workout-item"><div class="day-report-workout-head"><span>${escapeDayReportHtml(item.exName)}</span><span class="day-report-row-val">${escapeDayReportHtml(item.factText)}</span></div>${meta ? `<div class="day-report-workout-meta">${meta}</div>` : ''}</div>`;
+        }).join('');
+        workoutHtml = `<div class="meta-line" style="margin-bottom: 4px;">Сплит: <strong>${escapeDayReportHtml(splitTitle)}</strong> · упражнений: ${workoutEntries.length}</div><div class="day-report-list">${itemsHtml}</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="day-report-section">
+          <div class="day-report-section-title">Тренировка</div>
+          ${workoutHtml}
+        </div>
+        <div class="day-report-section">
+          <div class="day-report-section-title">Замеры</div>
+          ${measHtml}
+        </div>
+      `;
+    }
 
     function activateTab(tabName, options = {}) {
       const validTabs = ['profile', 'measurements', 'workout', 'analytics', 'day-report'];
@@ -8972,6 +9175,9 @@
       if (tab === 'measurements') {
         if (typeof updateMeasurementTrendDeltas === 'function') updateMeasurementTrendDeltas();
         if (typeof renderMeasurementHistory === 'function') renderMeasurementHistory();
+      }
+      if (tab === 'day-report') {
+        if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
       }
     }
 
@@ -9942,7 +10148,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.180).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.181).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
