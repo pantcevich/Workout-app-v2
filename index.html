@@ -9711,21 +9711,7 @@
       const dateInput = document.getElementById('dietDate');
       const btnPicker = document.getElementById('btnOpenDietDatePicker');
       const nativePicker = document.getElementById('dietDatePicker');
-      const dietText = document.getElementById('dietText');
-      const dietKcal = document.getElementById('dietKcal');
-      const dietProtein = document.getElementById('dietProtein');
-      const dietFat = document.getElementById('dietFat');
-      const dietCarbs = document.getElementById('dietCarbs');
-      const btnSaveDiet = document.getElementById('btnSaveDiet');
-      const banner = document.getElementById('dietDateStatusBanner');
-      const bannerText = document.getElementById('dietDateStatusText');
-      const btnEdit = document.getElementById('btnEditCompletedDiet');
-      const btnCancel = document.getElementById('btnCancelEditCompletedDiet');
       if (!dateInput) return;
-
-      let sheetDietRows = [];
-      let isEditingExistingDiet = false;
-      let editSnapshot = null;
 
       const formatRuDate = (d) => {
         const dd = String(d.getDate()).padStart(2, '0');
@@ -9735,9 +9721,9 @@
       };
 
       const toIsoDate = (ruStr) => {
-        const m = String(ruStr || '').trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+        const m = String(ruStr || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
         if (!m) return '';
-        return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return `${m[3]}-${m[2]}-${m[1]}`;
       };
 
       const fromIsoDate = (isoStr) => {
@@ -9746,7 +9732,50 @@
         return `${m[3]}.${m[2]}.${m[1]}`;
       };
 
-      const normalizeDateKey = (raw) => {
+      if (!dateInput.value.trim()) {
+        dateInput.value = formatRuDate(new Date());
+      }
+      if (nativePicker) {
+        const iso = toIsoDate(dateInput.value);
+        if (iso) nativePicker.value = iso;
+      }
+
+      if (btnPicker && nativePicker) {
+        btnPicker.addEventListener('click', () => {
+          const iso = toIsoDate(dateInput.value);
+          if (iso) nativePicker.value = iso;
+          if (typeof nativePicker.showPicker === 'function') {
+            try { nativePicker.showPicker(); return; } catch (_) {}
+          }
+          nativePicker.focus();
+          nativePicker.click();
+        });
+        nativePicker.addEventListener('change', () => {
+          const ru = fromIsoDate(nativePicker.value);
+          if (ru) {
+            dateInput.value = ru;
+            loadDietTextForDate();
+          }
+        });
+      }
+
+      const dietText = document.getElementById('dietText');
+      const dietKcal = document.getElementById('dietKcal');
+      const dietProtein = document.getElementById('dietProtein');
+      const dietFat = document.getElementById('dietFat');
+      const dietCarbs = document.getElementById('dietCarbs');
+      const bannerEl = document.getElementById('dietDateStatusBanner');
+      const bannerTextEl = document.getElementById('dietDateStatusText');
+      const btnEditDiet = document.getElementById('btnEditCompletedDiet');
+      const btnCancelEditDiet = document.getElementById('btnCancelEditCompletedDiet');
+      const btnSaveDiet = document.getElementById('btnSaveDiet');
+
+      let dietSheetRows = [];
+      let dietLoadedOnce = false;
+      let dietEditingKey = '';
+      let dietSnapshotBeforeEdit = null;
+
+      const normalizeDietKey = (raw) => {
         const s = String(raw || '').trim();
         if (!s) return '';
         if (typeof normalizeMeasurementDateKey === 'function') {
@@ -9776,7 +9805,49 @@
         } catch (_) {}
       };
 
-      const readDietDraftMap = () => {
+      dietSheetRows = readDietCache();
+
+      const findDietRowByDate = (dateRaw) => {
+        const key = normalizeDietKey(dateRaw);
+        if (!key) return null;
+        return dietSheetRows.find(r => {
+          if (!r || typeof r !== 'object') return false;
+          const d = r['дата'] !== undefined ? r['дата'] : (r.date || '');
+          return normalizeDietKey(d) === key;
+        }) || null;
+      };
+
+      const setDietFieldsReadOnly = (locked) => {
+        [dietText, dietKcal, dietProtein, dietFat, dietCarbs].forEach(el => {
+          if (!el) return;
+          el.readOnly = Boolean(locked);
+          el.classList.toggle('is-readonly', Boolean(locked));
+        });
+      };
+
+      const applyDietEntryToInputs = (entry) => {
+        let text = '', kcal = '', protein = '', fat = '', carbs = '';
+        if (typeof entry === 'string') {
+          text = entry;
+        } else if (entry && typeof entry === 'object') {
+          text = entry['Рацион'] !== undefined ? String(entry['Рацион'] ?? '') : (typeof entry.text === 'string' ? entry.text : '');
+          const kVal = entry['кКал'] !== undefined ? entry['кКал'] : entry.kcal;
+          const pVal = entry['Белки'] !== undefined ? entry['Белки'] : entry.protein;
+          const fVal = entry['Жиры'] !== undefined ? entry['Жиры'] : entry.fat;
+          const cVal = entry['Углеводы'] !== undefined ? entry['Углеводы'] : entry.carbs;
+          kcal = kVal !== undefined && kVal !== null ? String(kVal) : '';
+          protein = pVal !== undefined && pVal !== null ? String(pVal) : '';
+          fat = fVal !== undefined && fVal !== null ? String(fVal) : '';
+          carbs = cVal !== undefined && cVal !== null ? String(cVal) : '';
+        }
+        if (dietText) dietText.value = text;
+        if (dietKcal) dietKcal.value = kcal;
+        if (dietProtein) dietProtein.value = protein;
+        if (dietFat) dietFat.value = fat;
+        if (dietCarbs) dietCarbs.value = carbs;
+      };
+
+      const readDietMap = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.dietNotes);
           const obj = raw ? JSON.parse(raw) : {};
@@ -9786,197 +9857,77 @@
         }
       };
 
-      const writeDietDraftForDate = (key, entry) => {
-        const map = readDietDraftMap();
-        if (!entry || (!String(entry.text || '').trim() && !entry.kcal && !entry.protein && !entry.fat && !entry.carbs)) {
+      const saveDietTextForDate = () => {
+        const map = readDietMap();
+        const key = normalizeDietKey(dateInput.value);
+        if (!key) return;
+        const text = dietText ? dietText.value : '';
+        const kcal = dietKcal ? dietKcal.value.trim() : '';
+        const protein = dietProtein ? dietProtein.value.trim() : '';
+        const fat = dietFat ? dietFat.value.trim() : '';
+        const carbs = dietCarbs ? dietCarbs.value.trim() : '';
+
+        if (!text.trim() && !kcal && !protein && !fat && !carbs) {
           delete map[key];
         } else {
-          map[key] = entry;
+          map[key] = { text, kcal, protein, fat, carbs };
         }
         try {
           localStorage.setItem(STORAGE_KEYS.dietNotes, JSON.stringify(map));
         } catch (_) {}
       };
 
-      const findSheetRowByKey = (key) => {
-        if (!key) return null;
-        return sheetDietRows.find(r => normalizeDateKey(r && (r['дата'] || r.date)) === key) || null;
-      };
+      const syncDietDateState = () => {
+        const rawDate = String(dateInput.value || '').trim();
+        const key = normalizeDietKey(rawDate);
+        const sheetRow = findDietRowByDate(rawDate);
+        const isEditingThis = Boolean(dietEditingKey && key && dietEditingKey === key);
 
-      const hasMeaningfulDietData = (row) => {
-        if (!row || typeof row !== 'object') return false;
-        const vals = [row['кКал'], row.kcal, row['Белки'], row.protein, row['Жиры'], row.fat, row['Углеводы'], row.carbs, row['Рацион'], row.text];
-        return vals.some(v => v !== undefined && v !== null && String(v).trim() !== '');
-      };
-
-      const setDietInputsLocked = (locked) => {
-        [dietText, dietKcal, dietProtein, dietFat, dietCarbs].forEach(el => {
-          if (!el) return;
-          if (el.tagName === 'TEXTAREA') {
-            el.readOnly = Boolean(locked);
-          } else {
-            el.disabled = Boolean(locked);
-          }
-          el.classList.toggle('is-locked', Boolean(locked));
-        });
-      };
-
-      const updateDietBanner = (sheetRow) => {
-        if (!banner || !bannerText || !btnEdit || !btnCancel) return;
-        if (!sheetRow) {
-          banner.classList.add('hidden');
-          btnEdit.classList.add('hidden');
-          btnCancel.classList.add('hidden');
-          setDietInputsLocked(false);
+        if (sheetRow && !isEditingThis) {
+          applyDietEntryToInputs(sheetRow);
+          setDietFieldsReadOnly(true);
+          if (bannerEl) bannerEl.classList.remove('hidden');
+          if (bannerTextEl) bannerTextEl.textContent = `За ${rawDate} рацион уже сохранён в таблице (просмотр).`;
+          if (btnEditDiet) btnEditDiet.classList.remove('hidden');
+          if (btnCancelEditDiet) btnCancelEditDiet.classList.add('hidden');
+          if (btnSaveDiet) btnSaveDiet.classList.add('hidden');
           return;
         }
-        banner.classList.remove('hidden');
-        const dLabel = String(sheetRow['дата'] || dateInput.value || '').trim();
-        if (isEditingExistingDiet) {
-          bannerText.textContent = `Редактирование записи рациона за ${dLabel}.`;
-          btnEdit.classList.add('hidden');
-          btnCancel.classList.remove('hidden');
-          setDietInputsLocked(false);
-        } else {
-          bannerText.textContent = `За ${dLabel} данные уже сохранены в таблице.`;
-          btnEdit.classList.remove('hidden');
-          btnCancel.classList.add('hidden');
-          setDietInputsLocked(true);
+
+        if (sheetRow && isEditingThis) {
+          setDietFieldsReadOnly(false);
+          if (bannerEl) bannerEl.classList.remove('hidden');
+          if (bannerTextEl) bannerTextEl.textContent = `Редактирование рациона за ${rawDate}.`;
+          if (btnEditDiet) btnEditDiet.classList.add('hidden');
+          if (btnCancelEditDiet) btnCancelEditDiet.classList.remove('hidden');
+          if (btnSaveDiet) btnSaveDiet.classList.remove('hidden');
+          return;
         }
+
+        const map = readDietMap();
+        applyDietEntryToInputs(map[key] || null);
+        setDietFieldsReadOnly(false);
+        if (bannerEl) bannerEl.classList.add('hidden');
+        if (btnEditDiet) btnEditDiet.classList.add('hidden');
+        if (btnCancelEditDiet) btnCancelEditDiet.classList.add('hidden');
+        if (btnSaveDiet) btnSaveDiet.classList.remove('hidden');
       };
 
-      const applyEntryToInputs = (entry) => {
-        const obj = (entry && typeof entry === 'object') ? entry : {};
-        if (dietText) dietText.value = typeof obj.text === 'string' ? obj.text : (typeof obj['Рацион'] === 'string' ? obj['Рацион'] : '');
-        if (dietKcal) dietKcal.value = obj.kcal !== undefined ? String(obj.kcal ?? '') : String(obj['кКал'] ?? '');
-        if (dietProtein) dietProtein.value = obj.protein !== undefined ? String(obj.protein ?? '') : String(obj['Белки'] ?? '');
-        if (dietFat) dietFat.value = obj.fat !== undefined ? String(obj.fat ?? '') : String(obj['Жиры'] ?? '');
-        if (dietCarbs) dietCarbs.value = obj.carbs !== undefined ? String(obj.carbs ?? '') : String(obj['Углеводы'] ?? '');
-      };
-
-      const applyDietDateState = () => {
-        isEditingExistingDiet = false;
-        editSnapshot = null;
-        const key = normalizeDateKey(dateInput.value);
-        const sheetRow = findSheetRowByKey(key);
-        if (sheetRow) {
-          applyEntryToInputs({
-            text: sheetRow['Рацион'] ?? '',
-            kcal: sheetRow['кКал'] ?? '',
-            protein: sheetRow['Белки'] ?? '',
-            fat: sheetRow['Жиры'] ?? '',
-            carbs: sheetRow['Углеводы'] ?? ''
-          });
-          updateDietBanner(sheetRow);
-        } else {
-          const draftMap = readDietDraftMap();
-          const draft = draftMap[key];
-          if (typeof draft === 'string') {
-            applyEntryToInputs({ text: draft });
-          } else {
-            applyEntryToInputs(draft || {});
-          }
-          updateDietBanner(null);
-        }
-      };
-
-      const loadDietFromSheet = async (silent = true) => {
-        sheetDietRows = readDietCache();
-        if (typeof isLoggedIn === 'function' && isLoggedIn() && typeof callApi === 'function') {
-          try {
-            const res = await callApi('getDiet', {});
-            if (res && Array.isArray(res.rows)) {
-              sheetDietRows = res.rows.filter(hasMeaningfulDietData);
-              writeDietCache(sheetDietRows);
-            }
-          } catch (err) {
-            if (!silent && typeof logMsg === 'function') {
-              logMsg(`Не удалось загрузить рацион из таблицы: ${err && err.message ? err.message : err}`);
-            }
-          }
-        }
-        applyDietDateState();
-      };
-
-      window.reloadDietFromSheet = loadDietFromSheet;
-
-      if (!dateInput.value.trim()) {
-        dateInput.value = formatRuDate(new Date());
-      }
-      if (nativePicker) {
-        const iso = toIsoDate(dateInput.value);
-        if (iso) nativePicker.value = iso;
-      }
-
-      if (btnPicker && nativePicker) {
-        btnPicker.addEventListener('click', () => {
-          const iso = toIsoDate(dateInput.value);
-          if (iso) nativePicker.value = iso;
-          if (typeof nativePicker.showPicker === 'function') {
-            try { nativePicker.showPicker(); return; } catch (_) {}
-          }
-          nativePicker.focus();
-          nativePicker.click();
-        });
-        nativePicker.addEventListener('change', () => {
-          const ru = fromIsoDate(nativePicker.value);
-          if (ru) {
-            dateInput.value = ru;
-            applyDietDateState();
-          }
-        });
-      }
-
-      if (btnEdit) {
-        btnEdit.addEventListener('click', () => {
-          const key = normalizeDateKey(dateInput.value);
-          const sheetRow = findSheetRowByKey(key);
-          if (!sheetRow) return;
-          editSnapshot = {
-            text: dietText ? dietText.value : '',
-            kcal: dietKcal ? dietKcal.value : '',
-            protein: dietProtein ? dietProtein.value : '',
-            fat: dietFat ? dietFat.value : '',
-            carbs: dietCarbs ? dietCarbs.value : ''
-          };
-          isEditingExistingDiet = true;
-          updateDietBanner(sheetRow);
-        });
-      }
-
-      if (btnCancel) {
-        btnCancel.addEventListener('click', () => {
-          if (editSnapshot) applyEntryToInputs(editSnapshot);
-          isEditingExistingDiet = false;
-          editSnapshot = null;
-          const key = normalizeDateKey(dateInput.value);
-          updateDietBanner(findSheetRowByKey(key));
-        });
-      }
-
-      const saveDietDraft = () => {
-        if (isEditingExistingDiet === false && findSheetRowByKey(normalizeDateKey(dateInput.value))) return;
-        const key = normalizeDateKey(dateInput.value) || 'default';
-        writeDietDraftForDate(key, {
-          text: dietText ? dietText.value : '',
-          kcal: dietKcal ? dietKcal.value.trim() : '',
-          protein: dietProtein ? dietProtein.value.trim() : '',
-          fat: dietFat ? dietFat.value.trim() : '',
-          carbs: dietCarbs ? dietCarbs.value.trim() : ''
-        });
+      const fetchDietRowsFromSheet = async (force = false) => {
+        if (dietLoadedOnce && !force) return;
+        if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
+        try {
+          const res = await callApi('getDiet', {});
+          const rows = Array.isArray(res && res.rows) ? res.rows : [];
+          dietSheetRows = rows;
+          dietLoadedOnce = true;
+          writeDietCache(rows);
+          syncDietDateState();
+        } catch (_) {}
       };
 
       const saveDietToSheet = async () => {
-        const key = normalizeDateKey(dateInput.value) || 'default';
-        const entry = {
-          text: dietText ? dietText.value : '',
-          kcal: dietKcal ? dietKcal.value.trim() : '',
-          protein: dietProtein ? dietProtein.value.trim() : '',
-          fat: dietFat ? dietFat.value.trim() : '',
-          carbs: dietCarbs ? dietCarbs.value.trim() : ''
-        };
-        writeDietDraftForDate(key, entry);
-
+        saveDietTextForDate();
         if (typeof isLoggedIn === 'function' && !isLoggedIn()) {
           if (typeof logMsg === 'function') logMsg('Рацион сохранён локально. Для отправки в таблицу выполните вход.');
           return;
@@ -9986,30 +9937,26 @@
           : String(dateInput.value || '').trim();
         const payloadRow = {
           'дата': dateStr,
-          'кКал': entry.kcal,
-          'Белки': entry.protein,
-          'Жиры': entry.fat,
-          'Углеводы': entry.carbs,
-          'Рацион': entry.text
+          'кКал': dietKcal ? dietKcal.value.trim() : '',
+          'Белки': dietProtein ? dietProtein.value.trim() : '',
+          'Жиры': dietFat ? dietFat.value.trim() : '',
+          'Углеводы': dietCarbs ? dietCarbs.value.trim() : '',
+          'Рацион': dietText ? dietText.value : ''
         };
         if (btnSaveDiet) btnSaveDiet.disabled = true;
         try {
           await callApi('saveDiet', { row: payloadRow });
-          const updatedRow = {
-            'дата': dateStr,
-            'кКал': entry.kcal,
-            'Белки': entry.protein,
-            'Жиры': entry.fat,
-            'Углеводы': entry.carbs,
-            'Рацион': entry.text
-          };
-          const idxRow = sheetDietRows.findIndex(r => normalizeDateKey(r && (r['дата'] || r.date)) === key);
-          if (idxRow >= 0) sheetDietRows[idxRow] = updatedRow;
-          else sheetDietRows.push(updatedRow);
-          writeDietCache(sheetDietRows);
-          isEditingExistingDiet = false;
-          editSnapshot = null;
-          updateDietBanner(updatedRow);
+          const key = normalizeDietKey(dateStr || dateInput.value);
+          const idx = dietSheetRows.findIndex(r => normalizeDietKey(r && (r['дата'] || r.date)) === key);
+          if (idx >= 0) {
+            dietSheetRows[idx] = Object.assign({}, dietSheetRows[idx], payloadRow);
+          } else {
+            dietSheetRows.push(payloadRow);
+          }
+          writeDietCache(dietSheetRows);
+          dietEditingKey = '';
+          dietSnapshotBeforeEdit = null;
+          syncDietDateState();
           if (typeof logMsg === 'function') logMsg(`Рацион за ${dateStr || dateInput.value} сохранён в таблицу.`);
         } catch (err) {
           if (typeof logMsg === 'function') logMsg(`Ошибка сохранения рациона: ${err && err.message ? err.message : err}`);
@@ -10018,13 +9965,68 @@
         }
       };
 
-      loadDietFromSheet(true);
+      if (btnEditDiet) {
+        btnEditDiet.addEventListener('click', () => {
+          const key = normalizeDietKey(dateInput.value);
+          if (!key) return;
+          dietEditingKey = key;
+          dietSnapshotBeforeEdit = {
+            text: dietText ? dietText.value : '',
+            kcal: dietKcal ? dietKcal.value : '',
+            protein: dietProtein ? dietProtein.value : '',
+            fat: dietFat ? dietFat.value : '',
+            carbs: dietCarbs ? dietCarbs.value : ''
+          };
+          syncDietDateState();
+          if (typeof logMsg === 'function') logMsg(`Включено редактирование рациона за ${dateInput.value}.`);
+        });
+      }
+
+      if (btnCancelEditDiet) {
+        btnCancelEditDiet.addEventListener('click', () => {
+          dietEditingKey = '';
+          if (dietSnapshotBeforeEdit) {
+            applyDietEntryToInputs(dietSnapshotBeforeEdit);
+            dietSnapshotBeforeEdit = null;
+          }
+          syncDietDateState();
+        });
+      }
+
+      syncDietDateState();
+      fetchDietRowsFromSheet(false);
+
       [dietText, dietKcal, dietProtein, dietFat, dietCarbs].forEach(el => {
-        if (el) el.addEventListener('input', saveDietDraft);
+        if (el) el.addEventListener('input', () => {
+          if (el.readOnly) return;
+          saveDietTextForDate();
+        });
       });
-      dateInput.addEventListener('input', applyDietDateState);
-      dateInput.addEventListener('change', applyDietDateState);
-      if (btnSaveDiet) btnSaveDiet.addEventListener('click', saveDietToSheet);
+      if (btnSaveDiet) {
+        btnSaveDiet.addEventListener('click', saveDietToSheet);
+      }
+      const onDietDateChanged = () => {
+        dietEditingKey = '';
+        dietSnapshotBeforeEdit = null;
+        syncDietDateState();
+        fetchDietRowsFromSheet(false);
+      };
+      dateInput.addEventListener('input', onDietDateChanged);
+      dateInput.addEventListener('change', onDietDateChanged);
+      if (nativePicker) {
+        nativePicker.addEventListener('change', () => {
+          const ru = fromIsoDate(nativePicker.value);
+          if (ru) {
+            dateInput.value = ru;
+            onDietDateChanged();
+          }
+        });
+      }
+
+      const tabAnalyticsBtn = document.querySelector('[data-tab="analytics"]');
+      if (tabAnalyticsBtn) {
+        tabAnalyticsBtn.addEventListener('click', () => fetchDietRowsFromSheet(false));
+      }
     })();
 
     function activateTab(tabName, options = {}) {
@@ -10063,9 +10065,6 @@
       }
       if (tab === 'day-report') {
         if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
-      }
-      if (tab === 'analytics') {
-        if (typeof window.reloadDietFromSheet === 'function') window.reloadDietFromSheet(true);
       }
     }
 
