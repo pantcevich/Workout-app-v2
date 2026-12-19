@@ -3149,37 +3149,6 @@
       color: var(--accent);
     }
 
-  
-    .day-report-config-section {
-      margin-top: 10px;
-    }
-    .day-report-config-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 280px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .day-report-config-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: rgba(30, 41, 59, 0.45);
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .day-report-config-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
   </style>
 <script>
 (function() {
@@ -3716,7 +3685,7 @@
           <div class="section-header-row" style="gap: 8px; flex-wrap: wrap;">
             <h2>отчет дня</h2>
             <div class="day-report-header-actions">
-              <button id="btnOpenDayReportConfig" type="button" class="secondary small">настроить отчет</button>
+              <button id="btnOpenDayReportConfigModal" type="button" class="secondary small">настроить отчет</button>
               <button id="btnCopyDayReport" type="button" class="secondary small">копировать отчет</button>
               <button
                 id="btnShareDayReport"
@@ -4174,37 +4143,7 @@
 
               <div class="split-action-group">
                 <button id="btnConfigureSplitBottom" type="button" class="primary">Настроить сплит</button>
-                <button id="btnSplitHelp" type="button" class="help-btn" title="Подсказка по сплиту" ar
-
-  <!-- Модальное окно: настройка отчета дня -->
-  <div id="dayReportConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dayReportConfigModalTitle">
-    <div class="modal-window" style="max-width: 480px;">
-      <div class="modal-header">
-        <h3 id="dayReportConfigModalTitle">Настройка отчета дня</h3>
-        <button id="btnCloseDayReportConfigModal" type="button" class="small" data-close-modal="dayReportConfigModal">Закрыть</button>
-      </div>
-      <div class="meta-line" style="margin-bottom: 10px;">Выберите разделы и замеры, которые должны входить в отчет.</div>
-      <div class="day-report-config-section">
-        <div class="day-report-group-title">Разделы</div>
-        <label class="day-report-config-row">
-          <span>Тренировки</span>
-          <input id="dayReportCfgIncludeWorkout" type="checkbox" />
-        </label>
-      </div>
-      <div class="day-report-config-section">
-        <div class="day-report-group-title">Замеры</div>
-        <div id="dayReportCfgMeasList" class="day-report-config-list"></div>
-      </div>
-      <div class="row" style="gap: 8px; margin-top: 12px; justify-content: space-between; flex-wrap: wrap;">
-        <div class="row" style="gap: 6px;">
-          <button id="btnDayReportCfgAll" type="button" class="small secondary">Все</button>
-          <button id="btnDayReportCfgClear" type="button" class="small secondary">Очистить</button>
-        </div>
-        <button id="btnSaveDayReportConfig" type="button" class="small primary">Сохранить</button>
-      </div>
-    </div>
-  </div>
-ia-label="Подсказка по сплиту">?</button>
+                <button id="btnSplitHelp" type="button" class="help-btn" title="Подсказка по сплиту" aria-label="Подсказка по сплиту">?</button>
               </div>
             </div>
           </div>
@@ -4220,6 +4159,41 @@ ia-label="Подсказка по сплиту">?</button>
         <button id="btnCloseBodyFatInfoModal" type="button" class="small" data-close-modal="bodyFatInfoModal">Закрыть</button>
       </div>
       <div id="bodyFatInfoModalBody" class="meas-info-text"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: настройка состава отчета дня -->
+  <div id="dayReportConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dayReportConfigModalTitle">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="dayReportConfigModalTitle">Настройка отчета дня</h3>
+        <button id="btnCloseDayReportConfigModal" type="button" class="small" data-close-modal="dayReportConfigModal">Закрыть</button>
+      </div>
+      <p class="meta-line" style="margin-top: 0;">Выберите разделы и конкретные замеры, которые должны входить в отчет дня.</p>
+      <div class="user-data-list" style="margin-bottom: 12px;">
+        <label class="user-data-row">
+          <span class="user-data-label">Тренировки</span>
+          <input id="cfgDayReportWorkouts" type="checkbox" />
+        </label>
+        <label class="user-data-row">
+          <span class="user-data-label">Замеры</span>
+          <input id="cfgDayReportMeasurements" type="checkbox" />
+        </label>
+      </div>
+      <div id="dayReportMeasListWrap">
+        <div class="user-data-col-header" style="margin-bottom: 8px;">
+          <div class="meta-line" style="margin: 0;">Показатели замеров</div>
+          <div class="col-hint">в отчете</div>
+        </div>
+        <div id="dayReportMeasCheckboxesList" class="user-data-list" style="max-height: 42vh; overflow-y: auto; padding-right: 4px; margin-bottom: 14px;"></div>
+      </div>
+      <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div class="row" style="gap: 8px;">
+          <button id="btnDayReportSelectAllMeas" type="button" class="secondary small">Все замеры</button>
+          <button id="btnDayReportClearMeas" type="button" class="secondary small">Очистить</button>
+        </div>
+        <button id="btnSaveDayReportConfig" type="button" class="primary small">Сохранить</button>
+      </div>
     </div>
   </div>
 
@@ -4589,7 +4563,8 @@ ia-label="Подсказка по сплиту">?</button>
       measurementVisibleFields: 'workout_pwa_meas_visible_fields_v2_159',
       measurementChartSeries: 'workout_pwa_meas_chart_series_v2_164',
       measurementCustomCharts: 'workout_pwa_meas_custom_charts_v2_168',
-      userDataVisibility: 'workout_pwa_user_data_visibility_v2_150'
+      userDataVisibility: 'workout_pwa_user_data_visibility_v2_150',
+      dayReportConfig: 'workout_pwa_day_report_config_v2_186'
     };
 
     const state = {
@@ -6566,6 +6541,7 @@ ia-label="Подсказка по сплиту">?</button>
         renderAnalytics(res);
         applyCompletedDateLockState();
         logMsg('Аналитика обновлена.');
+        if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
       } catch (err) {
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         const cached = localStorage.getItem(STORAGE_KEYS.analytics);
@@ -9154,12 +9130,13 @@ ia-label="Подсказка по сплиту">?</button>
     function renderDayReportForSelectedDate() {
       const box = document.getElementById('dayReportSummaryBox');
       if (!box) return;
+
       const data = collectDayReportData();
       const esc = (s) => (typeof escapeHtml === 'function' ? escapeHtml(String(s)) : String(s));
 
       let htmlOut = '';
 
-      if (data.includeWorkout) {
+      if (data.includeWorkouts) {
         const workoutTitleSuffix = data.splitShortLabel ? ` ${esc(data.splitShortLabel)}` : '';
         htmlOut += '<div>';
         htmlOut += `<div class="day-report-group-title">Тренировка${workoutTitleSuffix}</div>`;
@@ -9191,288 +9168,86 @@ ia-label="Подсказка по сплиту">?</button>
       }
 
       if (!htmlOut) {
-        htmlOut = '<div class="meta-line">Все разделы отключены в настройках отчета.</div>';
+        htmlOut = '<div class="meta-line">Все разделы отчета отключены. Нажмите «настроить отчет».</div>';
       }
 
       box.innerHTML = htmlOut;
     }
-    function getDefaultDayReportConfig() {
-      return {
-        includeWorkout: true,
-        measurements: DAY_REPORT_MEAS_FIELDS.map(f => f.key)
-      };
-    }
-
-    function getDayReportConfig() {
-      const def = getDefaultDayReportConfig();
-      try {
-        const raw = localStorage.getItem(DAY_REPORT_CONFIG_STORAGE_KEY);
-        if (!raw) return def;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return def;
-        const includeWorkout = parsed.includeWorkout !== undefined ? Boolean(parsed.includeWorkout) : true;
-        const validKeys = new Set(DAY_REPORT_MEAS_FIELDS.map(f => f.key));
-        const measurements = Array.isArray(parsed.measurements)
-          ? parsed.measurements.filter(k => validKeys.has(k))
-          : def.measurements;
-        return { includeWorkout, measurements };
-      } catch (_) {
-        return def;
-      }
-    }
-
-    function saveDayReportConfig(cfg) {
-      try {
-        localStorage.setItem(DAY_REPORT_CONFIG_STORAGE_KEY, JSON.stringify({
-          includeWorkout: Boolean(cfg && cfg.includeWorkout),
-          measurements: Array.isArray(cfg && cfg.measurements) ? cfg.measurements : []
-        }));
-      } catch (_) {}
-    }
-
-    function openModalSafe(id) {
-      if (typeof openModal === 'function') {
-        openModal(id);
-        return;
-      }
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
-    }
-
-    function closeModalSafe(id) {
-      if (typeof closeModal === 'function') {
-        closeModal(id);
-        return;
-      }
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    function renderDayReportConfigModalList() {
-      const listEl = document.getElementById('dayReportCfgMeasList');
-      const chkWorkout = document.getElementById('dayReportCfgIncludeWorkout');
-      if (!listEl) return;
-      const cfg = getDayReportConfig();
-      const selectedSet = new Set(cfg.measurements);
-      if (chkWorkout) chkWorkout.checked = cfg.includeWorkout;
-
-      listEl.innerHTML = DAY_REPORT_MEAS_FIELDS.map(f => {
-        const checked = selectedSet.has(f.key) ? ' checked' : '';
-        const escLabel = (typeof escapeHtml === 'function') ? escapeHtml(f.label) : f.label;
-        const escUnit = (typeof escapeHtml === 'function') ? escapeHtml(f.unit) : f.unit;
-        return `<label class="day-report-config-row"><span>${escLabel} <span class="meta-line">(${escUnit})</span></span><input type="checkbox" data-day-report-meas-key="${escapeHtml(f.key)}"${checked} /></label>`;
-      }).join('');
-    }
 
     (function initDayReportConfigModal() {
-      const btnOpen = document.getElementById('btnOpenDayReportConfig');
+      const btnOpen = document.getElementById('btnOpenDayReportConfigModal');
+      const modal = document.getElementById('dayReportConfigModal');
+      const btnClose = document.getElementById('btnCloseDayReportConfigModal');
       const btnSave = document.getElementById('btnSaveDayReportConfig');
-      const btnAll = document.getElementById('btnDayReportCfgAll');
-      const btnClear = document.getElementById('btnDayReportCfgClear');
-      const modalEl = document.getElementById('dayReportConfigModal');
+      const btnAll = document.getElementById('btnDayReportSelectAllMeas');
+      const btnClear = document.getElementById('btnDayReportClearMeas');
+      const chkWorkouts = document.getElementById('cfgDayReportWorkouts');
+      const chkMeas = document.getElementById('cfgDayReportMeasurements');
+      const measWrap = document.getElementById('dayReportMeasListWrap');
+      const listEl = document.getElementById('dayReportMeasCheckboxesList');
+      if (!modal || !listEl) return;
 
-      if (btnOpen) {
-        btnOpen.addEventListener('click', () => {
-          renderDayReportConfigModalList();
-          openModalSafe('dayReportConfigModal');
-        });
-      }
+      const syncMeasWrap = () => {
+        if (!measWrap || !chkMeas) return;
+        measWrap.classList.toggle('hidden', !chkMeas.checked);
+      };
+
+      const renderCheckboxes = (cfg) => {
+        const selected = new Set(cfg.measurementKeys || []);
+        listEl.innerHTML = DAY_REPORT_MEAS_FIELDS.map(f => {
+          const checked = selected.has(f.key) ? 'checked' : '';
+          const escLabel = typeof escapeHtml === 'function' ? escapeHtml(`${f.label} (${f.unit})`) : `${f.label} (${f.unit})`;
+          return `<label class="user-data-row"><span class="user-data-label">${escLabel}</span><input type="checkbox" data-day-report-meas-key="${f.key}" ${checked} /></label>`;
+        }).join('');
+      };
+
+      const openModal = () => {
+        const cfg = getDayReportConfig();
+        if (chkWorkouts) chkWorkouts.checked = cfg.includeWorkouts;
+        if (chkMeas) chkMeas.checked = cfg.includeMeasurements;
+        renderCheckboxes(cfg);
+        syncMeasWrap();
+        modal.classList.remove('hidden');
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+      };
+
+      if (btnOpen) btnOpen.addEventListener('click', openModal);
+      if (btnClose) btnClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      if (chkMeas) chkMeas.addEventListener('change', syncMeasWrap);
+
       if (btnAll) {
         btnAll.addEventListener('click', () => {
-          document.querySelectorAll('#dayReportCfgMeasList input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+          listEl.querySelectorAll('input[data-day-report-meas-key]').forEach(cb => { cb.checked = true; });
         });
       }
       if (btnClear) {
         btnClear.addEventListener('click', () => {
-          document.querySelectorAll('#dayReportCfgMeasList input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+          listEl.querySelectorAll('input[data-day-report-meas-key]').forEach(cb => { cb.checked = false; });
         });
       }
       if (btnSave) {
         btnSave.addEventListener('click', () => {
-          const chkWorkout = document.getElementById('dayReportCfgIncludeWorkout');
-          const selectedMeas = Array.from(document.querySelectorAll('#dayReportCfgMeasList input[type="checkbox"]:checked'))
+          const keys = Array.from(listEl.querySelectorAll('input[data-day-report-meas-key]:checked'))
             .map(cb => cb.getAttribute('data-day-report-meas-key'))
             .filter(Boolean);
-          saveDayReportConfig({
-            includeWorkout: chkWorkout ? chkWorkout.checked : true,
-            measurements: selectedMeas
-          });
-          closeModalSafe('dayReportConfigModal');
-          if (typeof renderDayReportForSelectedDate === 'function') renderDayReportForSelectedDate();
+          const nextCfg = {
+            includeWorkouts: chkWorkouts ? chkWorkouts.checked : true,
+            includeMeasurements: chkMeas ? chkMeas.checked : true,
+            measurementKeys: keys
+          };
+          saveDayReportConfig(nextCfg);
+          closeModal();
+          renderDayReportForSelectedDate();
           if (typeof logMsg === 'function') logMsg('Настройки отчета дня сохранены.');
         });
       }
-      if (modalEl) {
-        modalEl.addEventListener('click', (e) => {
-          if (e.target === modalEl) closeModalSafe('dayReportConfigModal');
-        });
-      }
     })();
-
-    function collectDayReportData() {
-      const dateInput = document.getElementById('dayReportDate');
-      const rawDate = dateInput ? String(dateInput.value || '').trim() : '';
-      const targetKey = normalizeDayReportDateKey(rawDate);
-      const payload = getDayReportAnalyticsPayload();
-      const workoutItems = [];
-
-      if (payload && Array.isArray(payload.exercises) && targetKey) {
-        payload.exercises.forEach((ex, exIdx) => {
-          const splitName = String((ex && ex.split) || '').trim();
-          const exName = String((ex && ex.exercise) || '').trim() || `Упражнение ${exIdx + 1}`;
-          const pts = (typeof buildTrajectoryPoints === 'function') ? buildTrajectoryPoints(ex.points) : [];
-          pts.forEach(pt => {
-            if (!pt || !pt.hasFact) return;
-            const factKey = normalizeDayReportDateKey(pt.factDate || pt.date || '');
-            if (factKey !== targetKey) return;
-            const factText = (typeof fmtJournalFactCell === 'function')
-              ? fmtJournalFactCell(pt)
-              : [pt.factWeight, pt.factReps].filter(Boolean).join(' × ');
-            workoutItems.push({
-              split: splitName,
-              exercise: exName,
-              factText: factText || 'выполнено'
-            });
-          });
-        });
-      }
-
-      const measRows = getDayReportMeasurementsRows();
-      let measRow = null;
-      if (targetKey && Array.isArray(measRows)) {
-        if (typeof findMeasurementRowByDateKey === 'function') {
-          measRow = findMeasurementRowByDateKey(targetKey);
-        }
-        if (!measRow) {
-          measRow = measRows.find(r => normalizeDayReportDateKey(r && r['дата']) === targetKey) || null;
-        }
-      }
-
-      const measFields = [
-        { key: 'вес', label: 'Вес', unit: 'кг' },
-        { key: 'примерный процент жира', label: '% жира', unit: '%' },
-        { key: 'Рост', label: 'Рост', unit: 'см' },
-        { key: 'обхват талии по пупку', label: 'Талия', unit: 'см' },
-        { key: 'обхват груди', label: 'Грудь', unit: 'см' },
-        { key: 'обхват таза', label: 'Таз', unit: 'см' },
-        { key: 'обхват бедра', label: 'Бедро', unit: 'см' },
-        { key: 'обхват плеча (бицепс)', label: 'Плечо (бицепс)', unit: 'см' },
-        { key: 'обхват шеи', label: 'Шея', unit: 'см' },
-        { key: 'складка на животе', label: 'Складка живот', unit: 'мм' },
-        { key: 'складка на подвздошной', label: 'Складка подвздошная', unit: 'мм' },
-        { key: 'складка на груди', label: 'Складка грудь', unit: 'мм' },
-        { key: 'складка на бедре', label: 'Складка бедро', unit: 'мм' },
-        { key: 'складка на трицепсе', label: 'Складка трицепс', unit: 'мм' }
-      ];
-
-      const measEntries = [];
-      if (measRow && typeof measRow === 'object') {
-        const lowerMap = {};
-        Object.keys(measRow).forEach(k => {
-          lowerMap[String(k || '').trim().toLowerCase()] = measRow[k];
-        });
-        measFields.forEach(f => {
-          const rawVal = measRow[f.key] !== undefined ? measRow[f.key] : lowerMap[f.key.toLowerCase()];
-          const txt = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
-          if (txt !== '' && txt !== '—') {
-            measEntries.push({ label: f.label, val: `${txt} ${f.unit}`.trim() });
-          }
-        });
-      }
-
-      const splitNames = Array.from(new Set(
-        workoutItems.map(w => String(w.split || '').trim()).filter(Boolean)
-      ));
-      const splitShortLabel = splitNames
-        .map(s => s.replace(/^тренировка\s*[«"']?\s*/i, '').replace(/[»"']$/g, '').trim() || s)
-        .join(', ');
-
-      const cfg = getDayReportConfig();
-      const allowedMeas = new Set(cfg.measurements);
-      const filteredWorkouts = cfg.includeWorkout ? workoutItems : [];
-      const filteredMeas = measEntries.filter(m => allowedMeas.has(m.key));
-      const filteredSplitNames = Array.from(new Set(
-        filteredWorkouts.map(w => String(w.split || '').trim()).filter(Boolean)
-      ));
-      const filteredSplitShortLabel = filteredSplitNames
-        .map(s => s.replace(/^тренировка\s*[«"']?\s*/i, '').replace(/[»"']$/g, '').trim() || s)
-        .join(', ');
-
-      return {
-        rawDate,
-        includeWorkout: cfg.includeWorkout,
-        includeMeasurements: cfg.measurements.length > 0,
-        splitShortLabel: filteredSplitShortLabel,
-        workoutItems: filteredWorkouts,
-        measEntries: filteredMeas
-      };
-    }
-
-    function buildDayReportText() {
-      const data = collectDayReportData();
-      const lines = [];
-      lines.push(`Отчет дня${data.rawDate ? ` — ${data.rawDate}` : ''}`);
-
-      if (data.includeWorkout) {
-        const workoutHeader = data.splitShortLabel ? `Тренировка ${data.splitShortLabel}` : 'Тренировка';
-        lines.push('');
-        lines.push(workoutHeader);
-        if (data.workoutItems.length) {
-          data.workoutItems.forEach(w => {
-            const singleLineFact = String(w.factText || 'выполнено')
-              .replace(/<br\s*\/?>/gi, ' ')
-              .replace(/\r?\n+/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim();
-            lines.push(`• ${w.exercise}: ${singleLineFact}`);
-          });
-        } else {
-          lines.push('— нет выполненных тренировок');
-        }
-      }
-
-      if (data.includeMeasurements) {
-        lines.push('');
-        lines.push('Замеры');
-        if (data.measEntries.length) {
-          data.measEntries.forEach(m => {
-            lines.push(`• ${m.label}: ${m.val}`);
-          });
-        } else {
-          lines.push('— нет замеров');
-        }
-      }
-
-      if (!data.includeWorkout && !data.includeMeasurements) {
-        lines.push('');
-        lines.push('— все разделы отключены в настройках отчета');
-      }
-
-      return lines.join('\n');
-    }
-
-    async function copyTextWithFallback(text) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch (_) {}
-      }
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return Boolean(ok);
-      } catch (_) {
-        return false;
-      }
-    }
 
     (function initDayReportShareActions() {
       const btnCopy = document.getElementById('btnCopyDayReport');
