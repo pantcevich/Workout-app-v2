@@ -4112,17 +4112,17 @@
   </div>
 
   <!-- Модальное окно: настройка параметров графика замеров -->
-  <div id="measChartConfigModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measChartConfigModalTitle">
+  <div id="measChartSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measChartSettingsModalTitle">
     <div class="modal-window" style="max-width: 460px; max-height: 86vh; display: flex; flex-direction: column;">
-      <div class="modal-header">
-        <h3 id="measChartConfigModalTitle">Настройка графика</h3>
-        <button id="btnCloseMeasChartConfigModal" type="button" class="small" data-close-modal="measChartConfigModal">Закрыть</button>
+      <div class="modal-header" style="flex: 0 0 auto;">
+        <h3 id="measChartSettingsModalTitle">Настройка графика</h3>
+        <button id="btnCloseMeasChartSettingsModal" type="button" class="small" data-close-modal="measChartSettingsModal">Закрыть</button>
       </div>
-      <p class="meta-line" style="margin-top: 0;">Выберите параметры из замеров, которые нужно отображать на графике.</p>
-      <div id="measChartConfigList" style="display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding-right: 4px; margin-bottom: 12px; flex: 1 1 auto;"></div>
-      <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        <button id="btnMeasChartConfigSelectAll" type="button" class="secondary small">Выбрать все</button>
-        <button id="btnMeasChartConfigSave" type="button" class="primary small">Готово</button>
+      <p class="meta-line" style="margin-top: 0; flex: 0 0 auto;">Отметьте параметры из замеров, которые нужно отображать на графике.</p>
+      <div id="measChartSettingsList" class="user-data-list" style="flex: 1 1 auto; overflow-y: auto; padding-right: 4px; margin-bottom: 14px;"></div>
+      <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap; flex: 0 0 auto;">
+        <button id="btnMeasChartSelectAll" type="button" class="secondary small">Все</button>
+        <button id="btnMeasChartSave" type="button" class="primary small">Готово</button>
       </div>
     </div>
   </div>
@@ -7809,143 +7809,160 @@
       });
     }
 
-
+    (function bindMeasurementChartPopoverDismiss() {
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.meas-chart-cfg-popover') || e.target.closest('.meas-chart-cfg-btn')) return;
+        closeAllMeasurementChartPopovers(-1);
+      });
+    })();
 
     
-    let activeMeasChartConfigInst = null;
+    let activeMeasChartModalInst = null;
 
-    function openMeasurementChartConfigModal(inst) {
+    function openMeasurementChartSettingsModal(inst) {
       if (!inst) return;
-      activeMeasChartConfigInst = inst;
-      const titleEl = document.getElementById('measChartConfigModalTitle');
-      if (titleEl) titleEl.textContent = `Настройка: ${inst.title || 'График'}`;
+      activeMeasChartModalInst = inst;
+      const titleEl = document.getElementById('measChartSettingsModalTitle');
+      if (titleEl) titleEl.textContent = inst.title ? `Настройка: ${inst.title}` : 'Настройка графика';
 
-      const listEl = document.getElementById('measChartConfigList');
+      const listEl = document.getElementById('measChartSettingsList');
       if (!listEl) return;
       listEl.innerHTML = '';
 
-      const seriesByKey = new Map();
+      const byKey = new Map();
       (inst.allSeries || []).forEach(s => {
-        seriesByKey.set(s.key || s.label, s);
+        const k = s.key || s.label;
+        byKey.set(k, s);
       });
 
       const rows = inst.catalogRows || [];
-      const allParams = ALL_MEASUREMENT_PARAM_CATALOG.filter(catItem => {
-        if (seriesByKey.has(catItem.key)) return true;
-        return rows.some(r => {
-          const v = catItem.extractor(r);
-          return v !== null && Number.isFinite(v);
-        });
-      });
+      ALL_MEASUREMENT_PARAM_CATALOG.forEach(cat => {
+        const existing = byKey.get(cat.key);
+        const hasData = existing
+          ? (existing.values || []).some(v => v !== null && Number.isFinite(v))
+          : rows.some(r => {
+              const v = cat.extractor(r);
+              return v !== null && Number.isFinite(v);
+            });
+        if (!hasData) return;
 
-      allParams.forEach(catItem => {
-        const existing = seriesByKey.get(catItem.key);
-        const labelText = existing ? existing.label : catItem.label;
-        const color = existing ? existing.color : catItem.color;
-        const unit = existing ? existing.unit : catItem.unit;
+        const labelText = existing ? existing.label : cat.label;
+        const unitText = existing ? (existing.unit || cat.unit) : cat.unit;
+        const colorVal = existing ? existing.color : cat.color;
 
-        const row = document.createElement('label');
-        row.className = 'meas-chart-cfg-item';
-        row.style.padding = '7px 10px';
-        row.style.borderRadius = '8px';
-        row.style.border = '1px solid rgba(148, 163, 184, 0.2)';
-        row.style.background = 'rgba(15, 23, 42, 0.45)';
+        const row = document.createElement('div');
+        row.className = 'user-data-row';
 
-        const left = document.createElement('span');
-        left.style.display = 'flex';
-        left.style.alignItems = 'center';
-        left.style.gap = '8px';
-        left.style.minWidth = '0';
+        const box = document.createElement('div');
+        box.className = 'profile-age-value';
+        box.style.height = '42px';
+        box.style.minHeight = '42px';
+        box.style.maxHeight = '42px';
+        box.style.justifyContent = 'flex-start';
+        box.style.gap = '8px';
 
         const dot = document.createElement('span');
         dot.className = 'meas-series-dot';
         dot.style.flex = '0 0 auto';
-        dot.style.background = color;
+        dot.style.background = colorVal;
 
         const txt = document.createElement('span');
-        txt.textContent = `${labelText} (${unit})`;
-        txt.style.whiteSpace = 'nowrap';
+        txt.textContent = unitText ? `${labelText} (${unitText})` : labelText;
         txt.style.overflow = 'hidden';
         txt.style.textOverflow = 'ellipsis';
+        txt.style.whiteSpace = 'nowrap';
 
-        left.appendChild(dot);
-        left.appendChild(txt);
+        box.appendChild(dot);
+        box.appendChild(txt);
+
+        const toggleLbl = document.createElement('label');
+        toggleLbl.className = 'user-data-toggle';
+        toggleLbl.title = 'Показывать на графике';
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
-        cb.dataset.paramKey = catItem.key;
-        cb.checked = Boolean(existing) && isMeasurementSeriesVisible(inst.id, existing.label);
+        cb.dataset.paramKey = cat.key;
+        cb.dataset.paramLabel = labelText;
+        cb.checked = existing ? isMeasurementSeriesVisible(inst.id, existing.label) : false;
 
-        row.appendChild(left);
-        row.appendChild(cb);
+        toggleLbl.appendChild(cb);
+        row.appendChild(box);
+        row.appendChild(toggleLbl);
         listEl.appendChild(row);
       });
 
-      if (typeof openModal === 'function') openModal('measChartConfigModal');
+      if (typeof openModal === 'function') openModal('measChartSettingsModal');
     }
 
-    (function initMeasChartConfigModal() {
-      const btnAll = document.getElementById('btnMeasChartConfigSelectAll');
+    (function initMeasChartSettingsModal() {
+      const btnAll = document.getElementById('btnMeasChartSelectAll');
       if (btnAll) {
         btnAll.addEventListener('click', () => {
-          document.querySelectorAll('#measChartConfigList input[type="checkbox"]').forEach(cb => {
+          document.querySelectorAll('#measChartSettingsList input[type="checkbox"]').forEach(cb => {
             cb.checked = true;
           });
         });
       }
-      const btnSave = document.getElementById('btnMeasChartConfigSave');
+
+      const btnSave = document.getElementById('btnMeasChartSave');
       if (btnSave) {
         btnSave.addEventListener('click', () => {
-          const inst = activeMeasChartConfigInst;
-          if (!inst) return;
-          const checkboxes = Array.from(document.querySelectorAll('#measChartConfigList input[type="checkbox"]'));
-          const checkedKeys = checkboxes.filter(cb => cb.checked).map(cb => cb.dataset.paramKey);
-          if (!checkedKeys.length) {
-            if (checkboxes[0]) checkboxes[0].checked = true;
+          const inst = activeMeasChartModalInst;
+          if (!inst) {
+            if (typeof closeModal === 'function') closeModal('measChartSettingsModal');
+            return;
+          }
+          const cbs = Array.from(document.querySelectorAll('#measChartSettingsList input[type="checkbox"]'));
+          const checkedCbs = cbs.filter(cb => cb.checked);
+          if (checkedCbs.length === 0) {
+            if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для графика.');
             return;
           }
 
-          const existingByKey = new Map();
-          (inst.allSeries || []).forEach(s => existingByKey.set(s.key || s.label, s));
-
-          const nextAllSeries = [];
-          const extraKeys = [];
-          const defaultKeys = new Set(
-            (inst.allSeries || [])
-              .filter(s => {
-                const extraMap = getMeasurementChartExtraSeriesState();
-                const savedExtra = Array.isArray(extraMap[inst.id]) ? extraMap[inst.id] : [];
-                return !savedExtra.includes(s.key || s.label);
-              })
-              .map(s => s.key || s.label)
-          );
-
-          checkedKeys.forEach(k => {
-            let s = existingByKey.get(k);
-            if (!s) {
-              const catItem = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
-              if (catItem) s = buildSeriesFromCatalogItem(inst.catalogRows || [], catItem);
-            }
-            if (s) {
-              nextAllSeries.push(s);
-              setMeasurementSeriesVisible(inst.id, s.label, true);
-              if (!defaultKeys.has(s.key || s.label)) extraKeys.push(s.key || s.label);
-            }
-          });
-
+          const byKey = new Map();
           (inst.allSeries || []).forEach(s => {
             const k = s.key || s.label;
-            if (!checkedKeys.includes(k)) {
-              setMeasurementSeriesVisible(inst.id, s.label, false);
-              nextAllSeries.push(s);
+            byKey.set(k, s);
+          });
+
+          const extraKeys = [];
+          const nextAll = (inst.allSeries || []).slice();
+
+          checkedCbs.forEach(cb => {
+            const k = cb.dataset.paramKey;
+            if (!byKey.has(k)) {
+              const catItem = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
+              if (catItem) {
+                const built = buildSeriesFromCatalogItem(inst.catalogRows || [], catItem);
+                if (built) {
+                  byKey.set(k, built);
+                  nextAll.push(built);
+                }
+              }
+            }
+            const defSeries = (inst.allSeries || []).some(s => (s.key || s.label) === k);
+            if (!defSeries && byKey.has(k)) {
+              extraKeys.push(k);
             }
           });
 
-          setMeasurementChartExtraSeries(inst.id, extraKeys);
-          inst.allSeries = nextAllSeries;
-          inst.series = nextAllSeries.filter(item => isMeasurementSeriesVisible(inst.id, item.label));
+          // Preserve extra keys that were already added earlier
+          const prevExtraMap = getMeasurementChartExtraSeriesState();
+          const prevExtra = Array.isArray(prevExtraMap[inst.id]) ? prevExtraMap[inst.id] : [];
+          const mergedExtra = Array.from(new Set(prevExtra.concat(extraKeys)));
+          setMeasurementChartExtraSeries(inst.id, mergedExtra);
+
+          const checkedKeys = new Set(checkedCbs.map(cb => cb.dataset.paramKey));
+          nextAll.forEach(s => {
+            const k = s.key || s.label;
+            setMeasurementSeriesVisible(inst.id, s.label, checkedKeys.has(k));
+          });
+
+          inst.allSeries = nextAll;
+          inst.series = nextAll.filter(s => checkedKeys.has(s.key || s.label));
           updateMeasurementChartSelection(inst, inst.activeIndex);
-          if (typeof closeModal === 'function') closeModal('measChartConfigModal');
+
+          if (typeof closeModal === 'function') closeModal('measChartSettingsModal');
         });
       }
     })();
@@ -8038,9 +8055,9 @@
         if (cfgBtn) {
           cfgBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            openMeasurementChartConfigModal(inst);
+            openMeasurementChartSettingsModal(inst);
           });
-        });
+        };
         }
 
         updateMeasurementChartSelection(inst, inst.activeIndex);
