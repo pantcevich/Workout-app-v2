@@ -3546,8 +3546,6 @@
           </div>
             </div>
 
-            <div id="measBodyFatIncompleteWarning" class="meta-line hidden" style="margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fcd34d; font-size: 0.82rem; line-height: 1.35;"></div>
-
             <div class="row" style="margin-top: 12px;">
               <button id="btnSaveMeasurement" type="button" class="primary">Сохранить замер</button>
               <button id="btnClearMeasurementForm" type="button" class="small">Очистить</button>
@@ -9263,57 +9261,11 @@
       applyMeasurementVisibleFields();
     })();
 
-      
-    function updateBodyFatIncompleteWarning() {
-      const warnEl = document.getElementById('measBodyFatIncompleteWarning');
-      if (!warnEl) return;
-      const numVal = (id) => {
-        const el = document.getElementById(id);
-        if (!el) return null;
-        const raw = String(el.value ?? '').trim().replace(',', '.');
-        if (raw === '') return null;
-        const n = Number(raw);
-        return Number.isFinite(n) ? n : null;
-      };
-      const checks = [
-        { label: 'рост', ok: (numVal('measHeight') ?? 0) > 0 },
-        { label: 'вес', ok: (numVal('measWeight') ?? 0) > 0 },
-        { label: 'талия', ok: (numVal('measWaist') ?? 0) > 0 },
-        { label: 'таз', ok: (numVal('measHips') ?? 0) > 0 },
-        { label: 'шея', ok: (numVal('measNeck') ?? 0) > 0 },
-        { label: 'складка на животе', ok: (numVal('measFoldAbdomen') ?? 0) > 0 },
-        { label: 'складка на груди', ok: (numVal('measFoldChest') ?? 0) > 0 },
-        { label: 'складка на бедре', ok: (numVal('measFoldThigh') ?? 0) > 0 }
-      ];
-      const missing = checks.filter(c => !c.ok).map(c => c.label);
-      if (!missing.length) {
-        warnEl.classList.add('hidden');
-        warnEl.textContent = '';
-        return;
-      }
-      warnEl.classList.remove('hidden');
-      warnEl.textContent =
-        'Неполные данные (не заполнены или ≤ 0: ' + missing.join(', ') + '). ' +
-        'Расчёт % жира будет менее точным: зависимые формулы отключаются, веса перенормируются, поэтому итоговая цифра может заметно сдвигаться.';
-    }
-
       window.addEventListener('DOMContentLoaded', () => {
         restoreCachedProfileOnInit();
         restoreCachedMeasurementsOnInit();
         restoreMeasurementDraftFromStorage();
         if (typeof applyMeasurementVisibleFields === 'function') applyMeasurementVisibleFields();
-        if (typeof updateBodyFatIncompleteWarning === 'function') updateBodyFatIncompleteWarning();
-      document.addEventListener('input', (e) => {
-        if (e.target && e.target.closest && e.target.closest('#measSubtabNew')) {
-          if (typeof updateBodyFatIncompleteWarning === 'function') updateBodyFatIncompleteWarning();
-        }
-      });
-      document.addEventListener('change', (e) => {
-        if (e.target && e.target.closest && e.target.closest('#measSubtabNew')) {
-          if (typeof updateBodyFatIncompleteWarning === 'function') updateBodyFatIncompleteWarning();
-        }
-      });
-
         restoreUniversalDraftFromStorage();
         if (typeof applyMeasurementDateState === 'function') {
           applyMeasurementDateState({ populate: false });
@@ -9718,20 +9670,22 @@
     let sheetBodyFatPercentValue = null;
     let measurementEditUnlockedDateKey = '';
 
-    const BODY_FAT_EXPLANATION_TEXT = 'Ориентировочный % жира (округление до 0,1%) по данным листа «замеры» с учётом пола и даты рождения из листа «Пользователь».
-
-''Доступные составляющие (без подстановки средних значений по популяции):
-''• Калиперометрия по 3 складкам → плотность → Siri и Brozek (М: живот, грудь, бедро; Ж: трицепс, подвздошная, бедро).
-''• YMCA по талии и весу (с поправкой на пол).
-''• Отношение роста к талии (с поправкой на пол).
-''• Метод окружностей ВМС США (М: талия, шея, рост; Ж: талия, таз, шея, рост).
-''• ИМТ и возраст по мотивам Дёренберга (с поправкой на пол).
-''• Отношение таза к росту в степени 1,5.
-
-''Веса перенормируются только по доступным компонентам с коэффициентами k_складки и k_имт (при отсутствии данных — 0).
-
-''⚠️ Предупреждение о неполных данных:
-''При меньшем числе замеров, чем по умолчанию, точность ниже. Пустые поля, 0 и некорректные значения (в т.ч. неположительные аргументы логарифма) отключают зависимую формулу, а не считаются как 0 мм. Из-за перенормировки весов итоговая цифра может заметно сдвигаться (иногда на несколько процентных пунктов) и отражает скорее динамику, чем лабораторную точность.';
+    const BODY_FAT_EXPLANATION_TEXT = [
+        'Ориентировочный % жира (округление до 0,1%) с учётом пола и даты рождения из листа «Пользователь».',
+        '',
+        'В расчёт входят доступные компоненты (без подстановки средних значений по популяции):',
+        '• Калиперометрия по 3 складкам → плотность → Siri и Brozek (М: живот, грудь, бедро; Ж: трицепс, подвздошная, бедро).',
+        '• YMCA по талии и весу (с поправкой на пол).',
+        '• Отношение роста к талии (с поправкой на пол).',
+        '• Метод окружностей ВМС США (М: талия, шея, рост; Ж: талия, таз, шея, рост).',
+        '• ИМТ и возраст по мотивам Дёренберга (с поправкой на пол).',
+        '• Отношение таза к росту в степени 1,5.',
+        '',
+        'Неполные данные и точность:',
+        '• Пустые ячейки, 0 и неположительные аргументы логарифма отключают зависимую формулу, а не считаются за 0 мм.',
+        '• Веса перенормируются по доступным компонентам с адаптивными коэффициентами k_складки и k_имт (без данных — 0).',
+        '• При меньшем числе замеров, чем по умолчанию, оценка менее точна (ориентир динамики, а не лабораторная точность).'
+      ].join('\n');
 
     const MEAS_EDITABLE_INPUT_IDS = [
       'measHeight', 'measWeight', 'measWaist', 'measChest', 'measThigh',
