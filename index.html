@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.190</title>
+  <title>LifeLog — v2.191</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3189,6 +3189,39 @@
       accent-color: var(--accent);
     }
 
+  
+    .diet-kbju-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .diet-kbju-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+    .diet-kbju-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diet-kbju-input {
+      text-align: center;
+      padding: 8px 6px;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 420px) {
+      .diet-kbju-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
   </style>
 <script>
 (function() {
@@ -3225,7 +3258,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.190</span>
+      <span class="top-status-version">v2.191</span>
     </div>
 
     <header class="topbar">
@@ -3450,6 +3483,24 @@
               aria-label="Текст рациона за день"
               style="resize: vertical; min-height: 150px; line-height: 1.45;"
             ></textarea>
+            <div class="diet-kbju-grid" role="group" aria-label="КБЖУ за день">
+              <div class="diet-kbju-field">
+                <label class="diet-kbju-label" for="dietKcal">кКал</label>
+                <input id="dietKcal" class="diet-kbju-input" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
+              </div>
+              <div class="diet-kbju-field">
+                <label class="diet-kbju-label" for="dietProtein">белки</label>
+                <input id="dietProtein" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+              <div class="diet-kbju-field">
+                <label class="diet-kbju-label" for="dietFat">жиры</label>
+                <input id="dietFat" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+              <div class="diet-kbju-field">
+                <label class="diet-kbju-label" for="dietCarbs">углеводы</label>
+                <input id="dietCarbs" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3793,7 +3844,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.190 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.191 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4586,7 +4637,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.190';
+    const APP_VERSION = '2.191';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9698,6 +9749,11 @@
       }
 
       const dietText = document.getElementById('dietText');
+      const dietKcal = document.getElementById('dietKcal');
+      const dietProtein = document.getElementById('dietProtein');
+      const dietFat = document.getElementById('dietFat');
+      const dietCarbs = document.getElementById('dietCarbs');
+
       const getDietDateKey = () => {
         const raw = String(dateInput.value || '').trim();
         const m = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
@@ -9716,21 +9772,43 @@
       };
 
       const loadDietTextForDate = () => {
-        if (!dietText) return;
         const map = readDietMap();
         const key = getDietDateKey();
-        dietText.value = typeof map[key] === 'string' ? map[key] : '';
+        const entry = map[key];
+        let text = '';
+        let kcal = '';
+        let protein = '';
+        let fat = '';
+        let carbs = '';
+        if (typeof entry === 'string') {
+          text = entry;
+        } else if (entry && typeof entry === 'object') {
+          text = typeof entry.text === 'string' ? entry.text : '';
+          kcal = entry.kcal !== undefined && entry.kcal !== null ? String(entry.kcal) : '';
+          protein = entry.protein !== undefined && entry.protein !== null ? String(entry.protein) : '';
+          fat = entry.fat !== undefined && entry.fat !== null ? String(entry.fat) : '';
+          carbs = entry.carbs !== undefined && entry.carbs !== null ? String(entry.carbs) : '';
+        }
+        if (dietText) dietText.value = text;
+        if (dietKcal) dietKcal.value = kcal;
+        if (dietProtein) dietProtein.value = protein;
+        if (dietFat) dietFat.value = fat;
+        if (dietCarbs) dietCarbs.value = carbs;
       };
 
       const saveDietTextForDate = () => {
-        if (!dietText) return;
         const map = readDietMap();
         const key = getDietDateKey();
-        const val = dietText.value;
-        if (val.trim() === '') {
+        const text = dietText ? dietText.value : '';
+        const kcal = dietKcal ? dietKcal.value.trim() : '';
+        const protein = dietProtein ? dietProtein.value.trim() : '';
+        const fat = dietFat ? dietFat.value.trim() : '';
+        const carbs = dietCarbs ? dietCarbs.value.trim() : '';
+
+        if (!text.trim() && !kcal && !protein && !fat && !carbs) {
           delete map[key];
         } else {
-          map[key] = val;
+          map[key] = { text, kcal, protein, fat, carbs };
         }
         try {
           localStorage.setItem(STORAGE_KEYS.dietNotes, JSON.stringify(map));
@@ -9738,9 +9816,9 @@
       };
 
       loadDietTextForDate();
-      if (dietText) {
-        dietText.addEventListener('input', saveDietTextForDate);
-      }
+      [dietText, dietKcal, dietProtein, dietFat, dietCarbs].forEach(el => {
+        if (el) el.addEventListener('input', saveDietTextForDate);
+      });
       dateInput.addEventListener('input', loadDietTextForDate);
       dateInput.addEventListener('change', loadDietTextForDate);
     })();
@@ -10751,7 +10829,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.190).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.191).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
