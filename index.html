@@ -7480,11 +7480,7 @@
     }
 
     function buildSeriesFromCatalogItem(rows, item) {
-      const values = (rows || []).map(r => {
-        const v = item.extractor(r);
-        if (v !== null && Number.isFinite(v)) return v;
-        return null;
-      });
+      const values = rows.map(r => item.extractor(r));
       if (!values.some(v => v !== null && Number.isFinite(v))) return null;
       return {
         key: item.key,
@@ -7988,57 +7984,41 @@
       if (typeof openModal === 'function') openModal('addMeasChartModal');
     }
 
-    function handleCreateCustomMeasurementChart() {
-      const titleInp = document.getElementById('newMeasChartTitleInput');
-      const checkedKeys = Array.from(document.querySelectorAll('#addMeasChartParamsList input[type="checkbox"]'))
-        .filter(cb => cb.checked)
-        .map(cb => cb.dataset.paramKey)
-        .filter(Boolean);
-
-      if (!checkedKeys.length) {
-        if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для нового графика.');
-        return;
-      }
-
-      const customTitle = (titleInp && titleInp.value ? titleInp.value.trim() : '')
-        || checkedKeys.map(k => {
-            const item = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
-            return item ? item.label : k;
-          }).slice(0, 3).join(', ');
-
-      const current = getCustomMeasurementChartsState();
-      const nextId = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      current.push({
-        id: nextId,
-        title: customTitle,
-        keys: checkedKeys
-      });
-      saveCustomMeasurementChartsState(current);
-
-      // Ensure every selected key is marked visible in measurementChartSeries state
-      checkedKeys.forEach(k => {
-        const cat = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
-        if (cat) setMeasurementSeriesVisible(nextId, cat.label, true);
-      });
-
-      if (typeof closeModal === 'function') closeModal('addMeasChartModal');
-
-      const sourceRows = (Array.isArray(window.__LAST_MEASUREMENT_ROWS__) && window.__LAST_MEASUREMENT_ROWS__.length)
-        ? window.__LAST_MEASUREMENT_ROWS__
-        : (Array.isArray(measurementsHistoryRows) ? measurementsHistoryRows : []);
-
-      if (typeof renderMeasurementDynamicsCharts === 'function') {
-        renderMeasurementDynamicsCharts(sourceRows);
-      }
-      if (typeof logMsg === 'function') logMsg(`Добавлен график: ${customTitle}`);
-    }
-
     (function initAddMeasChartModalHandlers() {
-      document.addEventListener('click', (e) => {
-        const target = e.target && e.target.closest ? e.target.closest('#btnCreateMeasChart') : null;
-        if (!target) return;
-        e.preventDefault();
-        handleCreateCustomMeasurementChart();
+      const btnCreate = document.getElementById('btnCreateMeasChart');
+      if (!btnCreate) return;
+      btnCreate.addEventListener('click', () => {
+        const titleInp = document.getElementById('newMeasChartTitleInput');
+        const checkedKeys = Array.from(document.querySelectorAll('#addMeasChartParamsList input[type="checkbox"]'))
+          .filter(cb => cb.checked)
+          .map(cb => cb.dataset.paramKey)
+          .filter(Boolean);
+
+        if (!checkedKeys.length) {
+          if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для нового графика.');
+          return;
+        }
+
+        const customTitle = (titleInp && titleInp.value ? titleInp.value.trim() : '')
+          || checkedKeys.map(k => {
+              const item = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
+              return item ? item.label : k;
+            }).slice(0, 3).join(', ');
+
+        const current = getCustomMeasurementChartsState();
+        const nextId = `custom_${Date.now()}`;
+        current.push({
+          id: nextId,
+          title: customTitle,
+          keys: checkedKeys
+        });
+        saveCustomMeasurementChartsState(current);
+
+        if (typeof closeModal === 'function') closeModal('addMeasChartModal');
+        if (typeof renderMeasurementDynamicsCharts === 'function') {
+          renderMeasurementDynamicsCharts(window.__LAST_MEASUREMENT_ROWS__ || []);
+        }
+        if (typeof logMsg === 'function') logMsg(`Добавлен график: ${customTitle}`);
       });
     })();
 
@@ -8093,6 +8073,10 @@
         });
       });
 
+      const chartLabels = (defs[0] && Array.isArray(defs[0].labels))
+        ? defs[0].labels.slice()
+        : list.map((r, i) => formatMeasurementDateLabel(r['дата']) || `#${i + 1}`);
+
       const customDefs = getCustomMeasurementChartsState();
       customDefs.forEach(cfg => {
         const seriesList = [];
@@ -8107,20 +8091,7 @@
             seriesList.push(s);
           }
         });
-        if (!seriesList.length) {
-          const fallbackCat = ALL_MEASUREMENT_PARAM_CATALOG.find(c => (cfg.keys || []).includes(c.key));
-          if (fallbackCat) {
-            seriesList.push({
-              key: fallbackCat.key,
-              label: fallbackCat.label,
-              color: fallbackCat.color,
-              unit: fallbackCat.unit,
-              values: list.map(() => null)
-            });
-          } else {
-            return;
-          }
-        }
+        if (!seriesList.length) return;
         const unit = seriesList[0].unit || '';
         const extraMap = getMeasurementChartExtraSeriesState();
         const extraKeys = Array.isArray(extraMap[cfg.id]) ? extraMap[cfg.id] : [];
@@ -8139,7 +8110,7 @@
           id: cfg.id,
           title: cfg.title || 'Пользовательский график',
           unit,
-          labels,
+          labels: chartLabels,
           series: seriesList.concat(extraSeries),
           catalogRows: list,
           isCustom: true
