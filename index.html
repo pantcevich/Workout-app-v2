@@ -3275,11 +3275,11 @@
                     <div id="profDisplayUsername" style="font-weight: 600;">—</div>
                   </div>
                   <div data-vis-key="height">
-                    <div class="meta-line">Рост (см)</div>
+                    <div id="profDisplayHeightLabel" class="meta-line">Рост (см)</div>
                     <div id="profDisplayHeight" style="font-weight: 600;">—</div>
                   </div>
                   <div data-vis-key="weight">
-                    <div class="meta-line">Вес (кг)</div>
+                    <div id="profDisplayWeightLabel" class="meta-line">Вес (кг)</div>
                     <div id="profDisplayWeight" style="font-weight: 600;">—</div>
                   </div>
                   <div data-vis-key="gender">
@@ -4155,10 +4155,9 @@
         </div>
 
         <div class="user-data-row">
-          <label style="min-width: 0;">
-            Рост (см) · из последних замеров
-            <div id="profHeightDisplay" class="profile-age-value"><span class="muted">—</span></div>
-            <input id="profHeight" type="hidden" value="" />
+          <label>
+            <span>Рост (см) <small id="profHeightSourceHint" class="muted" style="font-weight: 400;"></small></span>
+            <input id="profHeight" type="number" step="0.1" />
           </label>
           <label class="user-data-toggle" title="Показывать на главном экране">
             <input id="showOnHomeHeight" type="checkbox" checked />
@@ -4166,10 +4165,9 @@
         </div>
 
         <div class="user-data-row">
-          <label style="min-width: 0;">
-            Вес (кг) · из последних замеров
-            <div id="profWeightDisplay" class="profile-age-value"><span class="muted">—</span></div>
-            <input id="profWeight" type="hidden" value="" />
+          <label>
+            <span>Вес (кг) <small id="profWeightSourceHint" class="muted" style="font-weight: 400;"></small></span>
+            <input id="profWeight" type="number" step="0.1" />
           </label>
           <label class="user-data-toggle" title="Показывать на главном экране">
             <input id="showOnHomeWeight" type="checkbox" checked />
@@ -7668,10 +7666,15 @@
         }
         document.getElementById('profHeight').value = p['Рост'] || p['рост'] || '';
         document.getElementById('profWeight').value = p['Вес'] || p['вес'] || '';
-        syncProfileMetricsFromLatestMeasurement();
         setProfileGenderValue(p['пол'] || p['Пол'] || '');
         setProfileBirthDateValue(formatBirthDateFromSheet(p['дата рождения'] || p['Дата рождения'] || ''));
         document.getElementById('profNotes').value = p['notes'] || '';
+        if (typeof applyMeasurementsHeightWeightToProfile === 'function') {
+          applyMeasurementsHeightWeightToProfile(true);
+        }
+        if (typeof syncProfileSummaryDisplay === 'function') {
+          syncProfileSummaryDisplay();
+        }
         if (Object.prototype.hasOwnProperty.call(res, 'strategy')) {
           applyServerStrategyState(res.strategy);
         }
@@ -8784,13 +8787,61 @@
         if (typeof updateMeasurementTrendDeltas === 'function') {
           updateMeasurementTrendDeltas();
         }
-        syncProfileMetricsFromLatestMeasurement();
         return true;
       } catch (_) {
         return false;
       }
     }
 
+
+
+    function getLatestMeasurementHeightWeight() {
+      try {
+        let rows = null;
+        if (typeof measurementsHistoryRows !== 'undefined' && Array.isArray(measurementsHistoryRows) && measurementsHistoryRows.length > 0) {
+          rows = measurementsHistoryRows;
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEYS.measurementsCache);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) rows = parsed;
+          }
+        }
+        if (!rows || !rows.length) return { height: '', weight: '', hasRow: false };
+        const lastRow = rows[rows.length - 1] || {};
+        const hRaw = lastRow['Рост'] ?? lastRow['рост'] ?? '';
+        const wRaw = lastRow['вес'] ?? lastRow['Вес'] ?? '';
+        const h = String(hRaw).trim().replace(',', '.');
+        const w = String(wRaw).trim().replace(',', '.');
+        return { height: h, weight: w, hasRow: Boolean(h || w) };
+      } catch (_) {
+        return { height: '', weight: '', hasRow: false };
+      }
+    }
+
+    function applyMeasurementsHeightWeightToProfile(forceFromMeasurements = true) {
+      const info = getLatestMeasurementHeightWeight();
+      const hEl = document.getElementById('profHeight');
+      const wEl = document.getElementById('profWeight');
+      const hHint = document.getElementById('profHeightSourceHint');
+      const wHint = document.getElementById('profWeightSourceHint');
+      const dHLabel = document.getElementById('profDisplayHeightLabel');
+      const dWLabel = document.getElementById('profDisplayWeightLabel');
+
+      if (info.hasRow && forceFromMeasurements) {
+        if (hEl && info.height) hEl.value = info.height;
+        if (wEl && info.weight) wEl.value = info.weight;
+        if (hHint) hHint.textContent = info.height ? 'из последних замеров' : '';
+        if (wHint) wHint.textContent = info.weight ? 'из последних замеров' : '';
+        if (dHLabel) dHLabel.textContent = info.height ? 'Рост (см) · из последних замеров' : 'Рост (см)';
+        if (dWLabel) dWLabel.textContent = info.weight ? 'Вес (кг) · из последних замеров' : 'Вес (кг)';
+      } else {
+        if (hHint) hHint.textContent = '';
+        if (wHint) wHint.textContent = '';
+        if (dHLabel) dHLabel.textContent = 'Рост (см)';
+        if (dWLabel) dWLabel.textContent = 'Вес (кг)';
+      }
+    }
 
     const USER_DATA_VIS_MAP = {
       username: 'showOnHomeUsername',
@@ -8842,77 +8893,10 @@
       });
     }
 
-
-    function parseMeasurementDateSortable(rawDate) {
-      const s = String(rawDate || '').trim();
-      if (!s) return -Infinity;
-      const m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-      if (m) {
-        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
-        const ts = Date.UTC(y, mo - 1, d);
-        return Number.isFinite(ts) ? ts : -Infinity;
-      }
-      const iso = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
-      if (iso) {
-        const y = Number(iso[1]), mo = Number(iso[2]), d = Number(iso[3]);
-        const ts = Date.UTC(y, mo - 1, d);
-        return Number.isFinite(ts) ? ts : -Infinity;
-      }
-      return -Infinity;
-    }
-
-    function getLatestMeasurementMetrics() {
-      const rows = (typeof measurementsHistoryRows !== 'undefined' && Array.isArray(measurementsHistoryRows))
-        ? measurementsHistoryRows
-        : [];
-      if (!rows.length) return { height: '', weight: '', date: '' };
-
-      let bestRow = rows[rows.length - 1];
-      let bestTs = parseMeasurementDateSortable(bestRow && bestRow['дата']);
-      for (let i = 0; i < rows.length; i++) {
-        const r = rows[i];
-        if (!r || typeof r !== 'object') continue;
-        const ts = parseMeasurementDateSortable(r['дата']);
-        if (ts >= bestTs) {
-          bestTs = ts;
-          bestRow = r;
-        }
-      }
-
-      const rawH = bestRow ? (bestRow['Рост'] ?? bestRow['рост'] ?? '') : '';
-      const rawW = bestRow ? (bestRow['вес'] ?? bestRow['Вес'] ?? '') : '';
-      const h = String(rawH === null || rawH === undefined ? '' : rawH).trim().replace(',', '.');
-      const w = String(rawW === null || rawW === undefined ? '' : rawW).trim().replace(',', '.');
-      const date = bestRow ? String(bestRow['дата'] || '').trim() : '';
-      return { height: h, weight: w, date };
-    }
-
-    function syncProfileMetricsFromLatestMeasurement() {
-      const metrics = getLatestMeasurementMetrics();
-      const hInput = document.getElementById('profHeight');
-      const wInput = document.getElementById('profWeight');
-      const hDisp = document.getElementById('profHeightDisplay');
-      const wDisp = document.getElementById('profWeightDisplay');
-
-      if (hInput && metrics.height) hInput.value = metrics.height;
-      if (wInput && metrics.weight) wInput.value = metrics.weight;
-
-      if (hDisp) {
-        hDisp.innerHTML = metrics.height
-          ? `${metrics.height} <span class="muted" style="font-weight:400;font-size:0.82rem;">(из последних замеров)</span>`
-          : '<span class="muted">—</span>';
-      }
-      if (wDisp) {
-        wDisp.innerHTML = metrics.weight
-          ? `${metrics.weight} <span class="muted" style="font-weight:400;font-size:0.82rem;">(из последних замеров)</span>`
-          : '<span class="muted">—</span>';
-      }
-      if (typeof syncProfileSummaryDisplay === 'function') {
-        syncProfileSummaryDisplay();
-      }
-    }
-
     function syncProfileSummaryDisplay() {
+      if (typeof applyMeasurementsHeightWeightToProfile === 'function') {
+        applyMeasurementsHeightWeightToProfile(true);
+      }
       const u = (document.getElementById('profUsername')?.value || state?.username || '').trim();
       const h = (document.getElementById('profHeight')?.value || '').trim();
       const w = (document.getElementById('profWeight')?.value || '').trim();
@@ -9005,7 +8989,6 @@
           }
         });
       }
-      syncProfileMetricsFromLatestMeasurement();
       syncProfileSummaryDisplay();
     })();
 
@@ -10410,7 +10393,6 @@
         } catch (_) {}
         renderMeasurementsHistory(measurementsHistoryRows);
         renderMeasurementDynamicsCharts(measurementsHistoryRows);
-        syncProfileMetricsFromLatestMeasurement();
         const hasDraft = (typeof hasUnsavedMeasurementDraft === 'function') ? hasUnsavedMeasurementDraft() : false;
         applyMeasurementDateState({ populate: !hasDraft });
         if (hasDraft && typeof restoreUniversalDraftFromStorage === 'function') {
