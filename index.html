@@ -1702,11 +1702,11 @@
     }
     .meas-chart-cfg-popover {
       position: absolute;
-      top: 44px;
+      top: 42px;
       right: 10px;
       z-index: 25;
-      width: 228px;
-      max-width: calc(100% - 20px);
+      min-width: 195px;
+      max-width: 245px;
       padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.32);
@@ -1714,17 +1714,16 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
     .meas-chart-cfg-popover.hidden {
       display: none;
     }
     .meas-chart-cfg-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 16px;
       align-items: center;
-      justify-content: space-between;
       gap: 10px;
-      width: 100%;
       font-size: 0.84rem;
       line-height: 1.25;
       color: var(--text);
@@ -1734,30 +1733,21 @@
       user-select: none;
     }
     .meas-chart-cfg-item:hover {
-      background: rgba(148, 163, 184, 0.1);
-    }
-    .meas-chart-cfg-item-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      background: rgba(148, 163, 184, 0.09);
     }
     .meas-chart-cfg-item input[type="checkbox"] {
-      flex: 0 0 auto;
       width: 16px;
       height: 16px;
       margin: 0;
       accent-color: var(--accent, #38bdf8);
       cursor: pointer;
+      justify-self: end;
     }
     .meas-chart-cfg-actions {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 4px;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
       padding-top: 6px;
       border-top: 1px solid rgba(148, 163, 184, 0.16);
     }
@@ -7831,12 +7821,19 @@
             const lbl = document.createElement('label');
             lbl.className = 'meas-chart-cfg-item';
             const left = document.createElement('span');
-            left.className = 'meas-chart-cfg-item-left';
+            left.style.display = 'flex';
+            left.style.alignItems = 'center';
+            left.style.gap = '7px';
+            left.style.minWidth = '0';
             const dot = document.createElement('span');
             dot.className = 'meas-series-dot';
+            dot.style.flex = '0 0 auto';
             dot.style.background = s.color;
             const txt = document.createElement('span');
             txt.textContent = s.label;
+            txt.style.whiteSpace = 'nowrap';
+            txt.style.overflow = 'hidden';
+            txt.style.textOverflow = 'ellipsis';
             left.appendChild(dot);
             left.appendChild(txt);
 
