@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.167</title>
+  <title>LifeLog — v2.168</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3106,7 +3106,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.167</span>
+      <span class="top-status-version">v2.168</span>
     </div>
 
     <header class="topbar">
@@ -3605,7 +3605,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.167 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.168 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4077,6 +4077,25 @@
     </div>
   </div>
 
+  <!-- Модальное окно: добавление нового графика замеров -->
+  <div id="addMeasChartModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addMeasChartModalTitle">
+    <div class="modal-window" style="max-width: 480px; max-height: 85vh; display: flex; flex-direction: column;">
+      <div class="modal-header">
+        <h3 id="addMeasChartModalTitle">Новый график</h3>
+        <button id="btnCloseAddMeasChartModal" type="button" class="small" data-close-modal="addMeasChartModal">Закрыть</button>
+      </div>
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="newMeasChartTitleInput">Название графика</label>
+        <input id="newMeasChartTitleInput" type="text" placeholder="Например: Талия и вес" />
+      </div>
+      <p class="meta-line" style="margin-top: 0;">Отметьте параметры, которые нужно отображать на графике.</p>
+      <div id="addMeasChartParamsList" class="user-data-list" style="overflow-y: auto; padding-right: 4px; margin-bottom: 12px; flex: 1 1 auto;"></div>
+      <div class="row" style="justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button id="btnCreateMeasChart" type="button" class="primary small">Создать график</button>
+      </div>
+    </div>
+  </div>
+
   <div id="howToMeasureModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToMeasureModalTitle">
     <div class="modal-window" style="max-width: 680px;">
       <div class="modal-header">
@@ -4352,7 +4371,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.167';
+    const APP_VERSION = '2.168';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -4380,6 +4399,7 @@
       profileCache: 'workout_pwa_profile_cache_v2_145',
       measurementVisibleFields: 'workout_pwa_meas_visible_fields_v2_159',
       measurementChartSeries: 'workout_pwa_meas_chart_series_v2_164',
+      measurementCustomCharts: 'workout_pwa_meas_custom_charts_v2_168',
       userDataVisibility: 'workout_pwa_user_data_visibility_v2_150'
     };
 
@@ -6802,7 +6822,11 @@
             </div>
           </div>
         </div>
-      `).join('');
+      `).join('') + `
+        <div style="margin-top: 12px;">
+          <button id="btnOpenAddMeasChartModal" type="button" class="secondary" style="width: 100%; padding: 12px 14px; border-style: dashed;">добавить новый график</button>
+        </div>
+      `;
 
       analyticsChartInstances = itemsToRender.map((ex, idx) => {
         const pts = buildTrajectoryPoints(ex.points);
@@ -7891,10 +7915,122 @@
       }
     })();
 
+    
+    function getCustomMeasurementChartsState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.measurementCustomCharts);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(c => c && typeof c === 'object' && Array.isArray(c.keys) && c.keys.length > 0);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCustomMeasurementChartsState(list) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.measurementCustomCharts, JSON.stringify(Array.isArray(list) ? list : []));
+      } catch (_) {}
+    }
+
+    function openAddMeasurementChartModal() {
+      const titleInp = document.getElementById('newMeasChartTitleInput');
+      if (titleInp) titleInp.value = '';
+      const listEl = document.getElementById('addMeasChartParamsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      const rows = (window.__LAST_MEASUREMENT_ROWS__ || []);
+      ALL_MEASUREMENT_PARAM_CATALOG.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'user-data-row';
+
+        const box = document.createElement('div');
+        box.className = 'profile-age-value';
+        box.style.height = '42px';
+        box.style.minHeight = '42px';
+        box.style.maxHeight = '42px';
+        box.style.justifyContent = 'flex-start';
+        box.style.gap = '10px';
+
+        const dot = document.createElement('span');
+        dot.className = 'meas-series-dot';
+        dot.style.background = cat.color;
+        dot.style.flex = '0 0 auto';
+
+        const hasData = rows.some(r => {
+          const v = cat.extractor(r);
+          return v !== null && Number.isFinite(v);
+        });
+
+        const lbl = document.createElement('span');
+        lbl.textContent = hasData ? `${cat.label} (${cat.unit})` : `${cat.label} (${cat.unit}) — нет данных`;
+        if (!hasData) lbl.style.opacity = '0.6';
+
+        box.appendChild(dot);
+        box.appendChild(lbl);
+
+        const toggleLbl = document.createElement('label');
+        toggleLbl.className = 'user-data-toggle';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.paramKey = cat.key;
+        cb.checked = idx === 0 && hasData;
+
+        toggleLbl.appendChild(cb);
+        row.appendChild(box);
+        row.appendChild(toggleLbl);
+        listEl.appendChild(row);
+      });
+
+      if (typeof openModal === 'function') openModal('addMeasChartModal');
+    }
+
+    (function initAddMeasChartModalHandlers() {
+      const btnCreate = document.getElementById('btnCreateMeasChart');
+      if (!btnCreate) return;
+      btnCreate.addEventListener('click', () => {
+        const titleInp = document.getElementById('newMeasChartTitleInput');
+        const checkedKeys = Array.from(document.querySelectorAll('#addMeasChartParamsList input[type="checkbox"]'))
+          .filter(cb => cb.checked)
+          .map(cb => cb.dataset.paramKey)
+          .filter(Boolean);
+
+        if (!checkedKeys.length) {
+          if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для нового графика.');
+          return;
+        }
+
+        const customTitle = (titleInp && titleInp.value ? titleInp.value.trim() : '')
+          || checkedKeys.map(k => {
+              const item = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
+              return item ? item.label : k;
+            }).slice(0, 3).join(', ');
+
+        const current = getCustomMeasurementChartsState();
+        const nextId = `custom_${Date.now()}`;
+        current.push({
+          id: nextId,
+          title: customTitle,
+          keys: checkedKeys
+        });
+        saveCustomMeasurementChartsState(current);
+
+        if (typeof closeModal === 'function') closeModal('addMeasChartModal');
+        if (typeof renderMeasurementDynamicsCharts === 'function') {
+          renderMeasurementDynamicsCharts(window.__LAST_MEASUREMENT_ROWS__ || []);
+        }
+        if (typeof logMsg === 'function') logMsg(`Добавлен график: ${customTitle}`);
+      });
+    })();
+
     function renderMeasurementDynamicsCharts(rows) {
       const area = document.getElementById('measurementsChartsArea');
       const badge = document.getElementById('measChartsCountBadge');
       const list = Array.isArray(rows) ? rows.slice() : [];
+      window.__LAST_MEASUREMENT_ROWS__ = list;
 
       list.sort((a, b) => {
         const da = parseMeasurementDateObj(a['дата']);
@@ -7934,6 +8070,46 @@
           catalogRows: list
         });
       });
+
+      const customDefs = getCustomMeasurementChartsState();
+      customDefs.forEach(cfg => {
+        const seriesList = [];
+        const existingKeys = new Set();
+        (cfg.keys || []).forEach(k => {
+          if (existingKeys.has(k)) return;
+          const cat = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
+          if (!cat) return;
+          const s = buildSeriesFromCatalogItem(list, cat);
+          if (s) {
+            existingKeys.add(k);
+            seriesList.push(s);
+          }
+        });
+        if (!seriesList.length) return;
+        const unit = seriesList[0].unit || '';
+        const extraMap = getMeasurementChartExtraSeriesState();
+        const extraKeys = Array.isArray(extraMap[cfg.id]) ? extraMap[cfg.id] : [];
+        const extraSeries = [];
+        extraKeys.forEach(k => {
+          if (existingKeys.has(k)) return;
+          const cat = ALL_MEASUREMENT_PARAM_CATALOG.find(c => c.key === k);
+          if (!cat) return;
+          const s = buildSeriesFromCatalogItem(list, cat);
+          if (s) {
+            existingKeys.add(k);
+            extraSeries.push(s);
+          }
+        });
+        defs.push({
+          id: cfg.id,
+          title: cfg.title || 'Пользовательский график',
+          unit,
+          labels,
+          series: seriesList.concat(extraSeries),
+          catalogRows: list,
+          isCustom: true
+        });
+      });
       if (!defs.length) {
         area.innerHTML = '<div class="meta-line">В записях замеров пока нет числовых значений для графиков.</div>';
         measurementChartInstances = [];
@@ -7961,6 +8137,11 @@
           <div id="measChartSummary_${idx}" class="meas-chart-series-list"></div>
         </div>
       `).join('');
+
+      const btnAddChart = document.getElementById('btnOpenAddMeasChartModal');
+      if (btnAddChart) {
+        btnAddChart.addEventListener('click', () => openAddMeasurementChartModal());
+      }
 
       measurementChartInstances = defs.map((def, idx) => {
         const inst = {
@@ -9608,7 +9789,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.167).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.168).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
