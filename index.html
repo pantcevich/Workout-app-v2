@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.170</title>
+  <title>LifeLog — v2.171</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3106,7 +3106,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.170</span>
+      <span class="top-status-version">v2.171</span>
     </div>
 
     <header class="topbar">
@@ -3605,7 +3605,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.170 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.171 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4070,8 +4070,12 @@
       </div>
       <p class="meta-line" style="margin-top: 0;">Отметьте параметры, которые нужно отображать на этом графике.</p>
       <div id="measChartCfgList" class="user-data-list" style="overflow-y: auto; padding-right: 4px; margin-bottom: 12px; flex: 1 1 auto;"></div>
-      <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-        <button id="btnMeasChartCfgAll" type="button" class="secondary small">Все</button>
+      <div class="row" style="justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <div class="row" style="gap: 6px; flex-wrap: wrap;">
+          <button id="btnMeasChartCfgAll" type="button" class="secondary small">Все</button>
+          <button id="btnMeasChartCfgClear" type="button" class="secondary small">Очистить</button>
+          <button id="btnMeasChartCfgDelete" type="button" class="secondary small" style="color: #fca5a5; border-color: rgba(248, 113, 113, 0.35);">Удалить график</button>
+        </div>
         <button id="btnMeasChartCfgSave" type="button" class="primary small">Сохранить</button>
       </div>
     </div>
@@ -4371,7 +4375,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.170';
+    const APP_VERSION = '2.171';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -7838,6 +7842,13 @@
         listEl.appendChild(row);
       });
 
+      const btnDel = document.getElementById('btnMeasChartCfgDelete');
+      if (btnDel) {
+        const isCustom = Boolean(inst.isCustom);
+        btnDel.textContent = isCustom ? 'Удалить график' : 'Скрыть график';
+        btnDel.style.display = '';
+      }
+
       if (typeof openModal === 'function') openModal('measChartCfgModal');
     }
 
@@ -7848,6 +7859,42 @@
           document.querySelectorAll('#measChartCfgList input[type="checkbox"]').forEach(cb => {
             cb.checked = true;
           });
+        });
+      }
+      const btnClear = document.getElementById('btnMeasChartCfgClear');
+      if (btnClear) {
+        btnClear.addEventListener('click', () => {
+          document.querySelectorAll('#measChartCfgList input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+          });
+        });
+      }
+      const btnDelete = document.getElementById('btnMeasChartCfgDelete');
+      if (btnDelete) {
+        btnDelete.addEventListener('click', () => {
+          const inst = activeMeasChartCfgInst;
+          if (!inst) return;
+          if (inst.isCustom) {
+            const current = getCustomMeasurementChartsState();
+            const next = current.filter(c => c.id !== inst.id);
+            saveCustomMeasurementChartsState(next);
+            if (typeof logMsg === 'function') logMsg(`График «${inst.title || inst.id}» удалён.`);
+          } else {
+            try {
+              const raw = localStorage.getItem(STORAGE_KEYS.measurementChartSeries);
+              const parsed = raw ? JSON.parse(raw) : {};
+              const st = (parsed && typeof parsed === 'object') ? parsed : {};
+              if (!st.__hiddenCharts || typeof st.__hiddenCharts !== 'object') st.__hiddenCharts = {};
+              st.__hiddenCharts[inst.id] = true;
+              localStorage.setItem(STORAGE_KEYS.measurementChartSeries, JSON.stringify(st));
+              if (typeof logMsg === 'function') logMsg(`График «${inst.title || inst.id}» скрыт.`);
+            } catch (_) {}
+          }
+          activeMeasChartCfgInst = null;
+          if (typeof closeModal === 'function') closeModal('measChartCfgModal');
+          if (typeof renderMeasurementDynamicsCharts === 'function') {
+            renderMeasurementDynamicsCharts(window.__LAST_MEASUREMENT_ROWS__ || []);
+          }
         });
       }
       const btnSave = document.getElementById('btnMeasChartCfgSave');
@@ -8052,7 +8099,16 @@
         return;
       }
 
-      const defs = buildMeasurementChartDefinitions(list).map(def => {
+      let hiddenChartsMap = {};
+      try {
+        const rawH = localStorage.getItem(STORAGE_KEYS.measurementChartSeries);
+        const parsedH = rawH ? JSON.parse(rawH) : {};
+        if (parsedH && parsedH.__hiddenCharts && typeof parsedH.__hiddenCharts === 'object') {
+          hiddenChartsMap = parsedH.__hiddenCharts;
+        }
+      } catch (_) {}
+
+      const defs = buildMeasurementChartDefinitions(list).filter(def => !hiddenChartsMap[def.id]).map(def => {
         const extraMap = getMeasurementChartExtraSeriesState();
         const extraKeys = Array.isArray(extraMap[def.id]) ? extraMap[def.id] : [];
         const existingKeys = new Set((def.series || []).map(s => s.key || s.label));
@@ -8157,6 +8213,7 @@
           id: def.id,
           title: def.title,
           unit: def.unit,
+          isCustom: Boolean(def.isCustom),
           labels: def.labels,
           allSeries: def.series,
           catalogRows: def.catalogRows || [],
@@ -9797,7 +9854,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.170).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.171).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
