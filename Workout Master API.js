@@ -1,4 +1,4 @@
-const APP_VERSION = '2.202';
+const APP_VERSION = '2.203';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1055,16 +1055,34 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
     ? workoutsSheet.getRange(2, 1, lastRowSheet - 1, workoutsSheet.getLastColumn()).getValues()
     : [];
 
+  function normalizeWorkoutDateKey(val) {
+    if (!val) return '';
+    if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+      const tz = Session.getScriptTimeZone() || 'Europe/Minsk';
+      return Utilities.formatDate(val, tz, 'dd.MM.yyyy');
+    }
+    const s = String(val).trim();
+    const mIso = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+    if (mIso) {
+      return mIso[3].padStart(2, '0') + '.' + mIso[2].padStart(2, '0') + '.' + mIso[1];
+    }
+    const mRu = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (mRu) {
+      return mRu[1].padStart(2, '0') + '.' + mRu[2].padStart(2, '0') + '.' + mRu[3];
+    }
+    return formatDateRu(s);
+  }
+
   function findMatchingWorkoutRowIndex(item, itemFactDate) {
     const itemSplit = String(item.split || '').trim().toLowerCase();
     const itemEx = String(item.exercise || '').trim().toLowerCase();
-    const itemPlanDate = formatDateRu(item.planDate || '');
-    const targetFact = formatDateRu(itemFactDate || '');
+    const itemPlanDate = normalizeWorkoutDateKey(item.planDate || '');
+    const targetFact = normalizeWorkoutDateKey(itemFactDate || '');
 
     if (targetFact && itemEx) {
       for (let i = 0; i < sheetDataRows.length; i++) {
         const r = sheetDataRows[i];
-        const rFact = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+        const rFact = colFactDate ? normalizeWorkoutDateKey(r[colFactDate - 1]) : '';
         const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
         const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
         if (rFact === targetFact && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
@@ -1075,7 +1093,7 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
     if (itemPlanDate && itemEx) {
       for (let i = 0; i < sheetDataRows.length; i++) {
         const r = sheetDataRows[i];
-        const rPlan = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+        const rPlan = colPlanDate ? normalizeWorkoutDateKey(r[colPlanDate - 1]) : '';
         const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
         const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
         if (rPlan === itemPlanDate && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
