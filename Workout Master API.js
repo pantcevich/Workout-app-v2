@@ -1,4 +1,4 @@
-const APP_VERSION = '2.201';
+const APP_VERSION = '2.202';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1091,10 +1091,9 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
   }
 
   items.forEach(item => {
+    const itemFactDate = formatDateRu(item.factDate) || defaultFactDate;
     const rowIndex = findMatchingWorkoutRowIndex(item, itemFactDate);
     if (!rowIndex || rowIndex < 2 || rowIndex > workoutsSheet.getMaxRows()) return;
-
-    const itemFactDate = formatDateRu(item.factDate) || defaultFactDate;
     const rawFactWeight = item.factWeight !== undefined ? item.factWeight : (item.weight !== undefined ? item.weight : '');
     let factWeightVal = rawFactWeight !== '' && rawFactWeight !== null ? parseNumberOrNull(rawFactWeight) : null;
     if (factWeightVal === null) {
