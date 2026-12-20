@@ -1,4 +1,4 @@
-const APP_VERSION = '2.203';
+const APP_VERSION = '2.204';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1073,39 +1073,57 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
     return formatDateRu(s);
   }
 
+  const usedRowIndices = new Set();
+
   function findMatchingWorkoutRowIndex(item, itemFactDate) {
     const itemSplit = String(item.split || '').trim().toLowerCase();
     const itemEx = String(item.exercise || '').trim().toLowerCase();
-    const itemPlanDate = normalizeWorkoutDateKey(item.planDate || '');
+    const itemPlanDate = normalizeWorkoutDateKey(item.planDate || item.originalPlanDate || '');
+    const origFact = normalizeWorkoutDateKey(item.originalFactDate || '');
     const targetFact = normalizeWorkoutDateKey(itemFactDate || '');
 
-    if (targetFact && itemEx) {
+    const matchCandidate = (predicate) => {
       for (let i = 0; i < sheetDataRows.length; i++) {
+        const rowNum = i + 2;
+        if (usedRowIndices.has(rowNum)) continue;
         const r = sheetDataRows[i];
         const rFact = colFactDate ? normalizeWorkoutDateKey(r[colFactDate - 1]) : '';
-        const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
-        const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
-        if (rFact === targetFact && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
-          return i + 2;
-        }
-      }
-    }
-    if (itemPlanDate && itemEx) {
-      for (let i = 0; i < sheetDataRows.length; i++) {
-        const r = sheetDataRows[i];
         const rPlan = colPlanDate ? normalizeWorkoutDateKey(r[colPlanDate - 1]) : '';
         const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
         const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
-        if (rPlan === itemPlanDate && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
-          return i + 2;
+        if (predicate({ rFact, rPlan, rSplit, rEx })) {
+          return rowNum;
         }
       }
+      return 0;
+    };
+
+    let found = 0;
+    if (origFact && itemEx) {
+      found = matchCandidate(({ rFact, rSplit, rEx }) =>
+        rFact === origFact && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)
+      );
     }
-    const fallbackRow = parseInt(item.rowIndex, 10);
-    if (fallbackRow && fallbackRow >= 2 && fallbackRow <= workoutsSheet.getMaxRows()) {
-      return fallbackRow;
+    if (!found && targetFact && itemEx) {
+      found = matchCandidate(({ rFact, rSplit, rEx }) =>
+        rFact === targetFact && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)
+      );
     }
-    return 0;
+    if (!found && itemPlanDate && itemEx) {
+      found = matchCandidate(({ rPlan, rSplit, rEx }) =>
+        rPlan === itemPlanDate && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)
+      );
+    }
+    if (!found) {
+      const fallbackRow = parseInt(item.rowIndex, 10);
+      if (fallbackRow && fallbackRow >= 2 && fallbackRow <= workoutsSheet.getMaxRows() && !usedRowIndices.has(fallbackRow)) {
+        found = fallbackRow;
+      }
+    }
+    if (found) {
+      usedRowIndices.add(found);
+    }
+    return found;
   }
 
   items.forEach(item => {
@@ -1135,6 +1153,9 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
 
     if (colFactDate) {
       workoutsSheet.getRange(rowIndex, colFactDate).setValue(itemFactDate);
+      if (rowIndex - 2 >= 0 && rowIndex - 2 < sheetDataRows.length) {
+        sheetDataRows[rowIndex - 2][colFactDate - 1] = itemFactDate;
+      }
     }
     if (colFactWeight) {
       workoutsSheet.getRange(rowIndex, colFactWeight).setValue(finalFactWeightToWrite);
