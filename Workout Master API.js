@@ -1,4 +1,4 @@
-const APP_VERSION = '2.200';
+const APP_VERSION = '2.201';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1047,8 +1047,51 @@ function handleSaveWorkout(userSpreadsheet, params, auth) {
   const defaultFactDate = formatDateRu(params.factDate) || formatDateRu(new Date());
   let updatedCount = 0;
 
+  const lastRowSheet = workoutsSheet.getLastRow();
+  const colSplit = findCol(map, ['тренировка', 'сплит']);
+  const colExercise = findCol(map, ['упражнение']);
+  const colPlanDate = findCol(map, ['план дата']);
+  const sheetDataRows = (lastRowSheet >= 2)
+    ? workoutsSheet.getRange(2, 1, lastRowSheet - 1, workoutsSheet.getLastColumn()).getValues()
+    : [];
+
+  function findMatchingWorkoutRowIndex(item, itemFactDate) {
+    const itemSplit = String(item.split || '').trim().toLowerCase();
+    const itemEx = String(item.exercise || '').trim().toLowerCase();
+    const itemPlanDate = formatDateRu(item.planDate || '');
+    const targetFact = formatDateRu(itemFactDate || '');
+
+    if (targetFact && itemEx) {
+      for (let i = 0; i < sheetDataRows.length; i++) {
+        const r = sheetDataRows[i];
+        const rFact = colFactDate ? formatDateRu(r[colFactDate - 1]) : '';
+        const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
+        const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
+        if (rFact === targetFact && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
+          return i + 2;
+        }
+      }
+    }
+    if (itemPlanDate && itemEx) {
+      for (let i = 0; i < sheetDataRows.length; i++) {
+        const r = sheetDataRows[i];
+        const rPlan = colPlanDate ? formatDateRu(r[colPlanDate - 1]) : '';
+        const rSplit = colSplit ? String(r[colSplit - 1] || '').trim().toLowerCase() : '';
+        const rEx = colExercise ? String(r[colExercise - 1] || '').trim().toLowerCase() : '';
+        if (rPlan === itemPlanDate && rEx === itemEx && (!itemSplit || !rSplit || rSplit === itemSplit)) {
+          return i + 2;
+        }
+      }
+    }
+    const fallbackRow = parseInt(item.rowIndex, 10);
+    if (fallbackRow && fallbackRow >= 2 && fallbackRow <= workoutsSheet.getMaxRows()) {
+      return fallbackRow;
+    }
+    return 0;
+  }
+
   items.forEach(item => {
-    const rowIndex = parseInt(item.rowIndex, 10);
+    const rowIndex = findMatchingWorkoutRowIndex(item, itemFactDate);
     if (!rowIndex || rowIndex < 2 || rowIndex > workoutsSheet.getMaxRows()) return;
 
     const itemFactDate = formatDateRu(item.factDate) || defaultFactDate;
