@@ -1,4 +1,4 @@
-const APP_VERSION = '2.207';
+const APP_VERSION = '2.208';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -113,6 +113,10 @@ function handleRequest(e, method) {
       }
       case 'saveDiet': {
         const data = handleSaveDiet(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'calculateDietKbju': {
+        const data = handleCalculateDietKbju(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       default:
@@ -1585,6 +1589,156 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
 
   sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
   return { sheet: sheetName, row: targetRow, removedDuplicates: Math.max(0, matchedRows.length - 1), user: auth.username };
+}
+
+function getGeminiKbjuConfig_() {
+  const props = PropertiesService.getScriptProperties();
+  const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
+  const model = String(props.getProperty('GEMINI_MODEL') || 'gemini-2.5-flash').trim();
+  return { apiKey, model };
+}
+
+function estimateDietKbju_(mealText, apiKey, model) {
+  const cleanModel = String(model || 'gemini-2.5-flash').trim();
+  const url =
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(cleanModel) +
+    ':generateContent?key=' +
+    encodeURIComponent(apiKey);
+
+  const payload = {
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            text:
+              'Оцени примерные суммарные КБЖУ за день по тексту рациона. ' +
+              'Если граммовки или масло/соусы не указаны, сделай реалистичное допущение и кратко опиши его в note. ' +
+              'Рацион: ' + mealText
+          }
+        ]
+      }
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          kcal: { type: 'NUMBER' },
+          protein_g: { type: 'NUMBER' },
+          fat_g: { type: 'NUMBER' },
+          carbs_g: { type: 'NUMBER' },
+          note: { type: 'STRING' }
+        },
+        required: ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'note']
+      }
+    }
+  };
+
+  const response = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+
+  const code = response.getResponseCode();
+  const bodyText = response.getContentText();
+  if (code < 200 || code >= 300) {
+    throw new Error('Gemini API HTTP ' + code + ': ' + bodyText.slice(0, 180));
+  }
+
+  const parsed = JSON.parse(bodyText);
+  const jsonText =
+    parsed &&
+    parsed.candidates &&
+    parsed.candidates[0] &&
+    parsed.candidates[0].content &&
+    parsed.candidates[0].content.parts &&
+    parsed.candidates[0].content.parts[0] &&
+    parsed.candidates[0].content.parts[0].text;
+
+  if (!jsonText) {
+    throw new Error('Пустой ответ модели Gemini');
+  }
+
+  return JSON.parse(jsonText);
+}
+
+function handleCalculateDietKbju(userSpreadsheet, params, auth) {
+  const cfg = getGeminiKbjuConfig_();
+  if (!cfg.apiKey) {
+    throw new Error('Не задан GEMINI_API_KEY в Script Properties');
+  }
+
+  const sheetName = 'рацион';
+  const sheet = userSpreadsheet.getSheetByName(sheetName);
+  if (!sheet) {
+    throw new Error('Лист "' + sheetName + '" не найден');
+  }
+
+  const rawDate = String((params && (params.date || (params.row && params.row['дата']))) || '').trim();
+  const targetKey = normalizeDietDateKey(rawDate);
+  const providedText = String((params && (params.text || (params.row && params.row['Рацион']))) || '').trim();
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    throw new Error('На листе "' + sheetName + '" нет записей для расчёта');
+  }
+
+  const lastCol = Math.max(sheet.getLastColumn(), 6);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim().toLowerCase());
+  const colDate = headers.indexOf('дата') + 1 || 1;
+  const colKcal = headers.indexOf('ккал') + 1 || 2;
+  const colProtein = headers.indexOf('белки') + 1 || 3;
+  const colFat = headers.indexOf('жиры') + 1 || 4;
+  const colCarbs = headers.indexOf('углеводы') + 1 || 5;
+  const colDiet = headers.indexOf('рацион') + 1 || 6;
+
+  const dates = sheet.getRange(2, colDate, lastRow - 1, 1).getValues();
+  let targetRow = -1;
+  for (let i = 0; i < dates.length; i++) {
+    const cellKey = normalizeDietDateKey(dates[i][0]);
+    if (targetKey && cellKey === targetKey) {
+      targetRow = i + 2;
+      break;
+    }
+  }
+
+  if (targetRow === -1) {
+    throw new Error('Запись за дату ' + (targetKey || rawDate) + ' не найдена на листе "' + sheetName + '"');
+  }
+
+  const sheetText = String(sheet.getRange(targetRow, colDiet).getValue() || '').trim();
+  const mealText = providedText || sheetText;
+  if (!mealText) {
+    throw new Error('Текст рациона за выбранную дату пуст');
+  }
+
+  const kbju = estimateDietKbju_(mealText, cfg.apiKey, cfg.model);
+  const kcal = Number(kbju.kcal);
+  const protein = Number(kbju.protein_g);
+  const fat = Number(kbju.fat_g);
+  const carbs = Number(kbju.carbs_g);
+
+  sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? kcal : '');
+  sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? protein : '');
+  sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? fat : '');
+  sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? carbs : '');
+
+  return {
+    user: auth.username,
+    date: targetKey || rawDate,
+    row: targetRow,
+    model: cfg.model,
+    kcal: isFinite(kcal) ? kcal : '',
+    protein: isFinite(protein) ? protein : '',
+    fat: isFinite(fat) ? fat : '',
+    carbs: isFinite(carbs) ? carbs : '',
+    note: String(kbju.note || '').trim()
+  };
 }
 
 function handleGetDiet(userSpreadsheet, params, auth) {
