@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.220</title>
+  <title>LifeLog — v2.221</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3334,6 +3334,34 @@
       flex: 0 0 auto !important;
       text-align: left;
     }
+    .diet-kbju-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .diet-kbju-chart-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .diet-kbju-chart-axes-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .diet-kbju-chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    #dietKbjuChartSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+    }
     .diet-kbju-input-box--wrap-3 .diet-kbju-target {
       margin-left: 0;
       text-align: left;
@@ -3375,7 +3403,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.220</span>
+      <span class="top-status-version">v2.221</span>
     </div>
 
     <header class="topbar">
@@ -3654,6 +3682,15 @@
             <div class="row" style="justify-content: flex-end; gap: 8px; margin-top: 12px;">
               <button id="btnCalculateDietKbju" type="button" class="secondary small">Рассчитать КБЖУ</button>
               <button id="btnSaveDiet" type="button" class="primary small">сохранить</button>
+            </div>
+          </div>
+          <div id="dietKbjuChartCard" class="sub-card" style="padding: 12px; margin-top: 12px;">
+            <div class="diet-kbju-chart-head">
+              <span class="diet-kbju-chart-title">Факт и цель КБЖУ</span>
+              <span class="diet-kbju-chart-axes-note">← кКал | БЖУ (г) →</span>
+            </div>
+            <div class="diet-kbju-chart-wrap">
+              <svg id="dietKbjuChartSvg" viewBox="0 0 420 210" width="100%" height="210" role="img" aria-label="График факта и цели КБЖУ"></svg>
             </div>
           </div>
         </section>
@@ -3998,7 +4035,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.220 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.221 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4824,7 +4861,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.220';
+    const APP_VERSION = '2.221';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -10448,16 +10485,123 @@
         });
       }
 
+      function renderDietKbjuChart_(targetsCache) {
+        const svg = document.getElementById('dietKbjuChartSvg');
+        if (!svg) return;
+        const t = targetsCache || loadDietTargets();
+        const items = [
+          { key: 'kcal', label: 'кКал', axis: 'left', barColor: '#ef4444', lineColor: '#f87171', unit: '' },
+          { key: 'protein', label: 'Белки', axis: 'right', barColor: '#cbd5e1', lineColor: '#f8fafc', unit: 'г' },
+          { key: 'fat', label: 'Жиры', axis: 'right', barColor: '#eab308', lineColor: '#fde047', unit: 'г' },
+          { key: 'carbs', label: 'Углев.', axis: 'right', barColor: '#14b8a6', lineColor: '#2dd4bf', unit: 'г' }
+        ].map((item) => {
+          const inp = dietMainTargetInputs[item.key];
+          const actualRaw = inp ? String(inp.value || '').trim() : '';
+          const targetRaw = t[item.key] !== undefined && t[item.key] !== null ? String(t[item.key]).trim() : '';
+          const actual = actualRaw !== '' && isFinite(Number(actualRaw)) ? Math.max(0, Number(actualRaw)) : 0;
+          const target = targetRaw !== '' && isFinite(Number(targetRaw)) ? Math.max(0, Number(targetRaw)) : 0;
+          return { ...item, actual, target, hasTarget: target > 0 };
+        });
+
+        const W = 420;
+        const H = 210;
+        const padL = 44;
+        const padR = 40;
+        const padT = 22;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const baseY = padT + plotH;
+
+        const leftMaxRaw = Math.max(items[0].actual, items[0].target, 100);
+        const leftMax = Math.ceil((leftMaxRaw * 1.18) / 100) * 100;
+
+        const rightMaxRaw = Math.max(
+          items[1].actual, items[1].target,
+          items[2].actual, items[2].target,
+          items[3].actual, items[3].target,
+          50
+        );
+        const rightMax = Math.ceil((rightMaxRaw * 1.18) / 20) * 20;
+
+        const yForLeft = (v) => baseY - Math.max(0, Math.min(1, v / leftMax)) * plotH;
+        const yForRight = (v) => baseY - Math.max(0, Math.min(1, v / rightMax)) * plotH;
+
+        const parts = [];
+        // Horizontal gridlines & dual axis labels
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const frac = i / ticks;
+          const y = baseY - frac * plotH;
+          const lVal = Math.round(leftMax * frac);
+          const rVal = Math.round(rightMax * frac);
+          parts.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.18)" stroke-width="1" />');
+          parts.push('<text x="' + (padL - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" fill="rgba(248,113,113,0.9)" font-size="10" font-family="inherit">' + lVal + '</text>');
+          parts.push('<text x="' + (W - padR + 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="start" fill="rgba(148,163,184,0.95)" font-size="10" font-family="inherit">' + rVal + '</text>');
+        }
+
+        // Baseline
+        parts.push('<line x1="' + padL + '" y1="' + baseY + '" x2="' + (W - padR) + '" y2="' + baseY + '" stroke="rgba(148,163,184,0.4)" stroke-width="1.2" />');
+
+        const slotW = plotW / items.length;
+        const barW = Math.min(54, slotW * 0.56);
+
+        items.forEach((item, idx) => {
+          const cx = padL + slotW * idx + slotW / 2;
+          const x = cx - barW / 2;
+          const yFn = item.axis === 'left' ? yForLeft : yForRight;
+          const topY = yFn(item.actual);
+          const barH = Math.max(0, baseY - topY);
+
+          // Bar fill
+          parts.push('<rect x="' + x.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="4" ry="4" fill="' + item.barColor + '" fill-opacity="0.72" />');
+
+          // Actual value above bar
+          const valText = item.key === 'kcal' ? String(Math.round(item.actual)) : (Math.round(item.actual * 10) / 10).toString();
+          const labelY = Math.max(padT - 6, topY - 5);
+          parts.push('<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="600" font-family="inherit">' + valText + '</text>');
+
+          // Target horizontal line
+          if (item.hasTarget) {
+            const ty = yFn(item.target);
+            const lx1 = x - 7;
+            const lx2 = x + barW + 7;
+            parts.push('<line x1="' + lx1.toFixed(1) + '" y1="' + ty.toFixed(1) + '" x2="' + lx2.toFixed(1) + '" y2="' + ty.toFixed(1) + '" stroke="' + item.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
+          }
+
+          // X-axis label
+          parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 15) + '" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600" font-family="inherit">' + item.label + '</text>');
+
+          // Status badge under X-axis label
+          if (item.hasTarget) {
+            const diffPct = ((item.actual - item.target) / item.target) * 100;
+            const absPct = Math.abs(diffPct);
+            let statusText = '≈ норма';
+            let statusColor = '#22c55e';
+            if (absPct > 2) {
+              const sign = diffPct > 0 ? '+' : '';
+              statusText = sign + Math.round(diffPct) + '%';
+              statusColor = diffPct > 0 ? '#f87171' : '#c084fc';
+            }
+            parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 28) + '" text-anchor="middle" fill="' + statusColor + '" font-size="9.5" font-weight="600" font-family="inherit">' + statusText + '</text>');
+          }
+        });
+
+        svg.innerHTML = parts.join('');
+      }
+
       const origUpdateDietActualColors_ = updateDietActualColors_;
       updateDietActualColors_ = function(targetsCache) {
         origUpdateDietActualColors_(targetsCache);
         layoutDietKbjuBoxes_();
+      renderDietKbjuChart_();
+        renderDietKbjuChart_(targetsCache);
       };
 
       ['kcal', 'protein', 'fat', 'carbs'].forEach((k) => {
         const inputEl = dietMainTargetInputs[k];
         if (inputEl) {
-          inputEl.addEventListener('input', () => layoutDietKbjuBoxes_());
+          inputEl.addEventListener('input', () => { layoutDietKbjuBoxes_(); renderDietKbjuChart_(); });
         }
       });
 
@@ -11879,7 +12023,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.220).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.221).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
