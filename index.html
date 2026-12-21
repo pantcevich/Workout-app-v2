@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.236</title>
+  <title>LifeLog — v2.237</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3441,7 +3441,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.236</span>
+      <span class="top-status-version">v2.237</span>
     </div>
 
     <header class="topbar">
@@ -3750,14 +3750,20 @@
           </div>
 
           <div id="dietViewCharts" class="hidden" style="margin-top: 12px;">
-            <div class="row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <div class="row" style="justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
               <h3 style="margin: 0;">Графики КБЖУ по дням</h3>
-              <div class="row" style="gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="small primary" data-diet-chart-metric="kcal">кКал</button>
-                <button type="button" class="small secondary" data-diet-chart-metric="protein">Белки</button>
-                <button type="button" class="small secondary" data-diet-chart-metric="fat">Жиры</button>
-                <button type="button" class="small secondary" data-diet-chart-metric="carbs">Углеводы</button>
-              </div>
+              <button
+                id="btnOpenDietChartSettingsModal"
+                type="button"
+                class="refresh-icon-btn"
+                title="Настроить параметры графика"
+                aria-label="Настроить параметры графика"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
             </div>
             <div class="sub-card" style="padding: 12px;">
               <svg id="dietHistoryChartSvg" viewBox="0 0 680 280" width="100%" height="280" style="display:block;width:100%;height:auto;"></svg>
@@ -4106,7 +4112,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.236 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.237 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4921,6 +4927,53 @@
       </div>
     </div>
   </div>
+  <!-- Модальное окно: настройки параметров графика КБЖУ -->
+  <div id="dietChartSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietChartSettingsModalTitle">
+    <div class="modal-window" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 id="dietChartSettingsModalTitle">Параметры графика КБЖУ</h3>
+        <button type="button" class="small" data-close-modal="dietChartSettingsModal">Закрыть</button>
+      </div>
+      <p class="meta-line" style="margin-top: 0;">Выберите параметры для отображения на графике (не менее одного).</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin: 12px 0;">
+        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <span class="row" style="gap: 8px; align-items: center;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
+            <span>кКал</span>
+          </span>
+          <input type="checkbox" data-diet-chart-metric-check="kcal" checked />
+        </label>
+        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <span class="row" style="gap: 8px; align-items: center;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; display: inline-block;"></span>
+            <span>Белки (г)</span>
+          </span>
+          <input type="checkbox" data-diet-chart-metric-check="protein" />
+        </label>
+        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <span class="row" style="gap: 8px; align-items: center;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #eab308; display: inline-block;"></span>
+            <span>Жиры (г)</span>
+          </span>
+          <input type="checkbox" data-diet-chart-metric-check="fat" />
+        </label>
+        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
+          <span class="row" style="gap: 8px; align-items: center;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #14b8a6; display: inline-block;"></span>
+            <span>Углеводы (г)</span>
+          </span>
+          <input type="checkbox" data-diet-chart-metric-check="carbs" />
+        </label>
+      </div>
+      <div id="dietChartSettingsError" class="meta-line hidden" style="color: #fca5a5; margin-bottom: 8px;">Выберите хотя бы один параметр.</div>
+      <div class="row" style="justify-content: space-between; gap: 8px; margin-top: 14px;">
+        <button id="btnSelectAllDietChartMetrics" type="button" class="secondary small">Все параметры</button>
+        <div class="row" style="gap: 8px;">
+          <button id="btnSaveDietChartMetrics" type="button" class="primary small">Применить</button>
+        </div>
+      </div>
+    </div>
+  </div>
   </div>
 
   <script>
@@ -4933,7 +4986,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.236';
+    const APP_VERSION = '2.237';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -10762,170 +10815,211 @@
       const dietHistoryChartSvg = document.getElementById('dietHistoryChartSvg');
       const dietHistoryChartSummary = document.getElementById('dietHistoryChartSummary');
       let activeDietSubtab = 'today';
-      let activeDietChartMetric = 'kcal';
-
-      const formatTodayRu_ = () => {
-        const now = new Date();
-        const dd = String(now.getDate()).padStart(2, '0');
-        const mm = String(now.getMonth() + 1).padStart(2, '0');
-        const yyyy = now.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
+      const DIET_CHART_METRICS_KEY = 'workout_pwa_diet_chart_metrics_v1';
+      const DIET_CHART_METRIC_DEFS = {
+        kcal: { key: 'kcal', label: 'кКал', unit: 'ккал', fields: ['ккал', 'kcal'], color: '#ef4444', targetInput: dietTargetInputs.kcal, isInt: true },
+        protein: { key: 'protein', label: 'Белки', unit: 'г', fields: ['белки', 'protein'], color: '#94a3b8', targetInput: dietTargetInputs.protein, isInt: false },
+        fat: { key: 'fat', label: 'Жиры', unit: 'г', fields: ['жиры', 'fat'], color: '#eab308', targetInput: dietTargetInputs.fat, isInt: false },
+        carbs: { key: 'carbs', label: 'Углеводы', unit: 'г', fields: ['углеводы', 'carbs'], color: '#14b8a6', targetInput: dietTargetInputs.carbs, isInt: false }
       };
+      const DIET_CHART_METRIC_ORDER = ['kcal', 'protein', 'fat', 'carbs'];
 
-      const parseDietDateSortKey_ = (raw) => {
-        const s = String(raw || '').trim();
-        const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-        if (m) return Number(m[3] + m[2] + m[1]);
-        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (iso) return Number(iso[1] + iso[2] + iso[3]);
-        return 0;
-      };
-
-      const collectDietHistoryRows_ = () => {
-        const rows = Array.isArray(dietSheetRows) ? dietSheetRows.slice() : [];
-        const map = (typeof readDietMap === 'function') ? readDietMap() : {};
-        const seen = new Set(rows.map(r => normalizeDietKey(getRowFieldCI(r, ['дата', 'date']))).filter(Boolean));
-        Object.keys(map || {}).forEach((k) => {
-          const entry = map[k];
-          if (!entry) return;
-          const dk = normalizeDietKey(entry.date || k);
-          if (dk && !seen.has(dk)) {
-            seen.add(dk);
-            rows.push({
-              'дата': entry.date || k,
-              'кКал': entry.kcal || '',
-              'Белки': entry.protein || '',
-              'Жиры': entry.fat || '',
-              'Углеводы': entry.carbs || '',
-              'Рацион': entry.text || ''
-            });
+      const loadSelectedDietMetrics_ = () => {
+        try {
+          const raw = localStorage.getItem(DIET_CHART_METRICS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const valid = parsed.filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
+              if (valid.length > 0) return valid;
+            }
           }
-        });
-        return rows.sort((a, b) => {
-          const ka = parseDietDateSortKey_(getRowFieldCI(a, ['дата', 'date']));
-          const kb = parseDietDateSortKey_(getRowFieldCI(b, ['дата', 'date']));
-          return kb - ka;
-        });
+        } catch (_) {}
+        return ['kcal'];
       };
 
-      let expandedDietHistoryKeys = new Set();
+      const saveSelectedDietMetrics_ = (keys) => {
+        try {
+          localStorage.setItem(DIET_CHART_METRICS_KEY, JSON.stringify(keys));
+        } catch (_) {}
+      };
 
-      const escapeHtmlDiet_ = (s) => String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      let selectedDietChartMetrics = loadSelectedDietMetrics_();
 
-      const renderDietHistoryView_ = () => {
-        if (!dietHistoryListEl) return;
-        const rows = collectDietHistoryRows_();
-        if (!rows.length) {
-          dietHistoryListEl.innerHTML = '<div class="meta-line">Пока нет сохранённых записей рациона.</div>';
-          return;
+      const renderDietChartsView_ = (metrics = selectedDietChartMetrics) => {
+        const activeKeys = (Array.isArray(metrics) ? metrics : [])
+          .filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
+        if (!activeKeys.length) {
+          activeKeys.push('kcal');
         }
-        dietHistoryListEl.innerHTML = rows.slice(0, 60).map((r) => {
-          const d = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
-          const key = normalizeDietKey(d) || d;
-          const isOpen = expandedDietHistoryKeys.has(key);
-          const kcal = String(getRowFieldCI(r, ['ккал', 'kcal']) || '—');
-          const p = String(getRowFieldCI(r, ['белки', 'protein']) || '—');
-          const f = String(getRowFieldCI(r, ['жиры', 'fat']) || '—');
-          const c = String(getRowFieldCI(r, ['углеводы', 'carbs']) || '—');
-          const txt = String(getRowFieldCI(r, ['рацион', 'text']) || '').trim();
-          return `
-            <div class="sub-card" data-diet-history-key="${escapeHtmlDiet_(key)}" style="padding:12px 14px;border:1px solid var(--border);background:rgba(15,23,42,0.55);">
-              <button type="button" data-diet-history-toggle="${escapeHtmlDiet_(key)}" aria-expanded="${isOpen ? 'true' : 'false'}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:none;padding:0;color:inherit;cursor:pointer;text-align:left;">
-                <strong style="font-size:15px;">${escapeHtmlDiet_(d || 'Без даты')}</strong>
-                <span class="row" style="gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-                  <span class="meta-line" style="margin:0;">${escapeHtmlDiet_(kcal)} ккал · Б ${escapeHtmlDiet_(p)} / Ж ${escapeHtmlDiet_(f)} / У ${escapeHtmlDiet_(c)}</span>
-                  <span style="color:var(--accent,#38bdf8);font-size:13px;white-space:nowrap;">${isOpen ? 'Скрыть ▲' : 'Открыть ▼'}</span>
-                </span>
-              </button>
-              <div class="${isOpen ? '' : 'hidden'}" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);">
-                <div style="white-space:pre-wrap;line-height:1.5;font-size:13.5px;color:var(--text,#e2e8f0);">${txt ? escapeHtmlDiet_(txt) : '<span class="meta-line">Текст рациона не заполнен.</span>'}</div>
-                <div class="row" style="justify-content:flex-end;margin-top:10px;">
-                  <button type="button" class="secondary small" data-diet-history-open-date="${escapeHtmlDiet_(d)}">Открыть на вкладке «Сегодня»</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      };
+        selectedDietChartMetrics = DIET_CHART_METRIC_ORDER.filter(k => activeKeys.includes(k));
+        saveSelectedDietMetrics_(selectedDietChartMetrics);
 
-      const renderDietChartsView_ = (metric = activeDietChartMetric) => {
-        activeDietChartMetric = metric || 'kcal';
         if (!dietHistoryChartSvg) return;
         const rows = collectDietHistoryRows_().slice(0, 21).reverse();
-        const metricMeta = {
-          kcal: { label: 'кКал', fields: ['ккал', 'kcal'], color: '#ef4444', target: Number(dietTargetInputs.kcal && dietTargetInputs.kcal.value) || 0 },
-          protein: { label: 'Белки (г)', fields: ['белки', 'protein'], color: '#94a3b8', target: Number(dietTargetInputs.protein && dietTargetInputs.protein.value) || 0 },
-          fat: { label: 'Жиры (г)', fields: ['жиры', 'fat'], color: '#eab308', target: Number(dietTargetInputs.fat && dietTargetInputs.fat.value) || 0 },
-          carbs: { label: 'Углеводы (г)', fields: ['углеводы', 'carbs'], color: '#14b8a6', target: Number(dietTargetInputs.carbs && dietTargetInputs.carbs.value) || 0 }
-        }[activeDietChartMetric];
-
-        document.querySelectorAll('[data-diet-chart-metric]').forEach((btn) => {
-          const isAct = btn.getAttribute('data-diet-chart-metric') === activeDietChartMetric;
-          btn.classList.toggle('primary', isAct);
-          btn.classList.toggle('secondary', !isAct);
-        });
-
         if (!rows.length) {
           dietHistoryChartSvg.innerHTML = '<text x="340" y="145" text-anchor="middle" fill="#94a3b8" font-size="14">Нет данных для графика</text>';
           if (dietHistoryChartSummary) dietHistoryChartSummary.textContent = '';
           return;
         }
 
-        const vals = rows.map(r => {
-          const raw = String(getRowFieldCI(r, metricMeta.fields) || '').replace(',', '.');
-          const n = parseFloat(raw);
-          return Number.isFinite(n) ? n : 0;
+        const seriesList = selectedDietChartMetrics.map((k) => {
+          const def = DIET_CHART_METRIC_DEFS[k];
+          const target = Number(def.targetInput && def.targetInput.value) || 0;
+          const vals = rows.map(r => {
+            const raw = String(getRowFieldCI(r, def.fields) || '').replace(',', '.');
+            const n = parseFloat(raw);
+            return Number.isFinite(n) ? n : 0;
+          });
+          const maxVal = Math.max(target || 0, ...vals, 1);
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          return { def, target, vals, maxVal, avg };
         });
-        const maxVal = Math.max(metricMeta.target || 0, ...vals, 1);
-        const padL = 48, padR = 18, padT = 20, padB = 42;
+
+        const padL = 48, padR = 18, padT = 26, padB = 46;
         const w = 680, h = 280;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         const stepX = plotW / rows.length;
-        const barW = Math.max(8, Math.min(34, stepX * 0.62));
+        const isMulti = seriesList.length > 1;
+        const normMax = isMulti ? 1 : seriesList[0].maxVal;
 
         let svg = '';
+        // Legend at top
+        let legX = padL;
+        seriesList.forEach((s) => {
+          svg += `<circle cx="${legX + 5}" cy="11" r="4.5" fill="${s.def.color}"/>`;
+          svg += `<text x="${legX + 15}" y="15" fill="#cbd5e1" font-size="11">${s.def.label}</text>`;
+          legX += s.def.label.length * 7.2 + 28;
+        });
+
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
-          const tickVal = Math.round(maxVal * (1 - i / 4));
+          const pct = 1 - i / 4;
+          const tickVal = isMulti ? Math.round(pct * 100) + '%' : String(Math.round(normMax * pct));
           svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
           svg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11">${tickVal}</text>`;
         }
 
-        if (metricMeta.target > 0) {
-          const ty = padT + plotH * (1 - metricMeta.target / maxVal);
+        if (!isMulti && seriesList[0].target > 0) {
+          const ty = padT + plotH * (1 - seriesList[0].target / normMax);
           svg += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>`;
         }
 
-        const pts = [];
+        const groupBarW = Math.max(8, Math.min(36, stepX * 0.66));
+        const subBarW = Math.max(4, groupBarW / seriesList.length);
+
         rows.forEach((r, idx) => {
-          const v = vals[idx];
-          const bh = (v / maxVal) * plotH;
           const cx = padL + idx * stepX + stepX / 2;
-          const x = cx - barW / 2;
-          const y = padT + plotH - bh;
           const dLabel = String(getRowFieldCI(r, ['дата', 'date']) || '').slice(0, 5);
-          svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="4" fill="${metricMeta.color}" opacity="0.82"/>`;
           if (idx % Math.ceil(rows.length / 8) === 0 || rows.length <= 8) {
             svg += `<text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${dLabel}</text>`;
           }
-          pts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+          if (!isMulti) {
+            const s = seriesList[0];
+            const v = s.vals[idx];
+            const bh = (v / normMax) * plotH;
+            const x = cx - groupBarW / 2;
+            const y = padT + plotH - bh;
+            svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${groupBarW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="4" fill="${s.def.color}" opacity="0.82"/>`;
+          }
         });
 
-        if (pts.length > 1) {
-          svg += `<polyline fill="none" stroke="#e2e8f0" stroke-width="1.8" points="${pts.join(' ')}"/>`;
-        }
+        seriesList.forEach((s) => {
+          const pts = [];
+          rows.forEach((r, idx) => {
+            const v = s.vals[idx];
+            const ratio = isMulti ? (s.target > 0 ? v / s.target : v / s.maxVal) : (v / normMax);
+            const clampedRatio = Math.max(0, Math.min(1.25, ratio));
+            const cx = padL + idx * stepX + stepX / 2;
+            const y = padT + plotH - clampedRatio * plotH;
+            if (isMulti) {
+              const bx = cx - groupBarW / 2 + seriesList.indexOf(s) * subBarW;
+              const bh = Math.min(plotH, (v / s.maxVal) * plotH);
+              const by = padT + plotH - bh;
+              svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${Math.max(3, subBarW - 1).toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="2" fill="${s.def.color}" opacity="0.55"/>`;
+            }
+            pts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+          });
+          if (pts.length > 1) {
+            svg += `<polyline fill="none" stroke="${s.def.color}" stroke-width="2.2" points="${pts.join(' ')}"/>`;
+          }
+          pts.forEach((pt) => {
+            const parts = pt.split(',');
+            svg += `<circle cx="${parts[0]}" cy="${parts[1]}" r="3" fill="${s.def.color}"/>`;
+          });
+        });
 
         dietHistoryChartSvg.innerHTML = svg;
-        const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(activeDietChartMetric === 'kcal' ? 0 : 1);
+
         if (dietHistoryChartSummary) {
-          dietHistoryChartSummary.textContent = `Показано дней: ${rows.length} · ${metricMeta.label}, среднее: ${avg}${metricMeta.target > 0 ? ` · цель: ${metricMeta.target}` : ''}`;
+          const parts = seriesList.map((s) => {
+            const avgStr = s.def.isInt ? String(Math.round(s.avg)) : s.avg.toFixed(1);
+            const tStr = s.target > 0 ? ` (цель ${s.target})` : '';
+            return `${s.def.label}: ср. ${avgStr} ${s.def.unit}${tStr}`;
+          });
+          const modeNote = isMulti ? ' · шкала % от цели/макс.' : '';
+          dietHistoryChartSummary.textContent = `Дней: ${rows.length}${modeNote} · ${parts.join(' · ')}`;
         }
       };
+
+      const syncDietChartModalCheckboxes_ = () => {
+        document.querySelectorAll('[data-diet-chart-metric-check]').forEach((cb) => {
+          const k = cb.getAttribute('data-diet-chart-metric-check');
+          cb.checked = selectedDietChartMetrics.includes(k);
+        });
+        const errEl = document.getElementById('dietChartSettingsError');
+        if (errEl) errEl.classList.add('hidden');
+      };
+
+      const btnOpenDietChartSettings = document.getElementById('btnOpenDietChartSettingsModal');
+      const btnSelectAllDietChartMetrics = document.getElementById('btnSelectAllDietChartMetrics');
+      const btnSaveDietChartMetrics = document.getElementById('btnSaveDietChartMetrics');
+
+      if (btnOpenDietChartSettings) {
+        btnOpenDietChartSettings.addEventListener('click', () => {
+          syncDietChartModalCheckboxes_();
+          if (typeof openModal === 'function') {
+            openModal('dietChartSettingsModal');
+          } else {
+            const mEl = document.getElementById('dietChartSettingsModal');
+            if (mEl) mEl.classList.remove('hidden');
+          }
+        });
+      }
+
+      if (btnSelectAllDietChartMetrics) {
+        btnSelectAllDietChartMetrics.addEventListener('click', () => {
+          document.querySelectorAll('[data-diet-chart-metric-check]').forEach((cb) => {
+            cb.checked = true;
+          });
+          const errEl = document.getElementById('dietChartSettingsError');
+          if (errEl) errEl.classList.add('hidden');
+        });
+      }
+
+      if (btnSaveDietChartMetrics) {
+        btnSaveDietChartMetrics.addEventListener('click', () => {
+          const checked = Array.from(document.querySelectorAll('[data-diet-chart-metric-check]'))
+            .filter(cb => cb.checked)
+            .map(cb => cb.getAttribute('data-diet-chart-metric-check'))
+            .filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
+
+          if (!checked.length) {
+            const errEl = document.getElementById('dietChartSettingsError');
+            if (errEl) errEl.classList.remove('hidden');
+            return;
+          }
+
+          renderDietChartsView_(checked);
+          if (typeof closeModal === 'function') {
+            closeModal('dietChartSettingsModal');
+          } else {
+            const mEl = document.getElementById('dietChartSettingsModal');
+            if (mEl) mEl.classList.add('hidden');
+          }
+        });
+      }
 
       const setDietSubtab_ = (tabName, options = {}) => {
         activeDietSubtab = tabName || 'today';
@@ -10944,7 +11038,7 @@
         if (dietViewHistory) dietViewHistory.classList.toggle('hidden', activeDietSubtab !== 'history');
         if (dietViewCharts) dietViewCharts.classList.toggle('hidden', activeDietSubtab !== 'charts');
         if (activeDietSubtab === 'history') renderDietHistoryView_();
-        if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
+        if (activeDietSubtab === 'charts') renderDietChartsView_(selectedDietChartMetrics);
         if (activeDietSubtab === 'today' && typeof refreshDietChartNow_ === 'function') {
           refreshDietChartNow_();
         }
@@ -10982,12 +11076,6 @@
         });
       }
 
-      document.querySelectorAll('[data-diet-chart-metric]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          renderDietChartsView_(btn.getAttribute('data-diet-chart-metric') || 'kcal');
-        });
-      });
-
       if (btnReloadDiet) {
         btnReloadDiet.addEventListener('click', async () => {
           if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', true);
@@ -10996,7 +11084,7 @@
               await fetchDietRowsFromSheet(true);
             }
             if (activeDietSubtab === 'history') renderDietHistoryView_();
-            if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
+            if (activeDietSubtab === 'charts') renderDietChartsView_(selectedDietChartMetrics);
             if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
           } finally {
             if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
@@ -12460,7 +12548,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.236).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.237).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
