@@ -3462,22 +3462,9 @@
 
         <section id="tab-analytics" class="card hidden">
           <div class="section-header-row" style="gap: 8px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <h2 style="margin: 0;">Рацион</h2>
-              <button
-                id="btnOpenDietSettingsModal"
-                type="button"
-                class="refresh-icon-btn"
-                title="Целевое КБЖУ"
-                aria-label="Настройки целевого КБЖУ"
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-              </button>
-            </div>
-            <div class="meas-field-line meas-field-line--date" style="margin: 0;">
+            <h2 style="margin: 0;">Рацион</h2>
+            <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+              <div class="meas-field-line meas-field-line--date" style="margin: 0;">
               <span class="meas-name-chip" aria-hidden="true">дата</span>
               <span class="meas-input-row">
                 <span class="date-input-wrap">
@@ -3492,6 +3479,19 @@
                   <input id="dietDatePicker" type="date" class="hidden-date-picker" tabindex="-1" aria-hidden="true" />
                 </span>
               </span>
+            </div>
+              <button
+                id="btnOpenDietSettingsModal"
+                type="button"
+                class="refresh-icon-btn"
+                title="Целевое КБЖУ"
+                aria-label="Настройки целевого КБЖУ"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
             </div>
           </div>
           <div id="dietDateStatusBanner" class="fact-date-banner hidden" style="margin-top: 12px;">
@@ -4653,6 +4653,39 @@
         <div class="row" style="gap: 8px;">
               <button id="btnSaveUserData" type="button" class="primary small">Сохранить</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: настройки целевого КБЖУ -->
+  <div id="dietSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietSettingsModalTitle">
+    <div class="modal-window" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3 id="dietSettingsModalTitle">Целевое КБЖУ</h3>
+        <button type="button" class="small" data-close-modal="dietSettingsModal">Закрыть</button>
+      </div>
+      <p class="meta-line" style="margin-top: 0;">Значения сохраняются локально и показываются как ориентир в полях рациона.</p>
+      <div class="diet-kbju-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="diet-kbju-field">
+          <label class="diet-kbju-label" for="targetDietKcal">Цель: кКал</label>
+          <input id="targetDietKcal" class="diet-kbju-input" type="number" step="1" min="0" inputmode="numeric" placeholder="например, 2200" />
+        </div>
+        <div class="diet-kbju-field">
+          <label class="diet-kbju-label" for="targetDietProtein">Цель: белки (г)</label>
+          <input id="targetDietProtein" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 160" />
+        </div>
+        <div class="diet-kbju-field">
+          <label class="diet-kbju-label" for="targetDietFat">Цель: жиры (г)</label>
+          <input id="targetDietFat" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 65" />
+        </div>
+        <div class="diet-kbju-field">
+          <label class="diet-kbju-label" for="targetDietCarbs">Цель: углеводы (г)</label>
+          <input id="targetDietCarbs" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 250" />
+        </div>
+      </div>
+      <div class="row" style="justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button id="btnResetDietTargets" type="button" class="secondary small">Сбросить</button>
+        <button id="btnSaveDietTargets" type="button" class="primary small">Сохранить</button>
       </div>
     </div>
   </div>
@@ -10084,20 +10117,20 @@
       const btnEditDiet = document.getElementById('btnEditCompletedDiet');
       const btnCancelEditDiet = document.getElementById('btnCancelEditCompletedDiet');
       const btnCalculateDietKbju = document.getElementById('btnCalculateDietKbju');
+        const btnSaveDiet = document.getElementById('btnSaveDiet');
 
-      // Целевое КБЖУ (локальные настройки и ориентиры в полях)
       const DIET_TARGETS_KEY = 'workout_pwa_diet_targets_v1';
       const btnOpenDietSettings = document.getElementById('btnOpenDietSettingsModal');
-      const dietSettingsModal = document.getElementById('dietSettingsModal');
       const btnSaveDietTargets = document.getElementById('btnSaveDietTargets');
       const btnResetDietTargets = document.getElementById('btnResetDietTargets');
-      const targetDietInputs = {
+
+      const dietTargetInputs = {
         kcal: document.getElementById('targetDietKcal'),
         protein: document.getElementById('targetDietProtein'),
         fat: document.getElementById('targetDietFat'),
         carbs: document.getElementById('targetDietCarbs')
       };
-      const targetDietHints = {
+      const dietTargetHints = {
         kcal: document.getElementById('dietTargetKcalHint'),
         protein: document.getElementById('dietTargetProteinHint'),
         fat: document.getElementById('dietTargetFatHint'),
@@ -10109,51 +10142,71 @@
         fat: document.getElementById('dietFat'),
         carbs: document.getElementById('dietCarbs')
       };
-      const loadDietTargets = () => {
+
+      function loadDietTargets() {
         try {
           const raw = localStorage.getItem(DIET_TARGETS_KEY);
           return raw ? JSON.parse(raw) : {};
         } catch (e) {
           return {};
         }
-      };
-      const applyDietTargetsUI = () => {
+      }
+
+      function applyDietTargetsUI() {
         const t = loadDietTargets();
         ['kcal', 'protein', 'fat', 'carbs'].forEach((k) => {
-          const val = t[k] !== undefined && t[k] !== '' ? String(t[k]).trim() : '';
-          if (targetDietHints[k]) targetDietHints[k].textContent = val ? `/ ${val}` : '';
+          const val = t[k] !== undefined && t[k] !== null && String(t[k]).trim() !== '' ? String(t[k]).trim() : '';
+          if (dietTargetHints[k]) dietTargetHints[k].textContent = val ? '/ ' + val : '';
           if (dietMainTargetInputs[k]) dietMainTargetInputs[k].placeholder = val || '0';
-          if (targetDietInputs[k]) targetDietInputs[k].value = val;
-        });
-      };
-      if (btnOpenDietSettings && dietSettingsModal) {
-        btnOpenDietSettings.addEventListener('click', () => {
-          applyDietTargetsUI();
-          dietSettingsModal.classList.remove('hidden');
+          if (dietTargetInputs[k]) dietTargetInputs[k].value = val;
         });
       }
+
+      if (btnOpenDietSettings) {
+        btnOpenDietSettings.addEventListener('click', () => {
+          applyDietTargetsUI();
+          if (typeof openModal === 'function') {
+            openModal('dietSettingsModal');
+          } else {
+            const modalEl = document.getElementById('dietSettingsModal');
+            if (modalEl) modalEl.classList.remove('hidden');
+          }
+        });
+      }
+
       if (btnSaveDietTargets) {
         btnSaveDietTargets.addEventListener('click', () => {
           const next = {
-            kcal: targetDietInputs.kcal ? targetDietInputs.kcal.value.trim() : '',
-            protein: targetDietInputs.protein ? targetDietInputs.protein.value.trim() : '',
-            fat: targetDietInputs.fat ? targetDietInputs.fat.value.trim() : '',
-            carbs: targetDietInputs.carbs ? targetDietInputs.carbs.value.trim() : ''
+            kcal: dietTargetInputs.kcal ? dietTargetInputs.kcal.value.trim() : '',
+            protein: dietTargetInputs.protein ? dietTargetInputs.protein.value.trim() : '',
+            fat: dietTargetInputs.fat ? dietTargetInputs.fat.value.trim() : '',
+            carbs: dietTargetInputs.carbs ? dietTargetInputs.carbs.value.trim() : ''
           };
           localStorage.setItem(DIET_TARGETS_KEY, JSON.stringify(next));
           applyDietTargetsUI();
-          if (dietSettingsModal) dietSettingsModal.classList.add('hidden');
+          if (typeof closeModal === 'function') {
+            closeModal('dietSettingsModal');
+          } else {
+            const modalEl = document.getElementById('dietSettingsModal');
+            if (modalEl) modalEl.classList.add('hidden');
+          }
         });
       }
+
       if (btnResetDietTargets) {
         btnResetDietTargets.addEventListener('click', () => {
           localStorage.removeItem(DIET_TARGETS_KEY);
           applyDietTargetsUI();
-          if (dietSettingsModal) dietSettingsModal.classList.add('hidden');
+          if (typeof closeModal === 'function') {
+            closeModal('dietSettingsModal');
+          } else {
+            const modalEl = document.getElementById('dietSettingsModal');
+            if (modalEl) modalEl.classList.add('hidden');
+          }
         });
       }
+
       applyDietTargetsUI();
-        const btnSaveDiet = document.getElementById('btnSaveDiet');
 
       let dietSheetRows = [];
       let dietLoadedOnce = false;
@@ -13380,37 +13433,5 @@
       prefillMeasurementsDefaultsFromProfile();
     })();
   </script>
-  <div id="dietSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietSettingsModalTitle">
-    <div class="modal-window" style="max-width: 420px;">
-      <div class="modal-header">
-        <h3 id="dietSettingsModalTitle">Целевое КБЖУ</h3>
-        <button type="button" class="small" data-close-modal="dietSettingsModal">Закрыть</button>
-      </div>
-      <p class="meta-line" style="margin-top: 0;">Значения сохраняются локально и показываются как ориентир в полях рациона.</p>
-      <div class="diet-kbju-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
-        <div class="diet-kbju-field">
-          <label class="diet-kbju-label" for="targetDietKcal">Цель: кКал</label>
-          <input id="targetDietKcal" class="diet-kbju-input" type="number" step="1" min="0" inputmode="numeric" placeholder="например, 2200" />
-        </div>
-        <div class="diet-kbju-field">
-          <label class="diet-kbju-label" for="targetDietProtein">Цель: белки (г)</label>
-          <input id="targetDietProtein" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 160" />
-        </div>
-        <div class="diet-kbju-field">
-          <label class="diet-kbju-label" for="targetDietFat">Цель: жиры (г)</label>
-          <input id="targetDietFat" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 65" />
-        </div>
-        <div class="diet-kbju-field">
-          <label class="diet-kbju-label" for="targetDietCarbs">Цель: углеводы (г)</label>
-          <input id="targetDietCarbs" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="например, 250" />
-        </div>
-      </div>
-      <div class="row" style="justify-content: flex-end; gap: 8px; margin-top: 14px;">
-        <button id="btnResetDietTargets" type="button" class="secondary small">Сбросить</button>
-        <button id="btnSaveDietTargets" type="button" class="primary small">Сохранить</button>
-      </div>
-    </div>
-  </div>
-
 </body>
 </html>
