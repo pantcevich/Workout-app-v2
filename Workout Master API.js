@@ -1,4 +1,4 @@
-const APP_VERSION = '2.237';
+const APP_VERSION = '2.238';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1558,10 +1558,24 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
   const rawDate = String(rowObj['дата'] || rowObj.date || '').trim();
   const dateKey = normalizeDietDateKey(rawDate);
   const dateVal = dateKey || rawDate;
-  const kcalVal = rowObj['кКал'] !== undefined ? rowObj['кКал'] : (rowObj.kcal ?? '');
-  const proteinVal = rowObj['Белки'] !== undefined ? rowObj['Белки'] : (rowObj.protein ?? '');
-  const fatVal = rowObj['Жиры'] !== undefined ? rowObj['Жиры'] : (rowObj.fat ?? '');
-  const carbsVal = rowObj['Углеводы'] !== undefined ? rowObj['Углеводы'] : (rowObj.carbs ?? '');
+  const parseDietNum_ = (v) => {
+    if (v === '' || v === null || v === undefined) return '';
+    if (Object.prototype.toString.call(v) === '[object Date]') return '';
+    const s = String(v).replace(/\s+/g, '').replace(',', '.').trim();
+    if (!s) return '';
+    const n = Number(s);
+    return isFinite(n) ? n : '';
+  };
+
+  const kcalRaw = rowObj['кКал'] !== undefined ? rowObj['кКал'] : (rowObj.kcal ?? '');
+  const proteinRaw = rowObj['Белки'] !== undefined ? rowObj['Белки'] : (rowObj.protein ?? '');
+  const fatRaw = rowObj['Жиры'] !== undefined ? rowObj['Жиры'] : (rowObj.fat ?? '');
+  const carbsRaw = rowObj['Углеводы'] !== undefined ? rowObj['Углеводы'] : (rowObj.carbs ?? '');
+
+  const kcalVal = parseDietNum_(kcalRaw);
+  const proteinVal = parseDietNum_(proteinRaw);
+  const fatVal = parseDietNum_(fatRaw);
+  const carbsVal = parseDietNum_(carbsRaw);
   const dietVal = rowObj['Рацион'] !== undefined ? rowObj['Рацион'] : (rowObj.text ?? '');
 
   const rowValues = [dateVal, kcalVal, proteinVal, fatVal, carbsVal, dietVal];
@@ -1587,7 +1601,10 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
     }
   }
 
-  sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
+  const targetRange = sheet.getRange(targetRow, 1, 1, 6);
+  targetRange.setValues([rowValues]);
+  sheet.getRange(targetRow, 2, 1, 1).setNumberFormat('0.0');
+  sheet.getRange(targetRow, 3, 1, 3).setNumberFormat('0.0');
   return { sheet: sheetName, row: targetRow, removedDuplicates: Math.max(0, matchedRows.length - 1), user: auth.username };
 }
 
