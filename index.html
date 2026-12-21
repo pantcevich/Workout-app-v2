@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.230</title>
+  <title>LifeLog — v2.231</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3408,7 +3408,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.230</span>
+      <span class="top-status-version">v2.231</span>
     </div>
 
     <header class="topbar">
@@ -3708,9 +3708,9 @@
           </div>
                   </div>
           <div id="dietViewHistory" class="hidden" style="margin-top: 12px;">
-            <div class="row" style="justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <div class="row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
               <h3 style="margin: 0;">История рационов</h3>
-              <span class="meta-line">Нажмите на запись, чтобы открыть её на вкладке «Сегодня»</span>
+              <span class="meta-line">Нажмите «Открыть ▲/▼», чтобы прочитать рацион, или «На вкладку Сегодня»</span>
             </div>
             <div id="dietHistoryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
@@ -4072,7 +4072,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.230 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.231 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4899,7 +4899,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.230';
+    const APP_VERSION = '2.231';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -10774,6 +10774,14 @@
         });
       };
 
+      let expandedDietHistoryKeys = new Set();
+
+      const escapeHtmlDiet_ = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
       const renderDietHistoryView_ = () => {
         if (!dietHistoryListEl) return;
         const rows = collectDietHistoryRows_();
@@ -10783,20 +10791,29 @@
         }
         dietHistoryListEl.innerHTML = rows.slice(0, 60).map((r) => {
           const d = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
+          const key = normalizeDietKey(d) || d;
+          const isOpen = expandedDietHistoryKeys.has(key);
           const kcal = String(getRowFieldCI(r, ['ккал', 'kcal']) || '—');
           const p = String(getRowFieldCI(r, ['белки', 'protein']) || '—');
           const f = String(getRowFieldCI(r, ['жиры', 'fat']) || '—');
           const c = String(getRowFieldCI(r, ['углеводы', 'carbs']) || '—');
-          const txt = String(getRowFieldCI(r, ['рацион', 'text']) || '').replace(/\s+/g, ' ').trim();
-          const preview = txt.length > 120 ? txt.slice(0, 120) + '…' : txt;
+          const txt = String(getRowFieldCI(r, ['рацион', 'text']) || '').trim();
           return `
-            <button type="button" class="sub-card" data-diet-history-date="${d.replace(/"/g, '&quot;')}" style="text-align:left;padding:10px 12px;cursor:pointer;border:1px solid var(--border);background:rgba(15,23,42,0.55);">
-              <div class="row" style="justify-content:space-between;align-items:center;gap:8px;">
-                <strong>${d || 'Без даты'}</strong>
-                <span class="meta-line">${kcal} ккал · Б ${p} / Ж ${f} / У ${c}</span>
+            <div class="sub-card" data-diet-history-key="${escapeHtmlDiet_(key)}" style="padding:12px 14px;border:1px solid var(--border);background:rgba(15,23,42,0.55);">
+              <button type="button" data-diet-history-toggle="${escapeHtmlDiet_(key)}" aria-expanded="${isOpen ? 'true' : 'false'}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:none;padding:0;color:inherit;cursor:pointer;text-align:left;">
+                <strong style="font-size:15px;">${escapeHtmlDiet_(d || 'Без даты')}</strong>
+                <span class="row" style="gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                  <span class="meta-line" style="margin:0;">${escapeHtmlDiet_(kcal)} ккал · Б ${escapeHtmlDiet_(p)} / Ж ${escapeHtmlDiet_(f)} / У ${escapeHtmlDiet_(c)}</span>
+                  <span style="color:var(--accent,#38bdf8);font-size:13px;white-space:nowrap;">${isOpen ? 'Скрыть ▲' : 'Открыть ▼'}</span>
+                </span>
+              </button>
+              <div class="${isOpen ? '' : 'hidden'}" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);">
+                <div style="white-space:pre-wrap;line-height:1.5;font-size:13.5px;color:var(--text,#e2e8f0);">${txt ? escapeHtmlDiet_(txt) : '<span class="meta-line">Текст рациона не заполнен.</span>'}</div>
+                <div class="row" style="justify-content:flex-end;margin-top:10px;">
+                  <button type="button" class="secondary small" data-diet-history-open-date="${escapeHtmlDiet_(d)}">Открыть на вкладке «Сегодня»</button>
+                </div>
               </div>
-              ${preview ? `<div class="meta-line" style="margin-top:4px;">${preview.replace(/</g, '&lt;')}</div>` : ''}
-            </button>
+            </div>
           `;
         }).join('');
       };
@@ -10906,14 +10923,26 @@
 
       if (dietHistoryListEl) {
         dietHistoryListEl.addEventListener('click', (ev) => {
-          const item = ev.target && ev.target.closest('[data-diet-history-date]');
-          if (!item) return;
-          const pickedDate = item.getAttribute('data-diet-history-date') || '';
-          if (pickedDate && dateInput) {
-            dateInput.value = pickedDate;
-            dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+          const openBtn = ev.target && ev.target.closest('[data-diet-history-open-date]');
+          if (openBtn) {
+            const pickedDate = openBtn.getAttribute('data-diet-history-open-date') || '';
+            if (pickedDate && dateInput) {
+              dateInput.value = pickedDate;
+              dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            setDietSubtab_('today', { jumpToToday: false });
+            return;
           }
-          setDietSubtab_('today', { jumpToToday: false });
+          const toggleBtn = ev.target && ev.target.closest('[data-diet-history-toggle]');
+          if (!toggleBtn) return;
+          const key = toggleBtn.getAttribute('data-diet-history-toggle') || '';
+          if (!key) return;
+          if (expandedDietHistoryKeys.has(key)) {
+            expandedDietHistoryKeys.delete(key);
+          } else {
+            expandedDietHistoryKeys.add(key);
+          }
+          renderDietHistoryView_();
         });
       }
 
@@ -12366,7 +12395,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.230).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.231).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
