@@ -3750,14 +3750,14 @@
           </div>
 
           <div id="dietViewCharts" class="hidden" style="margin-top: 12px;">
-            <div class="row" style="justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
               <h3 style="margin: 0;">Графики КБЖУ по дням</h3>
               <button
                 id="btnOpenDietChartSettingsModal"
                 type="button"
                 class="refresh-icon-btn"
-                title="Настроить параметры графика"
-                aria-label="Настроить параметры графика"
+                title="Настройки графиков КБЖУ"
+                aria-label="Настройки графиков КБЖУ"
               >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="3"></circle>
@@ -4927,49 +4927,39 @@
       </div>
     </div>
   </div>
-  <!-- Модальное окно: настройки параметров графика КБЖУ -->
+
+  <!-- Модальное окно: настройки графиков КБЖУ -->
   <div id="dietChartSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietChartSettingsModalTitle">
     <div class="modal-window" style="max-width: 420px;">
       <div class="modal-header">
-        <h3 id="dietChartSettingsModalTitle">Параметры графика КБЖУ</h3>
+        <h3 id="dietChartSettingsModalTitle">Настройки графиков КБЖУ</h3>
         <button type="button" class="small" data-close-modal="dietChartSettingsModal">Закрыть</button>
       </div>
-      <p class="meta-line" style="margin-top: 0;">Выберите параметры для отображения на графике (не менее одного).</p>
-      <div style="display: flex; flex-direction: column; gap: 10px; margin: 12px 0;">
-        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-          <span class="row" style="gap: 8px; align-items: center;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
-            <span>кКал</span>
-          </span>
-          <input type="checkbox" data-diet-chart-metric-check="kcal" checked />
+      <p class="meta-line" style="margin-top: 0;">Выберите параметры для отображения на графике (минимум один).</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin: 10px 0;">
+        <label class="row" style="justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;">
+          <span class="row" style="gap: 8px; align-items: center;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span>кКал</span>
+          <input type="checkbox" data-diet-chart-metric-toggle="kcal" checked />
         </label>
-        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-          <span class="row" style="gap: 8px; align-items: center;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; display: inline-block;"></span>
-            <span>Белки (г)</span>
-          </span>
-          <input type="checkbox" data-diet-chart-metric-check="protein" />
+        <label class="row" style="justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;">
+          <span class="row" style="gap: 8px; align-items: center;"><span style="width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>Белки (г)</span>
+          <input type="checkbox" data-diet-chart-metric-toggle="protein" />
         </label>
-        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-          <span class="row" style="gap: 8px; align-items: center;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #eab308; display: inline-block;"></span>
-            <span>Жиры (г)</span>
-          </span>
-          <input type="checkbox" data-diet-chart-metric-check="fat" />
+        <label class="row" style="justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;">
+          <span class="row" style="gap: 8px; align-items: center;"><span style="width:10px;height:10px;border-radius:50%;background:#eab308;display:inline-block;"></span>Жиры (г)</span>
+          <input type="checkbox" data-diet-chart-metric-toggle="fat" />
         </label>
-        <label class="row" style="justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">
-          <span class="row" style="gap: 8px; align-items: center;">
-            <span style="width: 10px; height: 10px; border-radius: 50%; background: #14b8a6; display: inline-block;"></span>
-            <span>Углеводы (г)</span>
-          </span>
-          <input type="checkbox" data-diet-chart-metric-check="carbs" />
+        <label class="row" style="justify-content: space-between; align-items: center; cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;">
+          <span class="row" style="gap: 8px; align-items: center;"><span style="width:10px;height:10px;border-radius:50%;background:#14b8a6;display:inline-block;"></span>Углеводы (г)</span>
+          <input type="checkbox" data-diet-chart-metric-toggle="carbs" />
         </label>
       </div>
       <div id="dietChartSettingsError" class="meta-line hidden" style="color: #fca5a5; margin-bottom: 8px;">Выберите хотя бы один параметр.</div>
-      <div class="row" style="justify-content: space-between; gap: 8px; margin-top: 14px;">
-        <button id="btnSelectAllDietChartMetrics" type="button" class="secondary small">Все параметры</button>
+      <div class="row" style="justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px;">
+        <button id="btnSelectAllDietChartMetrics" type="button" class="secondary small">Выбрать все</button>
         <div class="row" style="gap: 8px;">
-          <button id="btnSaveDietChartMetrics" type="button" class="primary small">Применить</button>
+          <button id="btnCancelDietChartSettings" type="button" class="secondary small" data-close-modal="dietChartSettingsModal">Отмена</button>
+          <button id="btnSaveDietChartSettings" type="button" class="primary small">Сохранить</button>
         </div>
       </div>
     </div>
@@ -10815,47 +10805,136 @@
       const dietHistoryChartSvg = document.getElementById('dietHistoryChartSvg');
       const dietHistoryChartSummary = document.getElementById('dietHistoryChartSummary');
       let activeDietSubtab = 'today';
-      const DIET_CHART_METRICS_KEY = 'workout_pwa_diet_chart_metrics_v1';
-      const DIET_CHART_METRIC_DEFS = {
-        kcal: { key: 'kcal', label: 'кКал', unit: 'ккал', fields: ['ккал', 'kcal'], color: '#ef4444', targetInput: dietTargetInputs.kcal, isInt: true },
-        protein: { key: 'protein', label: 'Белки', unit: 'г', fields: ['белки', 'protein'], color: '#94a3b8', targetInput: dietTargetInputs.protein, isInt: false },
-        fat: { key: 'fat', label: 'Жиры', unit: 'г', fields: ['жиры', 'fat'], color: '#eab308', targetInput: dietTargetInputs.fat, isInt: false },
-        carbs: { key: 'carbs', label: 'Углеводы', unit: 'г', fields: ['углеводы', 'carbs'], color: '#14b8a6', targetInput: dietTargetInputs.carbs, isInt: false }
-      };
-      const DIET_CHART_METRIC_ORDER = ['kcal', 'protein', 'fat', 'carbs'];
+      let activeDietChartMetric = 'kcal';
 
-      const loadSelectedDietMetrics_ = () => {
+      const formatTodayRu_ = () => {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        return `${dd}.${mm}.${yyyy}`;
+      };
+
+      const parseDietDateSortKey_ = (raw) => {
+        const s = String(raw || '').trim();
+        const m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+        if (m) return Number(m[3] + m[2] + m[1]);
+        const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (iso) return Number(iso[1] + iso[2] + iso[3]);
+        return 0;
+      };
+
+      const collectDietHistoryRows_ = () => {
+        const rows = Array.isArray(dietSheetRows) ? dietSheetRows.slice() : [];
+        const map = (typeof readDietMap === 'function') ? readDietMap() : {};
+        const seen = new Set(rows.map(r => normalizeDietKey(getRowFieldCI(r, ['дата', 'date']))).filter(Boolean));
+        Object.keys(map || {}).forEach((k) => {
+          const entry = map[k];
+          if (!entry) return;
+          const dk = normalizeDietKey(entry.date || k);
+          if (dk && !seen.has(dk)) {
+            seen.add(dk);
+            rows.push({
+              'дата': entry.date || k,
+              'кКал': entry.kcal || '',
+              'Белки': entry.protein || '',
+              'Жиры': entry.fat || '',
+              'Углеводы': entry.carbs || '',
+              'Рацион': entry.text || ''
+            });
+          }
+        });
+        return rows.sort((a, b) => {
+          const ka = parseDietDateSortKey_(getRowFieldCI(a, ['дата', 'date']));
+          const kb = parseDietDateSortKey_(getRowFieldCI(b, ['дата', 'date']));
+          return kb - ka;
+        });
+      };
+
+      let expandedDietHistoryKeys = new Set();
+
+      const escapeHtmlDiet_ = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const renderDietHistoryView_ = () => {
+        if (!dietHistoryListEl) return;
+        const rows = collectDietHistoryRows_();
+        if (!rows.length) {
+          dietHistoryListEl.innerHTML = '<div class="meta-line">Пока нет сохранённых записей рациона.</div>';
+          return;
+        }
+        dietHistoryListEl.innerHTML = rows.slice(0, 60).map((r) => {
+          const d = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
+          const key = normalizeDietKey(d) || d;
+          const isOpen = expandedDietHistoryKeys.has(key);
+          const kcal = String(getRowFieldCI(r, ['ккал', 'kcal']) || '—');
+          const p = String(getRowFieldCI(r, ['белки', 'protein']) || '—');
+          const f = String(getRowFieldCI(r, ['жиры', 'fat']) || '—');
+          const c = String(getRowFieldCI(r, ['углеводы', 'carbs']) || '—');
+          const txt = String(getRowFieldCI(r, ['рацион', 'text']) || '').trim();
+          return `
+            <div class="sub-card" data-diet-history-key="${escapeHtmlDiet_(key)}" style="padding:12px 14px;border:1px solid var(--border);background:rgba(15,23,42,0.55);">
+              <button type="button" data-diet-history-toggle="${escapeHtmlDiet_(key)}" aria-expanded="${isOpen ? 'true' : 'false'}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:none;padding:0;color:inherit;cursor:pointer;text-align:left;">
+                <strong style="font-size:15px;">${escapeHtmlDiet_(d || 'Без даты')}</strong>
+                <span class="row" style="gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                  <span class="meta-line" style="margin:0;">${escapeHtmlDiet_(kcal)} ккал · Б ${escapeHtmlDiet_(p)} / Ж ${escapeHtmlDiet_(f)} / У ${escapeHtmlDiet_(c)}</span>
+                  <span style="color:var(--accent,#38bdf8);font-size:13px;white-space:nowrap;">${isOpen ? 'Скрыть ▲' : 'Открыть ▼'}</span>
+                </span>
+              </button>
+              <div class="${isOpen ? '' : 'hidden'}" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.18);">
+                <div style="white-space:pre-wrap;line-height:1.5;font-size:13.5px;color:var(--text,#e2e8f0);">${txt ? escapeHtmlDiet_(txt) : '<span class="meta-line">Текст рациона не заполнен.</span>'}</div>
+                <div class="row" style="justify-content:flex-end;margin-top:10px;">
+                  <button type="button" class="secondary small" data-diet-history-open-date="${escapeHtmlDiet_(d)}">Открыть на вкладке «Сегодня»</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      const DIET_CHART_METRICS_KEY = 'workout_pwa_diet_chart_metrics_v1';
+      const DIET_CHART_METRIC_ORDER = ['kcal', 'protein', 'fat', 'carbs'];
+      const DIET_CHART_META = {
+        kcal: { label: 'кКал', fields: ['ккал', 'kcal'], color: '#ef4444', targetKey: 'kcal' },
+        protein: { label: 'Белки (г)', fields: ['белки', 'protein'], color: '#94a3b8', targetKey: 'protein' },
+        fat: { label: 'Жиры (г)', fields: ['жиры', 'fat'], color: '#eab308', targetKey: 'fat' },
+        carbs: { label: 'Углеводы (г)', fields: ['углеводы', 'carbs'], color: '#14b8a6', targetKey: 'carbs' }
+      };
+
+      const loadSelectedDietChartMetrics_ = () => {
         try {
           const raw = localStorage.getItem(DIET_CHART_METRICS_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              const valid = parsed.filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
+              const valid = parsed.filter(k => DIET_CHART_METRIC_ORDER.includes(k));
               if (valid.length > 0) return valid;
             }
           }
-        } catch (_) {}
+        } catch (e) {}
         return ['kcal'];
       };
 
-      const saveSelectedDietMetrics_ = (keys) => {
+      let selectedDietChartMetrics = loadSelectedDietChartMetrics_();
+
+      const saveSelectedDietChartMetrics_ = (arr) => {
+        const valid = Array.isArray(arr) ? arr.filter(k => DIET_CHART_METRIC_ORDER.includes(k)) : [];
+        selectedDietChartMetrics = valid.length > 0 ? valid : ['kcal'];
         try {
-          localStorage.setItem(DIET_CHART_METRICS_KEY, JSON.stringify(keys));
-        } catch (_) {}
+          localStorage.setItem(DIET_CHART_METRICS_KEY, JSON.stringify(selectedDietChartMetrics));
+        } catch (e) {}
       };
 
-      let selectedDietChartMetrics = loadSelectedDietMetrics_();
-
-      const renderDietChartsView_ = (metrics = selectedDietChartMetrics) => {
-        const activeKeys = (Array.isArray(metrics) ? metrics : [])
-          .filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
-        if (!activeKeys.length) {
-          activeKeys.push('kcal');
-        }
-        selectedDietChartMetrics = DIET_CHART_METRIC_ORDER.filter(k => activeKeys.includes(k));
-        saveSelectedDietMetrics_(selectedDietChartMetrics);
-
+      const renderDietChartsView_ = (metricsArg) => {
         if (!dietHistoryChartSvg) return;
+        const activeMetrics = (Array.isArray(metricsArg) && metricsArg.length > 0)
+          ? metricsArg.filter(k => DIET_CHART_METRIC_ORDER.includes(k))
+          : selectedDietChartMetrics;
+        const metricsToDraw = activeMetrics.length > 0 ? activeMetrics : ['kcal'];
+
         const rows = collectDietHistoryRows_().slice(0, 21).reverse();
         if (!rows.length) {
           dietHistoryChartSvg.innerHTML = '<text x="340" y="145" text-anchor="middle" fill="#94a3b8" font-size="14">Нет данных для графика</text>';
@@ -10863,163 +10942,74 @@
           return;
         }
 
-        const seriesList = selectedDietChartMetrics.map((k) => {
-          const def = DIET_CHART_METRIC_DEFS[k];
-          const target = Number(def.targetInput && def.targetInput.value) || 0;
-          const vals = rows.map(r => {
-            const raw = String(getRowFieldCI(r, def.fields) || '').replace(',', '.');
+        const seriesData = metricsToDraw.map((mKey) => {
+          const meta = DIET_CHART_META[mKey];
+          const targetEl = dietTargetInputs && dietTargetInputs[meta.targetKey];
+          const target = Number(targetEl && targetEl.value) || 0;
+          const vals = rows.map((r) => {
+            const raw = String(getRowFieldCI(r, meta.fields) || '').replace(',', '.');
             const n = parseFloat(raw);
             return Number.isFinite(n) ? n : 0;
           });
-          const maxVal = Math.max(target || 0, ...vals, 1);
-          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-          return { def, target, vals, maxVal, avg };
+          return { key: mKey, meta, target, vals };
         });
 
-        const padL = 48, padR = 18, padT = 26, padB = 46;
+        const maxVal = Math.max(
+          1,
+          ...seriesData.flatMap(s => [s.target || 0, ...s.vals])
+        );
+
+        const padL = 48, padR = 18, padT = 20, padB = 42;
         const w = 680, h = 280;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         const stepX = plotW / rows.length;
-        const isMulti = seriesList.length > 1;
-        const normMax = isMulti ? 1 : seriesList[0].maxVal;
+        const groupW = Math.max(10, Math.min(44, stepX * 0.72));
+        const barW = Math.max(4, groupW / seriesData.length);
 
         let svg = '';
-        // Legend at top
-        let legX = padL;
-        seriesList.forEach((s) => {
-          svg += `<circle cx="${legX + 5}" cy="11" r="4.5" fill="${s.def.color}"/>`;
-          svg += `<text x="${legX + 15}" y="15" fill="#cbd5e1" font-size="11">${s.def.label}</text>`;
-          legX += s.def.label.length * 7.2 + 28;
-        });
-
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
-          const pct = 1 - i / 4;
-          const tickVal = isMulti ? Math.round(pct * 100) + '%' : String(Math.round(normMax * pct));
+          const tickVal = Math.round(maxVal * (1 - i / 4));
           svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
           svg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11">${tickVal}</text>`;
         }
 
-        if (!isMulti && seriesList[0].target > 0) {
-          const ty = padT + plotH * (1 - seriesList[0].target / normMax);
-          svg += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-        }
-
-        const groupBarW = Math.max(8, Math.min(36, stepX * 0.66));
-        const subBarW = Math.max(4, groupBarW / seriesList.length);
-
-        rows.forEach((r, idx) => {
-          const cx = padL + idx * stepX + stepX / 2;
-          const dLabel = String(getRowFieldCI(r, ['дата', 'date']) || '').slice(0, 5);
-          if (idx % Math.ceil(rows.length / 8) === 0 || rows.length <= 8) {
-            svg += `<text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${dLabel}</text>`;
-          }
-          if (!isMulti) {
-            const s = seriesList[0];
-            const v = s.vals[idx];
-            const bh = (v / normMax) * plotH;
-            const x = cx - groupBarW / 2;
-            const y = padT + plotH - bh;
-            svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${groupBarW.toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="4" fill="${s.def.color}" opacity="0.82"/>`;
+        seriesData.forEach((s) => {
+          if (s.target > 0) {
+            const ty = padT + plotH * (1 - s.target / maxVal);
+            svg += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="${s.meta.color}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7"/>`;
           }
         });
 
-        seriesList.forEach((s) => {
-          const pts = [];
-          rows.forEach((r, idx) => {
+        rows.forEach((r, idx) => {
+          const cx = padL + idx * stepX + stepX / 2;
+          const groupStartX = cx - groupW / 2;
+          const dLabel = String(getRowFieldCI(r, ['дата', 'date']) || '').slice(0, 5);
+
+          seriesData.forEach((s, mIdx) => {
             const v = s.vals[idx];
-            const ratio = isMulti ? (s.target > 0 ? v / s.target : v / s.maxVal) : (v / normMax);
-            const clampedRatio = Math.max(0, Math.min(1.25, ratio));
-            const cx = padL + idx * stepX + stepX / 2;
-            const y = padT + plotH - clampedRatio * plotH;
-            if (isMulti) {
-              const bx = cx - groupBarW / 2 + seriesList.indexOf(s) * subBarW;
-              const bh = Math.min(plotH, (v / s.maxVal) * plotH);
-              const by = padT + plotH - bh;
-              svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${Math.max(3, subBarW - 1).toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="2" fill="${s.def.color}" opacity="0.55"/>`;
-            }
-            pts.push(`${cx.toFixed(1)},${y.toFixed(1)}`);
+            const bh = (v / maxVal) * plotH;
+            const bx = groupStartX + mIdx * barW;
+            const by = padT + plotH - bh;
+            svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${Math.max(3, barW - 1).toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="3" fill="${s.meta.color}" opacity="0.86"/>`;
           });
-          if (pts.length > 1) {
-            svg += `<polyline fill="none" stroke="${s.def.color}" stroke-width="2.2" points="${pts.join(' ')}"/>`;
+
+          if (idx % Math.ceil(rows.length / 8) === 0 || rows.length <= 8) {
+            svg += `<text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${dLabel}</text>`;
           }
-          pts.forEach((pt) => {
-            const parts = pt.split(',');
-            svg += `<circle cx="${parts[0]}" cy="${parts[1]}" r="3" fill="${s.def.color}"/>`;
-          });
         });
 
         dietHistoryChartSvg.innerHTML = svg;
 
+        const summaryParts = seriesData.map((s) => {
+          const avg = (s.vals.reduce((a, b) => a + b, 0) / s.vals.length).toFixed(s.key === 'kcal' ? 0 : 1);
+          return `${s.meta.label}: ср. ${avg}${s.target > 0 ? ` (цель ${s.target})` : ''}`;
+        });
         if (dietHistoryChartSummary) {
-          const parts = seriesList.map((s) => {
-            const avgStr = s.def.isInt ? String(Math.round(s.avg)) : s.avg.toFixed(1);
-            const tStr = s.target > 0 ? ` (цель ${s.target})` : '';
-            return `${s.def.label}: ср. ${avgStr} ${s.def.unit}${tStr}`;
-          });
-          const modeNote = isMulti ? ' · шкала % от цели/макс.' : '';
-          dietHistoryChartSummary.textContent = `Дней: ${rows.length}${modeNote} · ${parts.join(' · ')}`;
+          dietHistoryChartSummary.textContent = `Показано дней: ${rows.length} · ${summaryParts.join(' · ')}`;
         }
       };
-
-      const syncDietChartModalCheckboxes_ = () => {
-        document.querySelectorAll('[data-diet-chart-metric-check]').forEach((cb) => {
-          const k = cb.getAttribute('data-diet-chart-metric-check');
-          cb.checked = selectedDietChartMetrics.includes(k);
-        });
-        const errEl = document.getElementById('dietChartSettingsError');
-        if (errEl) errEl.classList.add('hidden');
-      };
-
-      const btnOpenDietChartSettings = document.getElementById('btnOpenDietChartSettingsModal');
-      const btnSelectAllDietChartMetrics = document.getElementById('btnSelectAllDietChartMetrics');
-      const btnSaveDietChartMetrics = document.getElementById('btnSaveDietChartMetrics');
-
-      if (btnOpenDietChartSettings) {
-        btnOpenDietChartSettings.addEventListener('click', () => {
-          syncDietChartModalCheckboxes_();
-          if (typeof openModal === 'function') {
-            openModal('dietChartSettingsModal');
-          } else {
-            const mEl = document.getElementById('dietChartSettingsModal');
-            if (mEl) mEl.classList.remove('hidden');
-          }
-        });
-      }
-
-      if (btnSelectAllDietChartMetrics) {
-        btnSelectAllDietChartMetrics.addEventListener('click', () => {
-          document.querySelectorAll('[data-diet-chart-metric-check]').forEach((cb) => {
-            cb.checked = true;
-          });
-          const errEl = document.getElementById('dietChartSettingsError');
-          if (errEl) errEl.classList.add('hidden');
-        });
-      }
-
-      if (btnSaveDietChartMetrics) {
-        btnSaveDietChartMetrics.addEventListener('click', () => {
-          const checked = Array.from(document.querySelectorAll('[data-diet-chart-metric-check]'))
-            .filter(cb => cb.checked)
-            .map(cb => cb.getAttribute('data-diet-chart-metric-check'))
-            .filter(k => Boolean(DIET_CHART_METRIC_DEFS[k]));
-
-          if (!checked.length) {
-            const errEl = document.getElementById('dietChartSettingsError');
-            if (errEl) errEl.classList.remove('hidden');
-            return;
-          }
-
-          renderDietChartsView_(checked);
-          if (typeof closeModal === 'function') {
-            closeModal('dietChartSettingsModal');
-          } else {
-            const mEl = document.getElementById('dietChartSettingsModal');
-            if (mEl) mEl.classList.add('hidden');
-          }
-        });
-      }
 
       const setDietSubtab_ = (tabName, options = {}) => {
         activeDietSubtab = tabName || 'today';
@@ -11038,7 +11028,7 @@
         if (dietViewHistory) dietViewHistory.classList.toggle('hidden', activeDietSubtab !== 'history');
         if (dietViewCharts) dietViewCharts.classList.toggle('hidden', activeDietSubtab !== 'charts');
         if (activeDietSubtab === 'history') renderDietHistoryView_();
-        if (activeDietSubtab === 'charts') renderDietChartsView_(selectedDietChartMetrics);
+        if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
         if (activeDietSubtab === 'today' && typeof refreshDietChartNow_ === 'function') {
           refreshDietChartNow_();
         }
@@ -11076,6 +11066,67 @@
         });
       }
 
+      const btnOpenDietChartSettings = document.getElementById('btnOpenDietChartSettingsModal');
+      const dietChartSettingsError = document.getElementById('dietChartSettingsError');
+      const btnSelectAllDietChartMetrics = document.getElementById('btnSelectAllDietChartMetrics');
+      const btnSaveDietChartSettings = document.getElementById('btnSaveDietChartSettings');
+
+      const syncDietChartModalCheckboxes_ = (metricsArr) => {
+        const set = new Set(metricsArr);
+        document.querySelectorAll('[data-diet-chart-metric-toggle]').forEach((cb) => {
+          const k = cb.getAttribute('data-diet-chart-metric-toggle');
+          cb.checked = set.has(k);
+        });
+        if (dietChartSettingsError) dietChartSettingsError.classList.add('hidden');
+      };
+
+      if (btnOpenDietChartSettings) {
+        btnOpenDietChartSettings.addEventListener('click', () => {
+          syncDietChartModalCheckboxes_(selectedDietChartMetrics);
+          if (typeof openModal === 'function') {
+            openModal('dietChartSettingsModal');
+          } else {
+            const m = document.getElementById('dietChartSettingsModal');
+            if (m) m.classList.remove('hidden');
+          }
+        });
+      }
+
+      if (btnSelectAllDietChartMetrics) {
+        btnSelectAllDietChartMetrics.addEventListener('click', () => {
+          syncDietChartModalCheckboxes_(DIET_CHART_METRIC_ORDER);
+        });
+      }
+
+      document.querySelectorAll('[data-diet-chart-metric-toggle]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const checkedCount = Array.from(document.querySelectorAll('[data-diet-chart-metric-toggle]')).filter(x => x.checked).length;
+          if (dietChartSettingsError) {
+            dietChartSettingsError.classList.toggle('hidden', checkedCount > 0);
+          }
+        });
+      });
+
+      if (btnSaveDietChartSettings) {
+        btnSaveDietChartSettings.addEventListener('click', () => {
+          const chosen = Array.from(document.querySelectorAll('[data-diet-chart-metric-toggle]'))
+            .filter(cb => cb.checked)
+            .map(cb => cb.getAttribute('data-diet-chart-metric-toggle'));
+          if (!chosen.length) {
+            if (dietChartSettingsError) dietChartSettingsError.classList.remove('hidden');
+            return;
+          }
+          saveSelectedDietChartMetrics_(chosen);
+          renderDietChartsView_(selectedDietChartMetrics);
+          if (typeof closeModal === 'function') {
+            closeModal('dietChartSettingsModal');
+          } else {
+            const m = document.getElementById('dietChartSettingsModal');
+            if (m) m.classList.add('hidden');
+          }
+        });
+      }
+
       if (btnReloadDiet) {
         btnReloadDiet.addEventListener('click', async () => {
           if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', true);
@@ -11084,7 +11135,7 @@
               await fetchDietRowsFromSheet(true);
             }
             if (activeDietSubtab === 'history') renderDietHistoryView_();
-            if (activeDietSubtab === 'charts') renderDietChartsView_(selectedDietChartMetrics);
+            if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
             if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
           } finally {
             if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
