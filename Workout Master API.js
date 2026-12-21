@@ -1,4 +1,4 @@
-const APP_VERSION = '2.209';
+const APP_VERSION = '2.210';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1594,12 +1594,12 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
 function getGeminiKbjuConfig_() {
   const props = PropertiesService.getScriptProperties();
   const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
-  const model = String(props.getProperty('GEMINI_MODEL') || 'gemini-2.5-flash').trim();
+  const model = String(props.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash-lite').trim();
   return { apiKey, model };
 }
 
 function estimateDietKbju_(mealText, apiKey, model) {
-  const cleanModel = String(model || 'gemini-2.5-flash').trim();
+  const cleanModel = String(model || 'gemini-3.5-flash-lite').trim();
   const url =
     'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(cleanModel) +
