@@ -12844,8 +12844,7 @@ const calculateDietKbjuForDate = async () => {
     }
 
     function applyMeasurementDateState(options = {}) {
-      try {
-      const shouldPopulate = Boolean(options && options.populate);
+      const shouldPopulate = Boolean(options.populate);
       const dateEl = document.getElementById('measDate');
       const banner = document.getElementById('measDateStatusBanner');
       const bannerText = document.getElementById('measDateStatusText');
@@ -12937,11 +12936,8 @@ const calculateDietKbjuForDate = async () => {
           pickerEl.value = formatDateIsoLocal(now);
         }
       }
-      if (typeof updateEstimatedBodyFatDisplay === 'function') updateEstimatedBodyFatDisplay();
+      updateEstimatedBodyFatDisplay();
       applyMeasurementDateState({ populate: true });
-      } catch (err) {
-        if (typeof logMsg === 'function') logMsg('Предупреждение при обновлении состояния даты замеров: ' + (err && err.message ? err.message : err));
-      }
     }
 
     function formatMeasurementCellWithUnit(rawVal, unit) {
