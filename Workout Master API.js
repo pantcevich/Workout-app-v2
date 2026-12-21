@@ -1,4 +1,4 @@
-const APP_VERSION = '2.224';
+const APP_VERSION = '2.225';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1736,29 +1736,52 @@ function normalizeAndVerifyKbju_(rawResult) {
   };
 }
 
+function isRetryableGeminiError_(err) {
+  if (!err) return false;
+  const code = Number(err.httpCode || 0);
+  if (code === 429 || code === 500 || code === 503 || code === 504) return true;
+  if (!code) {
+    const msg = String(err.message || '').toLowerCase();
+    return msg.includes('503') || msg.includes('429') || msg.includes('504') || msg.includes('unavailable') || msg.includes('high demand') || msg.includes('timed out');
+  }
+  return false;
+}
+
+function callGeminiKbjuModelWithRetry_(mealText, apiKey, modelName, maxAttempts) {
+  const attempts = Math.max(1, Number(maxAttempts || 3));
+  let lastErr = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return callGeminiKbjuModel_(mealText, apiKey, modelName);
+    } catch (err) {
+      lastErr = err;
+      if (i >= attempts - 1 || !isRetryableGeminiError_(err)) {
+        throw err;
+      }
+      const baseMs = 900 * Math.pow(2, i);
+      const jitterMs = Math.floor(Math.random() * 400);
+      Utilities.sleep(Math.min(4500, baseMs + jitterMs));
+    }
+  }
+  throw lastErr;
+}
+
 function estimateDietKbju_(mealText, apiKey, model, fallbackModel) {
   const primary = String(model || 'gemini-3.6-flash').trim();
   const fallback = String(fallbackModel || 'gemini-3.5-flash-lite').trim();
 
   try {
-    const raw = callGeminiKbjuModel_(mealText, apiKey, primary);
+    const raw = callGeminiKbjuModelWithRetry_(mealText, apiKey, primary, 2);
     const verified = normalizeAndVerifyKbju_(raw);
     verified.usedModel = primary;
     return verified;
   } catch (primaryErr) {
-    const canFallback =
-      fallback &&
-      fallback !== primary &&
-      (primaryErr.httpCode === 429 ||
-        primaryErr.httpCode === 503 ||
-        primaryErr.httpCode === 500 ||
-        !primaryErr.httpCode);
-
+    const canFallback = fallback && fallback !== primary && isRetryableGeminiError_(primaryErr);
     if (!canFallback) {
       throw primaryErr;
     }
 
-    const rawFallback = callGeminiKbjuModel_(mealText, apiKey, fallback);
+    const rawFallback = callGeminiKbjuModelWithRetry_(mealText, apiKey, fallback, 3);
     const verifiedFallback = normalizeAndVerifyKbju_(rawFallback);
     verifiedFallback.usedModel = fallback;
     verifiedFallback.note =
