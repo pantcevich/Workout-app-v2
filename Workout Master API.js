@@ -1,4 +1,4 @@
-const APP_VERSION = '2.235';
+const APP_VERSION = '2.236';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1608,11 +1608,13 @@ function callGeminiKbjuModel_(mealText, apiKey, modelName) {
     encodeURIComponent(apiKey);
 
   const promptText =
-    'Рассчитай КБЖУ за день по тексту рациона строго с разбивкой по приёмам пищи (meals). ' +
+    'Рассчитай КБЖУ за день по тексту рациона СТРОГО по каждой позиции (items) внутри каждого приёма пищи (meals). ' +
     'Правила:\n' +
-    '1. Раздели рацион на приёмы пищи (например: Завтрак, Обед, Ужин, Перекус) и посчитай kcal, protein_g, fat_g, carbs_g для каждого приёма пищи отдельно по табличным значениям.\n' +
-    '2. Не подменяй указанную жирность или продукты. Не добавляй скрытое масло для жарки/запекания, если оно не указано в тексте. Если граммовка не указана — сделай реалистичное допущение и кратко укажи его в note.\n' +
-    '3. В полях total_kcal, total_protein_g, total_fat_g, total_carbs_g укажи сумму значений по всем элементам массива meals.\n\n' +
+    '1. Раздели рацион на приёмы пищи (например: Завтрак, Обед, Ужин, Перекус).\n' +
+    '2. Внутри каждого приёма пищи выпиши КАЖДУЮ позицию/строку продукта отдельно в массив items (name, grams, kcal, protein_g, fat_g, carbs_g) по табличным значениям. Не пропускай мелкие позиции (орехи, сухофрукты, соусы, масла, напитки с калориями).\n' +
+    '3. Для каждого приёма пищи укажи kcal, protein_g, fat_g, carbs_g как сумму его items.\n' +
+    '4. Не подменяй указанную жирность или продукты. Не добавляй скрытое масло для жарки/запекания, если оно не указано в тексте. Если граммовка не указана — сделай реалистичное допущение и кратко укажи его в note.\n' +
+    '5. В полях total_kcal, total_protein_g, total_fat_g, total_carbs_g укажи сумму значений по всем приёмам пищи.\n\n' +
     'Рацион:\n' + mealText;
 
   const payload = {
@@ -1634,12 +1636,27 @@ function callGeminiKbjuModel_(mealText, apiKey, modelName) {
               type: 'OBJECT',
               properties: {
                 name: { type: 'STRING' },
+                items: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      name: { type: 'STRING' },
+                      grams: { type: 'NUMBER' },
+                      kcal: { type: 'NUMBER' },
+                      protein_g: { type: 'NUMBER' },
+                      fat_g: { type: 'NUMBER' },
+                      carbs_g: { type: 'NUMBER' }
+                    },
+                    required: ['name', 'kcal', 'protein_g', 'fat_g', 'carbs_g']
+                  }
+                },
                 kcal: { type: 'NUMBER' },
                 protein_g: { type: 'NUMBER' },
                 fat_g: { type: 'NUMBER' },
                 carbs_g: { type: 'NUMBER' }
               },
-              required: ['name', 'kcal', 'protein_g', 'fat_g', 'carbs_g']
+              required: ['name', 'items', 'kcal', 'protein_g', 'fat_g', 'carbs_g']
             }
           },
           total_kcal: { type: 'NUMBER' },
@@ -1687,35 +1704,82 @@ function callGeminiKbjuModel_(mealText, apiKey, modelName) {
 
 function normalizeAndVerifyKbju_(rawResult) {
   const meals = Array.isArray(rawResult && rawResult.meals) ? rawResult.meals : [];
+  const round1 = n => Math.round(n * 10) / 10;
   let sumKcal = 0;
   let sumProtein = 0;
   let sumFat = 0;
   let sumCarbs = 0;
   const mealSummaries = [];
+  const auditWarnings = [];
 
-  for (let i = 0; i < meals.length; i++) {
-    const m = meals[i] || {};
-    const mKcal = Number(m.kcal);
-    const mP = Number(m.protein_g);
-    const mF = Number(m.fat_g);
-    const mC = Number(m.carbs_g);
-    const k = isFinite(mKcal) ? mKcal : 0;
-    const p = isFinite(mP) ? mP : 0;
-    const f = isFinite(mF) ? mF : 0;
-    const c = isFinite(mC) ? mC : 0;
-    sumKcal += k;
-    sumProtein += p;
-    sumFat += f;
-    sumCarbs += c;
+  const normalizedMeals = meals.map((rawMeal, i) => {
+    const m = rawMeal || {};
+    const items = Array.isArray(m.items) ? m.items : [];
     const label = String(m.name || ('Приём ' + (i + 1))).trim();
-    mealSummaries.push(label + ': ' + Math.round(k) + ' ккал');
-  }
 
-  const round1 = n => Math.round(n * 10) / 10;
-  let kcal = meals.length > 0 ? round1(sumKcal) : Number(rawResult && rawResult.total_kcal);
-  let protein = meals.length > 0 ? round1(sumProtein) : Number(rawResult && rawResult.total_protein_g);
-  let fat = meals.length > 0 ? round1(sumFat) : Number(rawResult && rawResult.total_fat_g);
-  let carbs = meals.length > 0 ? round1(sumCarbs) : Number(rawResult && rawResult.total_carbs_g);
+    let itemKcal = 0, itemP = 0, itemF = 0, itemC = 0;
+    const normalizedItems = items.map(it => {
+      const item = it || {};
+      const ik = isFinite(Number(item.kcal)) ? Number(item.kcal) : 0;
+      const ip = isFinite(Number(item.protein_g)) ? Number(item.protein_g) : 0;
+      const ifat = isFinite(Number(item.fat_g)) ? Number(item.fat_g) : 0;
+      const ic = isFinite(Number(item.carbs_g)) ? Number(item.carbs_g) : 0;
+      itemKcal += ik;
+      itemP += ip;
+      itemF += ifat;
+      itemC += ic;
+      return {
+        name: String(item.name || '').trim(),
+        grams: isFinite(Number(item.grams)) ? Number(item.grams) : null,
+        kcal: round1(ik),
+        protein_g: round1(ip),
+        fat_g: round1(ifat),
+        carbs_g: round1(ic)
+      };
+    });
+
+    let mealKcal, mealP, mealF, mealC;
+    if (normalizedItems.length > 0) {
+      mealKcal = itemKcal;
+      mealP = itemP;
+      mealF = itemF;
+      mealC = itemC;
+      const reportedMealKcal = Number(m.kcal);
+      if (isFinite(reportedMealKcal) && Math.abs(reportedMealKcal - itemKcal) > 25) {
+        auditWarnings.push(label + ': сумма позиций ' + Math.round(itemKcal) + ' ккал вместо ' + Math.round(reportedMealKcal));
+      }
+    } else {
+      mealKcal = isFinite(Number(m.kcal)) ? Number(m.kcal) : 0;
+      mealP = isFinite(Number(m.protein_g)) ? Number(m.protein_g) : 0;
+      mealF = isFinite(Number(m.fat_g)) ? Number(m.fat_g) : 0;
+      mealC = isFinite(Number(m.carbs_g)) ? Number(m.carbs_g) : 0;
+    }
+
+    sumKcal += mealKcal;
+    sumProtein += mealP;
+    sumFat += mealF;
+    sumCarbs += mealC;
+    mealSummaries.push(label + ': ' + Math.round(mealKcal) + ' ккал');
+
+    return {
+      name: label,
+      items: normalizedItems,
+      kcal: round1(mealKcal),
+      protein_g: round1(mealP),
+      fat_g: round1(mealF),
+      carbs_g: round1(mealC)
+    };
+  });
+
+  let kcal = normalizedMeals.length > 0 ? round1(sumKcal) : Number(rawResult && rawResult.total_kcal);
+  let protein = normalizedMeals.length > 0 ? round1(sumProtein) : Number(rawResult && rawResult.total_protein_g);
+  let fat = normalizedMeals.length > 0 ? round1(sumFat) : Number(rawResult && rawResult.total_fat_g);
+  let carbs = normalizedMeals.length > 0 ? round1(sumCarbs) : Number(rawResult && rawResult.total_carbs_g);
+
+  const reportedTotalKcal = Number(rawResult && rawResult.total_kcal);
+  if (normalizedMeals.length > 0 && isFinite(reportedTotalKcal) && Math.abs(reportedTotalKcal - sumKcal) > 30) {
+    auditWarnings.push('итог проверен по позициям: ' + Math.round(sumKcal) + ' ккал (модель указывала ' + Math.round(reportedTotalKcal) + ')');
+  }
 
   const noteParts = [];
   if (mealSummaries.length > 0) {
@@ -1725,13 +1789,16 @@ function normalizeAndVerifyKbju_(rawResult) {
   if (baseNote) {
     noteParts.push(baseNote);
   }
+  if (auditWarnings.length > 0) {
+    noteParts.push('Проверка суммы: ' + auditWarnings.join('; '));
+  }
 
   return {
     kcal: isFinite(kcal) ? kcal : '',
     protein_g: isFinite(protein) ? protein : '',
     fat_g: isFinite(fat) ? fat : '',
     carbs_g: isFinite(carbs) ? carbs : '',
-    meals: meals,
+    meals: normalizedMeals,
     note: noteParts.join(' | ')
   };
 }
