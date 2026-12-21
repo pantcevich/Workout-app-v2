@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.216</title>
+  <title>LifeLog — v2.217</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3192,9 +3192,14 @@
   
     .diet-kbju-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-top: 10px;
+    }
+    @media (min-width: 900px) {
+      .diet-kbju-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     .diet-kbju-field {
       display: flex;
@@ -3222,8 +3227,9 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.2;
+      overflow: hidden;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .diet-kbju-input-box:focus-within {
@@ -3233,7 +3239,7 @@
     .diet-kbju-inline-label {
       flex: 0 0 auto;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 600;
       line-height: 1.2;
       color: var(--muted);
@@ -3241,12 +3247,13 @@
       user-select: none;
     }
     .diet-kbju-input {
-      width: 100%;
-      min-width: 0;
-      flex: 1 1 auto;
+      width: auto;
+      min-width: 3.2ch;
+      max-width: 7ch;
+      flex: 0 1 auto;
       text-align: right;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
@@ -3260,6 +3267,8 @@
       padding: 2px 0 !important;
     }
     #dietSettingsModal .diet-kbju-input {
+      width: 100%;
+      max-width: none;
       border: 1px solid var(--border);
       background: var(--surface-2);
       border-radius: 10px;
@@ -3282,17 +3291,12 @@
       font-family: inherit;
       font-weight: 600;
       color: #22c55e;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       line-height: 1.2;
       white-space: nowrap;
       user-select: none;
       pointer-events: none;
       font-variant-numeric: tabular-nums;
-    }
-    @media (max-width: 420px) {
-      .diet-kbju-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
     }
 
   </style>
@@ -3331,7 +3335,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.216</span>
+      <span class="top-status-version">v2.217</span>
     </div>
 
     <header class="topbar">
@@ -3954,7 +3958,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.216 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.217 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4780,7 +4784,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.216';
+    const APP_VERSION = '2.217';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -10307,6 +10311,27 @@
         }
       });
 
+      function fitDietInputWidth_(inputEl) {
+        if (!inputEl) return;
+        const len = String(inputEl.value || inputEl.placeholder || '0').trim().length;
+        const ch = Math.max(2.2, Math.min(6.5, len + 0.6));
+        inputEl.style.width = ch + 'ch';
+      }
+
+      const origUpdateDietActualColors_ = updateDietActualColors_;
+      updateDietActualColors_ = function(targetsCache) {
+        origUpdateDietActualColors_(targetsCache);
+        ['kcal', 'protein', 'fat', 'carbs'].forEach((k) => fitDietInputWidth_(dietMainTargetInputs[k]));
+      };
+
+      ['kcal', 'protein', 'fat', 'carbs'].forEach((k) => {
+        const inputEl = dietMainTargetInputs[k];
+        if (inputEl) {
+          inputEl.addEventListener('input', () => fitDietInputWidth_(inputEl));
+          fitDietInputWidth_(inputEl);
+        }
+      });
+
       const dietTabSection = document.getElementById('tab-diet');
       if (dietTabSection && typeof MutationObserver !== 'undefined') {
         const dietObserver = new MutationObserver(() => updateDietActualColors_());
@@ -11722,7 +11747,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.216).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.217).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
