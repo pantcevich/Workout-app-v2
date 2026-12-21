@@ -1,4 +1,4 @@
-const APP_VERSION = '2.210';
+const APP_VERSION = '2.211';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1594,30 +1594,32 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
 function getGeminiKbjuConfig_() {
   const props = PropertiesService.getScriptProperties();
   const apiKey = String(props.getProperty('GEMINI_API_KEY') || '').trim();
-  const model = String(props.getProperty('GEMINI_MODEL') || 'gemini-3.5-flash-lite').trim();
-  return { apiKey, model };
+  const model = String(props.getProperty('GEMINI_MODEL') || 'gemini-3.6-flash').trim();
+  const fallbackModel = String(props.getProperty('GEMINI_FALLBACK_MODEL') || 'gemini-3.5-flash-lite').trim();
+  return { apiKey, model, fallbackModel };
 }
 
-function estimateDietKbju_(mealText, apiKey, model) {
-  const cleanModel = String(model || 'gemini-3.5-flash-lite').trim();
+function callGeminiKbjuModel_(mealText, apiKey, modelName) {
+  const cleanModel = String(modelName || 'gemini-3.6-flash').trim();
   const url =
     'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(cleanModel) +
     ':generateContent?key=' +
     encodeURIComponent(apiKey);
 
+  const promptText =
+    'Рассчитай КБЖУ за день по тексту рациона строго с разбивкой по приёмам пищи (meals). ' +
+    'Правила:\n' +
+    '1. Раздели рацион на приёмы пищи (например: Завтрак, Обед, Ужин, Перекус) и посчитай kcal, protein_g, fat_g, carbs_g для каждого приёма пищи отдельно по табличным значениям.\n' +
+    '2. Не подменяй указанную жирность или продукты. Не добавляй скрытое масло для жарки/запекания, если оно не указано в тексте. Если граммовка не указана — сделай реалистичное допущение и кратко укажи его в note.\n' +
+    '3. В полях total_kcal, total_protein_g, total_fat_g, total_carbs_g укажи сумму значений по всем элементам массива meals.\n\n' +
+    'Рацион:\n' + mealText;
+
   const payload = {
     contents: [
       {
         role: 'user',
-        parts: [
-          {
-            text:
-              'Оцени примерные суммарные КБЖУ за день по тексту рациона. ' +
-              'Если граммовки или масло/соусы не указаны, сделай реалистичное допущение и кратко опиши его в note. ' +
-              'Рацион: ' + mealText
-          }
-        ]
+        parts: [{ text: promptText }]
       }
     ],
     generationConfig: {
@@ -1626,13 +1628,27 @@ function estimateDietKbju_(mealText, apiKey, model) {
       responseSchema: {
         type: 'OBJECT',
         properties: {
-          kcal: { type: 'NUMBER' },
-          protein_g: { type: 'NUMBER' },
-          fat_g: { type: 'NUMBER' },
-          carbs_g: { type: 'NUMBER' },
+          meals: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                kcal: { type: 'NUMBER' },
+                protein_g: { type: 'NUMBER' },
+                fat_g: { type: 'NUMBER' },
+                carbs_g: { type: 'NUMBER' }
+              },
+              required: ['name', 'kcal', 'protein_g', 'fat_g', 'carbs_g']
+            }
+          },
+          total_kcal: { type: 'NUMBER' },
+          total_protein_g: { type: 'NUMBER' },
+          total_fat_g: { type: 'NUMBER' },
+          total_carbs_g: { type: 'NUMBER' },
           note: { type: 'STRING' }
         },
-        required: ['kcal', 'protein_g', 'fat_g', 'carbs_g', 'note']
+        required: ['meals', 'total_kcal', 'total_protein_g', 'total_fat_g', 'total_carbs_g', 'note']
       }
     }
   };
@@ -1647,7 +1663,9 @@ function estimateDietKbju_(mealText, apiKey, model) {
   const code = response.getResponseCode();
   const bodyText = response.getContentText();
   if (code < 200 || code >= 300) {
-    throw new Error('Gemini API HTTP ' + code + ': ' + bodyText.slice(0, 180));
+    const err = new Error('Gemini API HTTP ' + code + ' (' + cleanModel + '): ' + bodyText.slice(0, 180));
+    err.httpCode = code;
+    throw err;
   }
 
   const parsed = JSON.parse(bodyText);
@@ -1661,10 +1679,92 @@ function estimateDietKbju_(mealText, apiKey, model) {
     parsed.candidates[0].content.parts[0].text;
 
   if (!jsonText) {
-    throw new Error('Пустой ответ модели Gemini');
+    throw new Error('Пустой ответ модели Gemini (' + cleanModel + ')');
   }
 
   return JSON.parse(jsonText);
+}
+
+function normalizeAndVerifyKbju_(rawResult) {
+  const meals = Array.isArray(rawResult && rawResult.meals) ? rawResult.meals : [];
+  let sumKcal = 0;
+  let sumProtein = 0;
+  let sumFat = 0;
+  let sumCarbs = 0;
+  const mealSummaries = [];
+
+  for (let i = 0; i < meals.length; i++) {
+    const m = meals[i] || {};
+    const mKcal = Number(m.kcal);
+    const mP = Number(m.protein_g);
+    const mF = Number(m.fat_g);
+    const mC = Number(m.carbs_g);
+    const k = isFinite(mKcal) ? mKcal : 0;
+    const p = isFinite(mP) ? mP : 0;
+    const f = isFinite(mF) ? mF : 0;
+    const c = isFinite(mC) ? mC : 0;
+    sumKcal += k;
+    sumProtein += p;
+    sumFat += f;
+    sumCarbs += c;
+    const label = String(m.name || ('Приём ' + (i + 1))).trim();
+    mealSummaries.push(label + ': ' + Math.round(k) + ' ккал');
+  }
+
+  const round1 = n => Math.round(n * 10) / 10;
+  let kcal = meals.length > 0 ? round1(sumKcal) : Number(rawResult && rawResult.total_kcal);
+  let protein = meals.length > 0 ? round1(sumProtein) : Number(rawResult && rawResult.total_protein_g);
+  let fat = meals.length > 0 ? round1(sumFat) : Number(rawResult && rawResult.total_fat_g);
+  let carbs = meals.length > 0 ? round1(sumCarbs) : Number(rawResult && rawResult.total_carbs_g);
+
+  const noteParts = [];
+  if (mealSummaries.length > 0) {
+    noteParts.push(mealSummaries.join(', '));
+  }
+  const baseNote = String((rawResult && rawResult.note) || '').trim();
+  if (baseNote) {
+    noteParts.push(baseNote);
+  }
+
+  return {
+    kcal: isFinite(kcal) ? kcal : '',
+    protein_g: isFinite(protein) ? protein : '',
+    fat_g: isFinite(fat) ? fat : '',
+    carbs_g: isFinite(carbs) ? carbs : '',
+    meals: meals,
+    note: noteParts.join(' | ')
+  };
+}
+
+function estimateDietKbju_(mealText, apiKey, model, fallbackModel) {
+  const primary = String(model || 'gemini-3.6-flash').trim();
+  const fallback = String(fallbackModel || 'gemini-3.5-flash-lite').trim();
+
+  try {
+    const raw = callGeminiKbjuModel_(mealText, apiKey, primary);
+    const verified = normalizeAndVerifyKbju_(raw);
+    verified.usedModel = primary;
+    return verified;
+  } catch (primaryErr) {
+    const canFallback =
+      fallback &&
+      fallback !== primary &&
+      (primaryErr.httpCode === 429 ||
+        primaryErr.httpCode === 503 ||
+        primaryErr.httpCode === 500 ||
+        !primaryErr.httpCode);
+
+    if (!canFallback) {
+      throw primaryErr;
+    }
+
+    const rawFallback = callGeminiKbjuModel_(mealText, apiKey, fallback);
+    const verifiedFallback = normalizeAndVerifyKbju_(rawFallback);
+    verifiedFallback.usedModel = fallback;
+    verifiedFallback.note =
+      '[Фолбэк на ' + fallback + ' после сбоя ' + primary + '] ' + verifiedFallback.note;
+    return verifiedFallback;
+  }
 }
 
 function handleCalculateDietKbju(userSpreadsheet, params, auth) {
@@ -1717,7 +1817,7 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
     throw new Error('Текст рациона за выбранную дату пуст');
   }
 
-  const kbju = estimateDietKbju_(mealText, cfg.apiKey, cfg.model);
+  const kbju = estimateDietKbju_(mealText, cfg.apiKey, cfg.model, cfg.fallbackModel);
   const kcal = Number(kbju.kcal);
   const protein = Number(kbju.protein_g);
   const fat = Number(kbju.fat_g);
@@ -1732,11 +1832,12 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
     user: auth.username,
     date: targetKey || rawDate,
     row: targetRow,
-    model: cfg.model,
+    model: kbju.usedModel || cfg.model,
     kcal: isFinite(kcal) ? kcal : '',
     protein: isFinite(protein) ? protein : '',
     fat: isFinite(fat) ? fat : '',
     carbs: isFinite(carbs) ? carbs : '',
+    meals: kbju.meals || [],
     note: String(kbju.note || '').trim()
   };
 }
