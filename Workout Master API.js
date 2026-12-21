@@ -1,4 +1,4 @@
-const APP_VERSION = '2.223';
+const APP_VERSION = '2.224';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1823,10 +1823,13 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
   const fat = Number(kbju.fat_g);
   const carbs = Number(kbju.carbs_g);
 
-  sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? kcal : '');
-  sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? protein : '');
-  sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? fat : '');
-  sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? carbs : '');
+  const saveToSheet = !(params && (params.previewOnly === true || params.saveToSheet === false));
+  if (saveToSheet) {
+    sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? kcal : '');
+    sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? protein : '');
+    sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? fat : '');
+    sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? carbs : '');
+  }
 
   return {
     user: auth.username,
