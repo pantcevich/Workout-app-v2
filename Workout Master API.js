@@ -1,4 +1,4 @@
-const APP_VERSION = '2.242';
+const APP_VERSION = '2.243';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -2060,5 +2060,11 @@ function handleGetDiet(userSpreadsheet, params, auth) {
     if (hasData) rows.push(obj);
   });
 
-  return { user: auth.username, rows, targets };
+  const revParts = [
+    targets ? [targets.kcal, targets.protein, targets.fat, targets.carbs].join('|') : '',
+    String(lastRow),
+    rows.map(r => [r['дата'] || r['date'] || '', r['кКал'] || r['ккал'] || '', r['Белки'] || r['белки'] || '', r['Жиры'] || r['жиры'] || '', r['Углеводы'] || r['углеводы'] || ''].join(':')).join(';')
+  ];
+  const revision = revParts.join('#');
+  return { user: auth.username, rows, targets, revision };
 }

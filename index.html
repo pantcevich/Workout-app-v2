@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.242</title>
+  <title>LifeLog — v2.243</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3441,7 +3441,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.242</span>
+      <span class="top-status-version">v2.243</span>
     </div>
 
     <header class="topbar">
@@ -4112,7 +4112,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.242 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.243 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4997,7 +4997,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.242';
+    const APP_VERSION = '2.243';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11417,29 +11417,110 @@
         if (btnSaveDiet) btnSaveDiet.classList.remove('hidden');
       };
 
+      const DIET_REV_KEY = 'workout_pwa_diet_rev_v1';
+      let lastDietRevision = '';
+      let pendingSheetTargets = null;
+      let lastDietSyncTs = 0;
+
+      const computeDietFingerprint_ = (rows, targets) => {
+        const tStr = targets
+          ? [targets.kcal || '', targets.protein || '', targets.fat || '', targets.carbs || ''].join('|')
+          : '';
+        const rStr = Array.isArray(rows)
+          ? rows.map(r => [
+              getRowFieldCI(r, ['дата', 'date']) || '',
+              getRowFieldCI(r, ['кКал', 'ккал', 'kcal']) || '',
+              getRowFieldCI(r, ['Белки', 'белки', 'protein']) || '',
+              getRowFieldCI(r, ['Жиры', 'жиры', 'fat']) || '',
+              getRowFieldCI(r, ['Углеводы', 'углеводы', 'carbs']) || ''
+            ].join(':')).join(';')
+          : '';
+        return `${tStr}#${rStr}`;
+      };
+
+      const isUserActivelyEditingDietTargets_ = () => {
+        const modal = document.getElementById('dietSettingsModal');
+        const modalOpen = modal && !modal.classList.contains('hidden');
+        const active = document.activeElement;
+        const targetEls = Object.values(dietTargetInputs || {}).filter(Boolean);
+        const focusedTarget = active && targetEls.includes(active);
+        return Boolean(modalOpen || focusedTarget);
+      };
+
+      const isUserActivelyEditingDiet_ = () => {
+        if (dietEditingKey) return true;
+        const active = document.activeElement;
+        const dietTab = document.getElementById('tab-analytics');
+        if (active && dietTab && dietTab.contains(active)) {
+          const tag = (active.tagName || '').toUpperCase();
+          if ((tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') && !active.readOnly && !active.disabled) {
+            return true;
+          }
+        }
+        const editableDietEls = [dietText, dietKcal, dietProtein, dietFat, dietCarbs].filter(Boolean);
+        if (editableDietEls.some(el => !el.readOnly && !el.disabled && el.value.trim() !== '' && !findDietRowByDate(dateInput.value))) {
+          return true;
+        }
+        return isUserActivelyEditingDietTargets_();
+      };
+
       const fetchDietRowsFromSheet = async (force = false) => {
         if (dietLoadedOnce && !force) return;
         if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
+        const now = Date.now();
+        if (force && lastDietSyncTs && (now - lastDietSyncTs) < 1200) return;
         try {
           const res = await callApi('getDiet', {});
+          lastDietSyncTs = Date.now();
           const rows = Array.isArray(res && res.rows) ? res.rows : [];
+          const serverTargets = (res && res.targets && typeof res.targets === 'object') ? res.targets : null;
+          const serverRev = (res && typeof res.revision === 'string' && res.revision)
+            ? res.revision
+            : computeDietFingerprint_(rows, serverTargets);
+
+          let prevRev = lastDietRevision;
+          if (!prevRev) {
+            try { prevRev = localStorage.getItem(DIET_REV_KEY) || ''; } catch (_) {}
+          }
+          const changed = !dietLoadedOnce || (serverRev !== prevRev);
+
           dietSheetRows = rows;
           dietLoadedOnce = true;
+          lastDietRevision = serverRev;
           writeDietCache(rows);
-          if (res && res.targets && typeof res.targets === 'object') {
+          try { localStorage.setItem(DIET_REV_KEY, serverRev); } catch (_) {}
+
+          if (serverTargets) {
             const currentT = loadDietTargets();
             const mergedT = {
-              kcal: res.targets.kcal !== undefined && res.targets.kcal !== '' ? String(res.targets.kcal) : (currentT.kcal || ''),
-              protein: res.targets.protein !== undefined && res.targets.protein !== '' ? String(res.targets.protein) : (currentT.protein || ''),
-              fat: res.targets.fat !== undefined && res.targets.fat !== '' ? String(res.targets.fat) : (currentT.fat || ''),
-              carbs: res.targets.carbs !== undefined && res.targets.carbs !== '' ? String(res.targets.carbs) : (currentT.carbs || '')
+              kcal: serverTargets.kcal !== undefined && serverTargets.kcal !== '' ? String(serverTargets.kcal) : (currentT.kcal || ''),
+              protein: serverTargets.protein !== undefined && serverTargets.protein !== '' ? String(serverTargets.protein) : (currentT.protein || ''),
+              fat: serverTargets.fat !== undefined && serverTargets.fat !== '' ? String(serverTargets.fat) : (currentT.fat || ''),
+              carbs: serverTargets.carbs !== undefined && serverTargets.carbs !== '' ? String(serverTargets.carbs) : (currentT.carbs || '')
             };
+            const targetsChanged = JSON.stringify(currentT) !== JSON.stringify(mergedT);
             try {
               localStorage.setItem(DIET_TARGETS_KEY, JSON.stringify(mergedT));
             } catch (_) {}
-            applyDietTargetsUI();
+            if (isUserActivelyEditingDietTargets_()) {
+              pendingSheetTargets = mergedT;
+            } else {
+              pendingSheetTargets = null;
+              applyDietTargetsUI();
+            }
+            if (changed && targetsChanged && typeof logMsg === 'function') {
+              logMsg('Обновлены целевые уровни КБЖУ из таблицы (строка «цель»).');
+            }
           }
-          syncDietDateState();
+
+          if (!isUserActivelyEditingDiet_()) {
+            syncDietDateState();
+          }
+          if (changed) {
+            if (activeDietSubtab === 'history' && typeof renderDietHistoryView_ === 'function') renderDietHistoryView_();
+            if (activeDietSubtab === 'charts' && typeof renderDietChartsView_ === 'function') renderDietChartsView_();
+            if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
+          }
         } catch (err) {
           if (typeof logMsg === 'function') {
             logMsg(`Не удалось загрузить рацион из таблицы: ${err && err.message ? err.message : err}`);
@@ -11684,6 +11765,48 @@ const calculateDietKbjuForDate = async () => {
       if (tabAnalyticsBtn) {
         tabAnalyticsBtn.addEventListener('click', () => fetchDietRowsFromSheet(false));
       }
+
+      window.addEventListener('pageshow', () => {
+        if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+          fetchDietRowsFromSheet(true);
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && typeof isLoggedIn === 'function' && isLoggedIn()) {
+          fetchDietRowsFromSheet(true);
+        }
+      });
+
+      (function initDietPullToRefresh_() {
+        let startY = 0;
+        let pulling = false;
+        let triggered = false;
+        document.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (window.scrollY > 2) return;
+          if (isUserActivelyEditingDiet_()) return;
+          startY = e.touches[0].clientY;
+          pulling = true;
+          triggered = false;
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!pulling || triggered || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy > 95 && window.scrollY <= 2 && !isUserActivelyEditingDiet_()) {
+            triggered = true;
+            if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+              fetchDietRowsFromSheet(true);
+            }
+          }
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+          pulling = false;
+          triggered = false;
+        }, { passive: true });
+      })();
+
     })();
 
     function activateTab(tabName, options = {}) {
@@ -12699,7 +12822,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.242).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.243).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
