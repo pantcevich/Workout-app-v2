@@ -1,4 +1,4 @@
-const APP_VERSION = '2.241';
+const APP_VERSION = '2.242';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1554,15 +1554,7 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
     sheet.getRange(1, 1, 1, 6).setValues([['дата', 'кКал', 'Белки', 'Жиры', 'Углеводы', 'Рацион']]);
   }
 
-  const parseDietInt_ = (v) => {
-    if (v === '' || v === null || v === undefined) return '';
-    if (Object.prototype.toString.call(v) === '[object Date]') return '';
-    const s = String(v).replace(/\s+/g, '').replace(',', '.').trim();
-    if (!s) return '';
-    const n = Number(s);
-    return isFinite(n) ? Math.round(n) : '';
-  };
-
+  
   const lastRowInit = sheet.getLastRow();
   const lastColInit = Math.max(sheet.getLastColumn(), 6);
   const row1Init = lastRowInit >= 1 ? sheet.getRange(1, 1, 1, Math.min(lastColInit, 6)).getValues()[0] : [];
@@ -1605,15 +1597,7 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
   const rawDate = String(rowObj['дата'] || rowObj.date || '').trim();
   const dateKey = normalizeDietDateKey(rawDate);
   const dateVal = dateKey || rawDate;
-  const parseDietInt_ = (v) => {
-    if (v === '' || v === null || v === undefined) return '';
-    if (Object.prototype.toString.call(v) === '[object Date]') return '';
-    const s = String(v).replace(/\s+/g, '').replace(',', '.').trim();
-    if (!s) return '';
-    const n = Number(s);
-    return isFinite(n) ? Math.round(n) : '';
-  };
-
+  
   const kcalRaw = rowObj['кКал'] !== undefined ? rowObj['кКал'] : (rowObj.kcal ?? '');
   const proteinRaw = rowObj['Белки'] !== undefined ? rowObj['Белки'] : (rowObj.protein ?? '');
   const fatRaw = rowObj['Жиры'] !== undefined ? rowObj['Жиры'] : (rowObj.fat ?? '');
@@ -1997,6 +1981,15 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
     meals: kbju.meals || [],
     note: String(kbju.note || '').trim()
   };
+}
+
+function parseDietInt_(v) {
+  if (v === '' || v === null || v === undefined) return '';
+  if (Object.prototype.toString.call(v) === '[object Date]') return '';
+  const s = String(v).replace(/\s+/g, '').replace(',', '.').trim();
+  if (!s) return '';
+  const n = Number(s);
+  return isFinite(n) ? Math.round(n) : '';
 }
 
 function parseDietTargetNum_(val) {
