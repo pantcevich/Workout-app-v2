@@ -1,4 +1,4 @@
-const APP_VERSION = '2.240';
+const APP_VERSION = '2.241';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1554,6 +1554,53 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
     sheet.getRange(1, 1, 1, 6).setValues([['дата', 'кКал', 'Белки', 'Жиры', 'Углеводы', 'Рацион']]);
   }
 
+  const parseDietInt_ = (v) => {
+    if (v === '' || v === null || v === undefined) return '';
+    if (Object.prototype.toString.call(v) === '[object Date]') return '';
+    const s = String(v).replace(/\s+/g, '').replace(',', '.').trim();
+    if (!s) return '';
+    const n = Number(s);
+    return isFinite(n) ? Math.round(n) : '';
+  };
+
+  const lastRowInit = sheet.getLastRow();
+  const lastColInit = Math.max(sheet.getLastColumn(), 6);
+  const row1Init = lastRowInit >= 1 ? sheet.getRange(1, 1, 1, Math.min(lastColInit, 6)).getValues()[0] : [];
+  const hasGoalRow = String(row1Init[0] || '').trim().toLowerCase() === 'цель' || String(row1Init[0] || '').trim().toLowerCase() === 'цели';
+
+  if (params && params.targets && typeof params.targets === 'object') {
+    const tObj = params.targets;
+    const tVals = [
+      'цель',
+      parseDietInt_(tObj.kcal),
+      parseDietInt_(tObj.protein),
+      parseDietInt_(tObj.fat),
+      parseDietInt_(tObj.carbs),
+      ''
+    ];
+    if (hasGoalRow) {
+      sheet.getRange(1, 1, 1, 6).setValues([tVals]);
+      sheet.getRange(1, 2, 1, 4).setNumberFormat('0');
+    } else {
+      sheet.insertRowBefore(1);
+      sheet.getRange(1, 1, 1, 6).setValues([tVals]);
+      sheet.getRange(1, 2, 1, 4).setNumberFormat('0');
+      sheet.getRange(2, 1, 1, 6).setValues([['дата', 'кКал', 'Белки', 'Жиры', 'Углеводы', 'Рацион']]);
+    }
+    if (!params.row && !params['дата'] && !params.date) {
+      return {
+        sheet: sheetName,
+        targets: {
+          kcal: tVals[1] === '' ? '' : String(tVals[1]),
+          protein: tVals[2] === '' ? '' : String(tVals[2]),
+          fat: tVals[3] === '' ? '' : String(tVals[3]),
+          carbs: tVals[4] === '' ? '' : String(tVals[4])
+        },
+        user: auth.username
+      };
+    }
+  }
+
   const rowObj = (params && params.row && typeof params.row === 'object') ? params.row : params;
   const rawDate = String(rowObj['дата'] || rowObj.date || '').trim();
   const dateKey = normalizeDietDateKey(rawDate);
@@ -1580,15 +1627,16 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
 
   const rowValues = [dateVal, kcalVal, proteinVal, fatVal, carbsVal, dietVal];
   const lastRow = sheet.getLastRow();
-  let targetRow = lastRow + 1;
+  const activeDataStart = hasGoalRow ? 3 : 2;
+  let targetRow = Math.max(lastRow + 1, activeDataStart);
   const matchedRows = [];
 
-  if (lastRow >= 2 && dateKey) {
-    const dates = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  if (lastRow >= activeDataStart && dateKey) {
+    const dates = sheet.getRange(activeDataStart, 1, lastRow - activeDataStart + 1, 1).getValues();
     for (let i = 0; i < dates.length; i++) {
       const cellKey = normalizeDietDateKey(dates[i][0]);
       if (cellKey && cellKey === dateKey) {
-        matchedRows.push(i + 2);
+        matchedRows.push(activeDataStart + i);
       }
     }
   }
@@ -1951,18 +1999,49 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
   };
 }
 
+function parseDietTargetNum_(val) {
+  if (val === '' || val === null || val === undefined) return '';
+  if (Object.prototype.toString.call(val) === '[object Date]') return '';
+  const s = String(val).replace(/\s+/g, '').replace(',', '.').trim();
+  if (!s) return '';
+  const n = Number(s);
+  return isFinite(n) ? String(Math.round(n)) : '';
+}
+
 function handleGetDiet(userSpreadsheet, params, auth) {
   const sheet = userSpreadsheet.getSheetByName('рацион');
   if (!sheet) {
-    return { user: auth.username, rows: [] };
+    return { user: auth.username, rows: [], targets: null };
   }
   const lastRow = sheet.getLastRow();
   const lastCol = Math.max(sheet.getLastColumn(), 1);
   if (lastRow < 2) {
-    return { user: auth.username, rows: [] };
+    return { user: auth.username, rows: [], targets: null };
   }
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
-  const rawRows = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+
+  const row1 = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  const row1First = String(row1[0] || '').trim().toLowerCase();
+  const hasGoalRow = (row1First === 'цель' || row1First === 'цели');
+
+  let targets = null;
+  let headerRowIdx = 1;
+  if (hasGoalRow) {
+    targets = {
+      kcal: parseDietTargetNum_(row1[1]),
+      protein: parseDietTargetNum_(row1[2]),
+      fat: parseDietTargetNum_(row1[3]),
+      carbs: parseDietTargetNum_(row1[4])
+    };
+    headerRowIdx = 2;
+  }
+
+  const dataStartRow = headerRowIdx + 1;
+  if (lastRow < dataStartRow) {
+    return { user: auth.username, rows: [], targets };
+  }
+
+  const headers = sheet.getRange(headerRowIdx, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  const rawRows = sheet.getRange(dataStartRow, 1, lastRow - dataStartRow + 1, lastCol).getValues();
   const rows = [];
 
   rawRows.forEach(r => {
@@ -1973,6 +2052,8 @@ function handleGetDiet(userSpreadsheet, params, auth) {
       let val = r[idx];
       if (String(h).trim().toLowerCase() === 'дата') {
         val = (typeof formatDateRu === 'function') ? formatDateRu(val) : String(val || '').trim();
+      } else if (Object.prototype.toString.call(val) === '[object Date]') {
+        val = '';
       } else if (val !== '' && val !== null && val !== undefined) {
         val = String(val).trim();
       } else {
@@ -1986,5 +2067,5 @@ function handleGetDiet(userSpreadsheet, params, auth) {
     if (hasData) rows.push(obj);
   });
 
-  return { user: auth.username, rows };
+  return { user: auth.username, rows, targets };
 }
