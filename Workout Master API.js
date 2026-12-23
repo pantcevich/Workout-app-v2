@@ -1,4 +1,4 @@
-const APP_VERSION = '2.244';
+const APP_VERSION = '2.245';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1913,46 +1913,59 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
 
   const sheetName = 'рацион';
   const sheet = userSpreadsheet.getSheetByName(sheetName);
-  if (!sheet) {
-    throw new Error('Лист "' + sheetName + '" не найден');
-  }
-
   const rawDate = String((params && (params.date || (params.row && params.row['дата']))) || '').trim();
   const targetKey = normalizeDietDateKey(rawDate);
   const providedText = String((params && (params.text || (params.row && params.row['Рацион']))) || '').trim();
 
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) {
-    throw new Error('На листе "' + sheetName + '" нет записей для расчёта');
-  }
+  const saveToSheet = !(params && (params.previewOnly === true || params.saveToSheet === false));
 
-  const lastCol = Math.max(sheet.getLastColumn(), 6);
-  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim().toLowerCase());
-  const colDate = headers.indexOf('дата') + 1 || 1;
-  const colKcal = headers.indexOf('ккал') + 1 || 2;
-  const colProtein = headers.indexOf('белки') + 1 || 3;
-  const colFat = headers.indexOf('жиры') + 1 || 4;
-  const colCarbs = headers.indexOf('углеводы') + 1 || 5;
-  const colDiet = headers.indexOf('рацион') + 1 || 6;
-
-  const dates = sheet.getRange(2, colDate, lastRow - 1, 1).getValues();
   let targetRow = -1;
-  for (let i = 0; i < dates.length; i++) {
-    const cellKey = normalizeDietDateKey(dates[i][0]);
-    if (targetKey && cellKey === targetKey) {
-      targetRow = i + 2;
-      break;
+  let colKcal = 2, colProtein = 3, colFat = 4, colCarbs = 5, colDiet = 6;
+  let sheetText = '';
+
+  if (sheet) {
+    const lastRow = sheet.getLastRow();
+    const lastCol = Math.max(sheet.getLastColumn(), 6);
+    if (lastRow >= 1) {
+      const row1 = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+      const row1First = String(row1[0] || '').trim().toLowerCase();
+      const hasGoalRow = (row1First === 'цель' || row1First === 'цели');
+      const headerRowIdx = hasGoalRow ? 2 : 1;
+      const dataStartRow = headerRowIdx + 1;
+
+      if (lastRow >= headerRowIdx) {
+        const headers = sheet.getRange(headerRowIdx, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim().toLowerCase());
+        const colDate = headers.indexOf('дата') + 1 || 1;
+        colKcal = headers.indexOf('ккал') + 1 || 2;
+        colProtein = headers.indexOf('белки') + 1 || 3;
+        colFat = headers.indexOf('жиры') + 1 || 4;
+        colCarbs = headers.indexOf('углеводы') + 1 || 5;
+        colDiet = headers.indexOf('рацион') + 1 || 6;
+
+        if (lastRow >= dataStartRow && targetKey) {
+          const dates = sheet.getRange(dataStartRow, colDate, lastRow - dataStartRow + 1, 1).getValues();
+          for (let i = 0; i < dates.length; i++) {
+            const cellKey = normalizeDietDateKey(dates[i][0]);
+            if (cellKey && cellKey === targetKey) {
+              targetRow = dataStartRow + i;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (targetRow !== -1) {
+      sheetText = String(sheet.getRange(targetRow, colDiet).getValue() || '').trim();
     }
   }
 
-  if (targetRow === -1) {
-    throw new Error('Запись за дату ' + (targetKey || rawDate) + ' не найдена на листе "' + sheetName + '"');
-  }
-
-  const sheetText = String(sheet.getRange(targetRow, colDiet).getValue() || '').trim();
   const mealText = providedText || sheetText;
   if (!mealText) {
     throw new Error('Текст рациона за выбранную дату пуст');
+  }
+
+  if (targetRow === -1 && saveToSheet) {
+    throw new Error('Запись за дату ' + (targetKey || rawDate) + ' не найдена на листе "' + sheetName + '"');
   }
 
   const kbju = estimateDietKbju_(mealText, cfg.apiKey, cfg.model, cfg.fallbackModel);
@@ -1961,12 +1974,11 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
   const fat = Number(kbju.fat_g);
   const carbs = Number(kbju.carbs_g);
 
-  const saveToSheet = !(params && (params.previewOnly === true || params.saveToSheet === false));
-  if (saveToSheet) {
-    sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? kcal : '');
-    sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? protein : '');
-    sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? fat : '');
-    sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? carbs : '');
+  if (saveToSheet && sheet && targetRow !== -1) {
+    sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? Math.round(kcal) : '');
+    sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? Math.round(protein) : '');
+    sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? Math.round(fat) : '');
+    sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? Math.round(carbs) : '');
   }
 
   return {
@@ -1974,10 +1986,10 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
     date: targetKey || rawDate,
     row: targetRow,
     model: kbju.usedModel || cfg.model,
-    kcal: isFinite(kcal) ? kcal : '',
-    protein: isFinite(protein) ? protein : '',
-    fat: isFinite(fat) ? fat : '',
-    carbs: isFinite(carbs) ? carbs : '',
+    kcal: isFinite(kcal) ? Math.round(kcal) : '',
+    protein: isFinite(protein) ? Math.round(protein) : '',
+    fat: isFinite(fat) ? Math.round(fat) : '',
+    carbs: isFinite(carbs) ? Math.round(carbs) : '',
     meals: kbju.meals || [],
     note: String(kbju.note || '').trim()
   };
