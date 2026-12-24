@@ -1,4 +1,4 @@
-const APP_VERSION = '2.252';
+const APP_VERSION = '2.253';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -111,6 +111,10 @@ function handleRequest(e, method) {
         const data = handleGetDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
+      case 'getRecipes':
+        return handleGetRecipes(userSpreadsheet, params, auth);
+      case 'saveRecipe':
+        return handleSaveRecipe(userSpreadsheet, params, auth);
       case 'saveDiet': {
         const data = handleSaveDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
@@ -2079,4 +2083,118 @@ function handleGetDiet(userSpreadsheet, params, auth) {
   ];
   const revision = revParts.join('#');
   return { user: auth.username, rows, targets, revision };
+}
+
+
+function getOrCreateRecipesSheet_(userSpreadsheet) {
+  const sheetName = 'Рецепты';
+  let sheet = userSpreadsheet.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = userSpreadsheet.insertSheet(sheetName);
+  }
+  const headers = ['Название', 'Описание', 'кКал', 'Белки', 'Жиры', 'Углеводы'];
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  } else {
+    const firstRow = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+    const hasHeaders = firstRow.some(v => String(v || '').trim() !== '');
+    if (!hasHeaders) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    }
+  }
+  return sheet;
+}
+
+function handleGetRecipes(userSpreadsheet, params, auth) {
+  const sheet = userSpreadsheet.getSheetByName('Рецепты');
+  if (!sheet) {
+    return { user: auth.username, recipes: [] };
+  }
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return { user: auth.username, recipes: [] };
+  }
+  const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();
+  const recipes = [];
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const title = String(row[0] || '').trim();
+    const description = String(row[1] || '').trim();
+    const kcal = row[2] === '' ? 0 : Number(row[2]) || 0;
+    const protein = row[3] === '' ? 0 : Number(row[3]) || 0;
+    const fat = row[4] === '' ? 0 : Number(row[4]) || 0;
+    const carbs = row[5] === '' ? 0 : Number(row[5]) || 0;
+    if (!title && !description && !kcal && !protein && !fat && !carbs) continue;
+    recipes.push({
+      id: 'row_' + (i + 2),
+      row: i + 2,
+      title,
+      description,
+      kcal,
+      protein,
+      fat,
+      carbs
+    });
+  }
+  return { user: auth.username, recipes };
+}
+
+function handleSaveRecipe(userSpreadsheet, params, auth) {
+  const recipe = (params && params.recipe) ? params.recipe : (params || {});
+  const title = String(recipe.title || '').trim();
+  if (!title) {
+    throw new Error('Укажите название рецепта');
+  }
+  const description = String(recipe.description || '').trim();
+  const parseNum_ = (v) => {
+    if (v === '' || v === null || v === undefined) return 0;
+    const n = Number(String(v).replace(/\s+/g, '').replace(',', '.'));
+    return Number.isFinite(n) ? Math.round(n * 10) / 10 : 0;
+  };
+  const kcal = parseNum_(recipe.kcal);
+  const protein = parseNum_(recipe.protein);
+  const fat = parseNum_(recipe.fat);
+  const carbs = parseNum_(recipe.carbs);
+
+  const sheet = getOrCreateRecipesSheet_(userSpreadsheet);
+  const lastRow = sheet.getLastRow();
+  let targetRow = -1;
+  const originalTitle = String(recipe.originalTitle || '').trim().toLowerCase();
+  const targetTitleLower = title.toLowerCase();
+
+  if (lastRow >= 2) {
+    const names = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < names.length; i++) {
+      const cellLower = String(names[i][0] || '').trim().toLowerCase();
+      if (!cellLower) continue;
+      if ((originalTitle && cellLower === originalTitle) || cellLower === targetTitleLower) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  const rowValues = [title, description, kcal, protein, fat, carbs];
+  if (targetRow > 0) {
+    sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
+  } else {
+    targetRow = Math.max(2, lastRow + 1);
+    sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
+  }
+
+  return {
+    user: auth.username,
+    saved: true,
+    row: targetRow,
+    recipe: {
+      id: 'row_' + targetRow,
+      row: targetRow,
+      title,
+      description,
+      kcal,
+      protein,
+      fat,
+      carbs
+    }
+  };
 }
