@@ -1,4 +1,4 @@
-const APP_VERSION = '2.253';
+const APP_VERSION = '2.254';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -115,6 +115,8 @@ function handleRequest(e, method) {
         return handleGetRecipes(userSpreadsheet, params, auth);
       case 'saveRecipe':
         return handleSaveRecipe(userSpreadsheet, params, auth);
+      case 'deleteRecipe':
+        return handleDeleteRecipe(userSpreadsheet, params, auth);
       case 'saveDiet': {
         const data = handleSaveDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
@@ -2197,4 +2199,50 @@ function handleSaveRecipe(userSpreadsheet, params, auth) {
       carbs
     }
   };
+}
+
+
+function handleDeleteRecipe(userSpreadsheet, params, auth) {
+  const recipe = (params && params.recipe) ? params.recipe : (params || {});
+  const title = String(recipe.title || '').trim();
+  const rowNum = Number(recipe.row || 0);
+  if (!title && !(rowNum >= 2)) {
+    throw new Error('Не указан рецепт для удаления');
+  }
+
+  const sheet = userSpreadsheet.getSheetByName('Рецепты');
+  if (!sheet) {
+    return { user: auth.username, deleted: false, reason: 'sheet_not_found' };
+  }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return { user: auth.username, deleted: false, reason: 'empty' };
+  }
+
+  let targetRow = -1;
+  const titleLower = title.toLowerCase();
+  if (titleLower) {
+    const names = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < names.length; i++) {
+      const cellLower = String(names[i][0] || '').trim().toLowerCase();
+      if (cellLower && cellLower === titleLower) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+  if (targetRow === -1 && rowNum >= 2 && rowNum <= lastRow) {
+    const rowTitle = String(sheet.getRange(rowNum, 1).getValue() || '').trim().toLowerCase();
+    if (!titleLower || rowTitle === titleLower) {
+      targetRow = rowNum;
+    }
+  }
+
+  if (targetRow === -1) {
+    return { user: auth.username, deleted: false, reason: 'not_found' };
+  }
+
+  sheet.deleteRow(targetRow);
+  return { user: auth.username, deleted: true, row: targetRow, title };
 }
