@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.258</title>
+  <title>LifeLog — v2.259</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3591,13 +3591,21 @@
     .diet-text-highlight .diet-recipe-kbju-hl {
       color: #2dd4bf;
     }
+    .diet-text-highlight {
+      color: #e2e8f0;
+    }
+    .diet-text-highlight .diet-recipe-kbju-hl {
+      color: #2dd4bf !important;
+      font-weight: 600;
+    }
     #dietText.has-recipe-hl {
       position: relative;
       z-index: 2;
       background: transparent !important;
+      background-color: transparent !important;
       color: transparent !important;
-      -webkit-text-fill-color: transparent;
-      caret-color: var(--text);
+      -webkit-text-fill-color: transparent !important;
+      caret-color: #e2e8f0;
     }
     #dietText.has-recipe-hl::placeholder {
       color: var(--muted);
@@ -3643,7 +3651,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.258</span>
+      <span class="top-status-version">v2.259</span>
     </div>
 
     <header class="topbar">
@@ -4327,7 +4335,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.258 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.259 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5212,7 +5220,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.258';
+    const APP_VERSION = '2.259';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -13192,7 +13200,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.258).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.259).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -15785,16 +15793,52 @@ const calculateDietKbjuForDate = async () => {
 
   <script>
     (function initRecipeLiveKbjuAndHighlight_() {
-      const STORAGE_KEY = 'workout_pwa_recipes_v1';
+      const STORAGE_KEYS = ['workout_pwa_recipes_v1', 'workout_pwa_recipes', 'recipes_v1'];
 
-      function loadRecipesLocal_() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (_) {
-          return [];
+      function parseNum_(v) {
+        if (v === null || v === undefined) return 0;
+        const n = Number(String(v).replace(/\s+/g, '').replace(',', '.'));
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function loadRecipesAny_() {
+        for (const k of STORAGE_KEYS) {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.recipes) ? parsed.recipes : null);
+            if (arr && arr.length) {
+              return arr.map((r, i) => ({
+                id: r.id || r.row || ('rec_' + i),
+                title: String(r.title || r.name || '').trim(),
+                kcal: parseNum_(r.kcal !== undefined ? r.kcal : r['кКал']),
+                protein: parseNum_(r.protein !== undefined ? r.protein : r['Белки']),
+                fat: parseNum_(r.fat !== undefined ? r.fat : r['Жиры']),
+                carbs: parseNum_(r.carbs !== undefined ? r.carbs : r['Углеводы'])
+              }));
+            }
+          } catch (_) {}
         }
+        // Fallback: parse from #insertRecipeList DOM items if present
+        const items = Array.from(document.querySelectorAll('#insertRecipeList [data-pick-recipe-id]'));
+        if (items.length) {
+          return items.map((el) => {
+            const id = el.getAttribute('data-pick-recipe-id');
+            const txt = el.textContent || '';
+            const title = (el.querySelector('span')?.textContent || '').trim();
+            const m = txt.match(/([\d.,]+)\s*ккал.*?Б\s*([\d.,]+).*?Ж\s*([\d.,]+).*?У\s*([\d.,]+)/i);
+            return {
+              id,
+              title,
+              kcal: m ? parseNum_(m[1]) : 0,
+              protein: m ? parseNum_(m[2]) : 0,
+              fat: m ? parseNum_(m[3]) : 0,
+              carbs: m ? parseNum_(m[4]) : 0
+            };
+          });
+        }
+        return [];
       }
 
       function fmtComma_(n) {
@@ -15809,15 +15853,31 @@ const calculateDietKbjuForDate = async () => {
           .replace(/>/g, '&gt;');
       }
 
+      function getSelectedRecipe_() {
+        const recipes = loadRecipesAny_();
+        if (!recipes.length) return null;
+        const selectedBtn = document.querySelector('#insertRecipeList .pick-recipe-item.is-selected')
+          || document.querySelector('#insertRecipeList [data-pick-recipe-id].active')
+          || document.querySelector('#insertRecipeList [data-pick-recipe-id]');
+        const recId = selectedBtn ? selectedBtn.getAttribute('data-pick-recipe-id') : null;
+        if (recId) {
+          const found = recipes.find(r => String(r.id) === String(recId));
+          if (found) return found;
+        }
+        if (selectedBtn) {
+          const title = (selectedBtn.querySelector('span')?.textContent || '').trim().toLowerCase();
+          const byTitle = recipes.find(r => r.title.toLowerCase() === title);
+          if (byTitle) return byTitle;
+        }
+        return recipes[0];
+      }
+
       function updateLiveKbju_() {
         const out = document.getElementById('insertRecipeLiveKbju');
         const gramsEl = document.getElementById('insertRecipeGramsInput');
         if (!out || !gramsEl) return;
-        const selectedBtn = document.querySelector('#insertRecipeList .pick-recipe-item.is-selected');
-        const recId = selectedBtn ? selectedBtn.getAttribute('data-pick-recipe-id') : null;
-        const recipes = loadRecipesLocal_();
-        const chosen = recId ? recipes.find(r => String(r.id) === String(recId)) : recipes[0];
-        const grams = Number(String(gramsEl.value || '').replace(',', '.').trim());
+        const chosen = getSelectedRecipe_();
+        const grams = parseNum_(gramsEl.value);
         if (!chosen || !Number.isFinite(grams) || grams <= 0) {
           out.textContent = '';
           return;
@@ -15842,22 +15902,25 @@ const calculateDietKbjuForDate = async () => {
         hl.style.paddingBottom = cs.paddingBottom;
         hl.style.paddingLeft = cs.paddingLeft;
         hl.style.borderRadius = cs.borderRadius;
-        hl.style.height = ta.offsetHeight + 'px';
+        hl.style.width = ta.clientWidth + 'px';
+        hl.style.height = ta.clientHeight + 'px';
+        hl.style.backgroundColor = cs.backgroundColor;
 
         const text = ta.value || '';
-        const hasTag = /\(КБЖУ\s+[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\)/i.test(text);
-        if (!hasTag) {
+        const tagRegex = /(\(КБЖУ\s+[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\))/gi;
+        if (!tagRegex.test(text)) {
           ta.classList.remove('has-recipe-hl');
+          hl.style.display = 'none';
           hl.innerHTML = '';
           return;
         }
         ta.classList.add('has-recipe-hl');
+        hl.style.display = 'block';
         const highlighted = escHtml_(text).replace(
           /(\(КБЖУ\s+[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\))/gi,
           '<span class="diet-recipe-kbju-hl">$1</span>'
         );
-        hl.innerHTML = highlighted + (text.endsWith('
-') ? ' ' : '');
+        hl.innerHTML = highlighted + (text.endsWith('\n') ? ' ' : '');
         hl.scrollTop = ta.scrollTop;
         hl.scrollLeft = ta.scrollLeft;
       }
@@ -15868,16 +15931,32 @@ const calculateDietKbjuForDate = async () => {
         if (e.target.id === 'dietText') syncDietHighlight_();
       });
 
+      document.addEventListener('change', (e) => {
+        if (!e || !e.target) return;
+        if (e.target.id === 'insertRecipeGramsInput') updateLiveKbju_();
+        if (e.target.id === 'dietText') syncDietHighlight_();
+      });
+
       document.addEventListener('click', (e) => {
         const t = e && e.target ? e.target : null;
         if (!t) return;
         if (t.closest('#btnInsertFromRecipes') || t.closest('[data-pick-recipe-id]')) {
+          updateLiveKbju_();
           setTimeout(updateLiveKbju_, 0);
+          setTimeout(updateLiveKbju_, 60);
         }
-        if (t.closest('#btnConfirmInsertRecipeModal') || t.closest('[data-diet-subtab]') || t.closest('#btnEditDiet') || t.closest('#btnCancelEditDiet') || t.closest('#btnSaveDiet')) {
-          setTimeout(syncDietHighlight_, 20);
+        if (t.closest('#btnConfirmInsertRecipeModal') || t.closest('[data-diet-subtab]') || t.closest('#btnEditDiet') || t.closest('#btnCancelEditDiet') || t.closest('#btnSaveDiet') || t.closest('#btnReloadDiet')) {
+          setTimeout(syncDietHighlight_, 30);
+          setTimeout(syncDietHighlight_, 250);
         }
       });
+
+      const listEl = document.getElementById('insertRecipeList');
+      if (listEl && typeof MutationObserver === 'function') {
+        new MutationObserver(() => {
+          updateLiveKbju_();
+        }).observe(listEl, { childList: true, subtree: true, attributes: true });
+      }
 
       const ta = document.getElementById('dietText');
       if (ta) {
@@ -15894,7 +15973,8 @@ const calculateDietKbjuForDate = async () => {
       }
 
       updateLiveKbju_();
-      setTimeout(syncDietHighlight_, 150);
+      syncDietHighlight_();
+      setInterval(syncDietHighlight_, 600);
     })();
   </script>
 
