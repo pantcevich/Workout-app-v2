@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.251</title>
+  <title>LifeLog — v2.252</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3438,6 +3438,54 @@
       flex-shrink: 0;
     }
 
+
+    .recipe-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .recipe-card-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .recipe-card-summary::-webkit-details-marker {
+      display: none;
+    }
+    .recipe-card-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .recipe-card-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .recipe-card-kbju {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .recipe-card-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .recipe-card-desc {
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
 </style>
 <script>
 (function() {
@@ -3474,7 +3522,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.251</span>
+      <span class="top-status-version">v2.252</span>
     </div>
 
     <header class="topbar">
@@ -3785,9 +3833,11 @@
           </div>
 
                     <div id="dietViewRecipes" class="hidden" style="margin-top: 12px;">
-            <div class="sub-card" style="padding: 28px 16px; text-align: center;">
-              <div style="font-size: 1rem; font-weight: 600; color: var(--text);">раздел в разработке</div>
+            <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
+              <h3 style="margin: 0;">Мои рецепты</h3>
+              <button id="btnOpenRecipeModal" type="button" class="primary small">добавить новый рецепт</button>
             </div>
+            <div id="recipesListArea" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
           <div id="dietViewCharts" class="hidden" style="margin-top: 12px;">
             <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
@@ -4152,7 +4202,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.251 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.252 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5037,7 +5087,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.251';
+    const APP_VERSION = '2.252';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11116,6 +11166,7 @@
         if (dietViewRecipes) dietViewRecipes.classList.toggle('hidden', activeDietSubtab !== 'recipes');
         if (activeDietSubtab === 'history') renderDietHistoryView_();
         if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
+        if (activeDietSubtab === 'recipes' && typeof renderRecipesList_ === 'function') renderRecipesList_();
         if (activeDietSubtab === 'today' && typeof refreshDietChartNow_ === 'function') {
           refreshDietChartNow_();
         }
@@ -13009,7 +13060,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.251).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.252).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -14884,6 +14935,59 @@ const calculateDietKbjuForDate = async () => {
   </script>
 
   <!-- Модальное окно: результат расчёта КБЖУ -->
+  <!-- Модальное окно: рецепт -->
+  <div id="recipeEditorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recipeEditorModalTitle">
+    <div class="modal-window" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="recipeEditorModalTitle">Новый рецепт</h3>
+        <button id="btnCloseRecipeModal" type="button" class="small">Закрыть</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <label>
+          название рецепта
+          <input id="recipeTitleInput" type="text" placeholder="Например: Творожная запеканка" />
+        </label>
+        <label>
+          Описание рецепта
+          <textarea id="recipeDescInput" rows="5" placeholder="Ингредиенты, пропорции, способ приготовления..."></textarea>
+        </label>
+        <div class="sub-card" style="padding: 10px;">
+          <div class="meta-line" style="margin-bottom: 8px; font-weight: 600; color: var(--text);">КБЖУ на 100 г. продукта в готовом виде</div>
+          <div class="diet-kbju-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+            <div class="diet-kbju-field">
+              <div class="diet-kbju-input-box">
+                <label class="diet-kbju-inline-label" for="recipeKcalInput">кКал</label>
+                <input id="recipeKcalInput" class="diet-kbju-input" type="number" step="1" min="0" inputmode="numeric" placeholder="0" />
+              </div>
+            </div>
+            <div class="diet-kbju-field">
+              <div class="diet-kbju-input-box">
+                <label class="diet-kbju-inline-label" for="recipeProteinInput">Белки</label>
+                <input id="recipeProteinInput" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
+            <div class="diet-kbju-field">
+              <div class="diet-kbju-input-box">
+                <label class="diet-kbju-inline-label" for="recipeFatInput">Жиры</label>
+                <input id="recipeFatInput" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
+            <div class="diet-kbju-field">
+              <div class="diet-kbju-input-box">
+                <label class="diet-kbju-inline-label" for="recipeCarbsInput">Углеводы</label>
+                <input id="recipeCarbsInput" class="diet-kbju-input" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="recipeEditorError" class="error-banner hidden" role="alert"></div>
+      </div>
+      <div class="row" style="gap: 8px; justify-content: flex-end; margin-top: 14px;">
+        <button id="btnSaveRecipeModal" type="button" class="primary small">сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <div id="dietCalcResultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietCalcResultModalTitle">
     <div class="modal-window" style="max-width: 480px;">
       <div class="modal-header">
@@ -14966,6 +15070,185 @@ const calculateDietKbjuForDate = async () => {
           if (mainCalcBtn) mainCalcBtn.click();
         }
       }, true);
+    })();
+  </script>
+
+
+  <script>
+    (function initRecipesModule_() {
+      const STORAGE_KEY = 'workout_pwa_recipes_v1';
+      let editingRecipeId = null;
+
+      function loadRecipes_() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecipes_(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function esc_(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtNum_(v) {
+        const n = Number(String(v ?? '').replace(',', '.'));
+        if (!Number.isFinite(n)) return '0';
+        return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+      }
+
+      function openRecipeModal_(recipe) {
+        editingRecipeId = recipe ? recipe.id : null;
+        const modal = document.getElementById('recipeEditorModal');
+        const titleEl = document.getElementById('recipeEditorModalTitle');
+        const errEl = document.getElementById('recipeEditorError');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+        if (titleEl) titleEl.textContent = recipe ? 'Изменить рецепт' : 'Новый рецепт';
+        document.getElementById('recipeTitleInput').value = recipe ? recipe.title : '';
+        document.getElementById('recipeDescInput').value = recipe ? recipe.description : '';
+        document.getElementById('recipeKcalInput').value = recipe ? fmtNum_(recipe.kcal) : '';
+        document.getElementById('recipeProteinInput').value = recipe ? fmtNum_(recipe.protein) : '';
+        document.getElementById('recipeFatInput').value = recipe ? fmtNum_(recipe.fat) : '';
+        document.getElementById('recipeCarbsInput').value = recipe ? fmtNum_(recipe.carbs) : '';
+        if (modal) {
+          modal.style.display = '';
+          modal.classList.remove('hidden');
+        }
+        if (typeof openModal === 'function') openModal('recipeEditorModal');
+      }
+
+      function closeRecipeModal_() {
+        editingRecipeId = null;
+        const modal = document.getElementById('recipeEditorModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.zIndex = '';
+          modal.style.display = 'none';
+        }
+      }
+
+      window.renderRecipesList_ = function renderRecipesList_() {
+        const area = document.getElementById('recipesListArea');
+        if (!area) return;
+        const list = loadRecipes_();
+        if (!list.length) {
+          area.innerHTML = '<div class="sub-card" style="padding: 18px 14px; text-align: center;"><div class="meta-line">Рецептов пока нет. Нажмите «добавить новый рецепт».</div></div>';
+          return;
+        }
+        area.innerHTML = list.map((r) => {
+          const kbjuLine = `на 100 г: ${fmtNum_(r.kcal)} ккал · Б ${fmtNum_(r.protein)} · Ж ${fmtNum_(r.fat)} · У ${fmtNum_(r.carbs)}`;
+          return (
+            '<details class="recipe-card">' +
+              '<summary class="recipe-card-summary">' +
+                '<div class="recipe-card-header-top">' +
+                  `<span class="recipe-card-title">${esc_(r.title)}</span>` +
+                  '<span class="meta-line" style="font-size:0.78rem;">▾</span>' +
+                '</div>' +
+                `<div class="recipe-card-kbju">${esc_(kbjuLine)}</div>` +
+              '</summary>' +
+              '<div class="recipe-card-body">' +
+                `<div class="recipe-card-desc">${esc_(r.description || 'Описание не указано.')}</div>` +
+                '<div class="row" style="justify-content: flex-end; gap: 8px;">' +
+                  `<button type="button" class="secondary small" data-edit-recipe-id="${esc_(r.id)}">изменить</button>` +
+                '</div>' +
+              '</div>' +
+            '</details>'
+          );
+        }).join('');
+      };
+
+      document.addEventListener('click', (e) => {
+        const target = e && e.target ? e.target : null;
+        if (!target) return;
+
+        if (target.closest('#btnOpenRecipeModal')) {
+          e.preventDefault();
+          openRecipeModal_(null);
+          return;
+        }
+
+        if (target.closest('#btnCloseRecipeModal') || target.closest('[data-close-modal="recipeEditorModal"]')) {
+          e.preventDefault();
+          closeRecipeModal_();
+          return;
+        }
+
+        const editBtn = target.closest('[data-edit-recipe-id]');
+        if (editBtn) {
+          e.preventDefault();
+          const id = editBtn.getAttribute('data-edit-recipe-id');
+          const found = loadRecipes_().find((item) => String(item.id) === String(id));
+          if (found) openRecipeModal_(found);
+          return;
+        }
+
+        if (target.closest('#btnSaveRecipeModal')) {
+          e.preventDefault();
+          const title = String(document.getElementById('recipeTitleInput').value || '').trim();
+          const description = String(document.getElementById('recipeDescInput').value || '').trim();
+          const kcal = document.getElementById('recipeKcalInput').value;
+          const protein = document.getElementById('recipeProteinInput').value;
+          const fat = document.getElementById('recipeFatInput').value;
+          const carbs = document.getElementById('recipeCarbsInput').value;
+          const errEl = document.getElementById('recipeEditorError');
+
+          if (!title) {
+            if (errEl) {
+              errEl.textContent = 'Укажите название рецепта.';
+              errEl.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const list = loadRecipes_();
+          const record = {
+            id: editingRecipeId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+            title,
+            description,
+            kcal: kcal === '' ? 0 : Number(String(kcal).replace(',', '.')),
+            protein: protein === '' ? 0 : Number(String(protein).replace(',', '.')),
+            fat: fat === '' ? 0 : Number(String(fat).replace(',', '.')),
+            carbs: carbs === '' ? 0 : Number(String(carbs).replace(',', '.'))
+          };
+
+          const idx = list.findIndex((item) => String(item.id) === String(record.id));
+          if (idx >= 0) {
+            list[idx] = record;
+          } else {
+            list.unshift(record);
+          }
+          saveRecipes_(list);
+          closeRecipeModal_();
+          window.renderRecipesList_();
+          if (typeof logMsg === 'function') {
+            logMsg(`Рецепт «${title}» сохранён.`);
+          }
+        }
+      });
+
+      const modalEl = document.getElementById('recipeEditorModal');
+      if (modalEl) {
+        modalEl.addEventListener('click', (e) => {
+          if (e.target === modalEl) closeRecipeModal_();
+        });
+      }
+
+      window.renderRecipesList_();
     })();
   </script>
 
