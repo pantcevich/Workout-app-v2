@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.257</title>
+  <title>LifeLog — v2.258</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3530,6 +3530,83 @@
       background: rgba(56, 189, 248, 0.18);
     }
 
+
+    .insert-recipe-grams-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.72);
+    }
+    .insert-recipe-grams-row input#insertRecipeGramsInput {
+      width: 96px;
+      min-width: 72px;
+      flex: 0 0 auto;
+      padding: 4px 6px;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .insert-recipe-grams-row input#insertRecipeGramsInput:focus {
+      outline: none;
+      box-shadow: none;
+    }
+    .insert-recipe-live-kbju {
+      flex: 1 1 auto;
+      text-align: right;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #f87171;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diet-textarea-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .diet-text-highlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px 38px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--text);
+      z-index: 1;
+      box-sizing: border-box;
+    }
+    .diet-text-highlight .diet-recipe-kbju-hl {
+      color: #2dd4bf;
+    }
+    #dietText.has-recipe-hl {
+      position: relative;
+      z-index: 2;
+      background: transparent !important;
+      color: transparent !important;
+      -webkit-text-fill-color: transparent;
+      caret-color: var(--text);
+    }
+    #dietText.has-recipe-hl::placeholder {
+      color: var(--muted);
+      -webkit-text-fill-color: var(--muted);
+    }
+    .diet-from-recipes-btn {
+      z-index: 3;
+    }
+
 </style>
 <script>
 (function() {
@@ -3566,7 +3643,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.257</span>
+      <span class="top-status-version">v2.258</span>
     </div>
 
     <header class="topbar">
@@ -3809,6 +3886,7 @@
 
           <div class="sub-card" style="padding: 12px; margin-top: 12px;">
             <div class="diet-textarea-wrap">
+              <div id="dietTextHighlight" class="diet-text-highlight" aria-hidden="true"></div>
               <textarea
                 id="dietText"
                 rows="7"
@@ -4249,7 +4327,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.257 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.258 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5134,7 +5212,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.257';
+    const APP_VERSION = '2.258';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -13114,7 +13192,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.257).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.258).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -14999,7 +15077,10 @@ const calculateDietKbjuForDate = async () => {
         <div id="insertRecipeList" style="display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;"></div>
         <label>
           Количество, г
-          <input id="insertRecipeGramsInput" type="number" min="1" step="1" inputmode="numeric" value="100" placeholder="100" />
+          <div class="insert-recipe-grams-row">
+            <input id="insertRecipeGramsInput" type="number" min="1" step="1" inputmode="numeric" value="100" placeholder="100" />
+            <span id="insertRecipeLiveKbju" class="insert-recipe-live-kbju"></span>
+          </div>
         </label>
         <div id="insertRecipeError" class="error-banner hidden" role="alert"></div>
       </div>
@@ -15630,7 +15711,16 @@ const calculateDietKbjuForDate = async () => {
             return;
           }
 
-          const insertText = `${chosen.title} — ${fmtNum_(grams)} г`;
+          const factor = grams / 100;
+          const fmtComma_ = (n) => {
+            const v = Math.round(n * 10) / 10;
+            return (Number.isInteger(v) ? String(v) : String(v)).replace('.', ',');
+          };
+          const kVal = fmtComma_((Number(chosen.kcal) || 0) * factor);
+          const pVal = fmtComma_((Number(chosen.protein) || 0) * factor);
+          const fVal = fmtComma_((Number(chosen.fat) || 0) * factor);
+          const cVal = fmtComma_((Number(chosen.carbs) || 0) * factor);
+          const insertText = `${chosen.title} — ${fmtNum_(grams)} г (КБЖУ ${kVal}/${pVal}/${fVal}/${cVal})`;
           const ta = document.getElementById('dietText');
           if (!ta || ta.readOnly || ta.disabled) {
             if (errEl) {
@@ -15689,6 +15779,122 @@ const calculateDietKbjuForDate = async () => {
           setTimeout(updateBtn_, 0);
         }
       });
+    })();
+  </script>
+
+
+  <script>
+    (function initRecipeLiveKbjuAndHighlight_() {
+      const STORAGE_KEY = 'workout_pwa_recipes_v1';
+
+      function loadRecipesLocal_() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function fmtComma_(n) {
+        const v = Math.round((Number(n) || 0) * 10) / 10;
+        return String(v).replace('.', ',');
+      }
+
+      function escHtml_(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function updateLiveKbju_() {
+        const out = document.getElementById('insertRecipeLiveKbju');
+        const gramsEl = document.getElementById('insertRecipeGramsInput');
+        if (!out || !gramsEl) return;
+        const selectedBtn = document.querySelector('#insertRecipeList .pick-recipe-item.is-selected');
+        const recId = selectedBtn ? selectedBtn.getAttribute('data-pick-recipe-id') : null;
+        const recipes = loadRecipesLocal_();
+        const chosen = recId ? recipes.find(r => String(r.id) === String(recId)) : recipes[0];
+        const grams = Number(String(gramsEl.value || '').replace(',', '.').trim());
+        if (!chosen || !Number.isFinite(grams) || grams <= 0) {
+          out.textContent = '';
+          return;
+        }
+        const f = grams / 100;
+        out.textContent = `${fmtComma_(chosen.kcal * f)} кКал / Б ${fmtComma_(chosen.protein * f)} / Ж ${fmtComma_(chosen.fat * f)} / У ${fmtComma_(chosen.carbs * f)}`;
+      }
+
+      function syncDietHighlight_() {
+        const ta = document.getElementById('dietText');
+        const hl = document.getElementById('dietTextHighlight');
+        if (!ta || !hl) return;
+
+        const cs = window.getComputedStyle(ta);
+        hl.style.fontFamily = cs.fontFamily;
+        hl.style.fontSize = cs.fontSize;
+        hl.style.fontWeight = cs.fontWeight;
+        hl.style.lineHeight = cs.lineHeight;
+        hl.style.letterSpacing = cs.letterSpacing;
+        hl.style.paddingTop = cs.paddingTop;
+        hl.style.paddingRight = cs.paddingRight;
+        hl.style.paddingBottom = cs.paddingBottom;
+        hl.style.paddingLeft = cs.paddingLeft;
+        hl.style.borderRadius = cs.borderRadius;
+        hl.style.height = ta.offsetHeight + 'px';
+
+        const text = ta.value || '';
+        const hasTag = /\(КБЖУ\s+[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\)/i.test(text);
+        if (!hasTag) {
+          ta.classList.remove('has-recipe-hl');
+          hl.innerHTML = '';
+          return;
+        }
+        ta.classList.add('has-recipe-hl');
+        const highlighted = escHtml_(text).replace(
+          /(\(КБЖУ\s+[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\s*\/\s*[\d.,]+\))/gi,
+          '<span class="diet-recipe-kbju-hl">$1</span>'
+        );
+        hl.innerHTML = highlighted + (text.endsWith('
+') ? ' ' : '');
+        hl.scrollTop = ta.scrollTop;
+        hl.scrollLeft = ta.scrollLeft;
+      }
+
+      document.addEventListener('input', (e) => {
+        if (!e || !e.target) return;
+        if (e.target.id === 'insertRecipeGramsInput') updateLiveKbju_();
+        if (e.target.id === 'dietText') syncDietHighlight_();
+      });
+
+      document.addEventListener('click', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (!t) return;
+        if (t.closest('#btnInsertFromRecipes') || t.closest('[data-pick-recipe-id]')) {
+          setTimeout(updateLiveKbju_, 0);
+        }
+        if (t.closest('#btnConfirmInsertRecipeModal') || t.closest('[data-diet-subtab]') || t.closest('#btnEditDiet') || t.closest('#btnCancelEditDiet') || t.closest('#btnSaveDiet')) {
+          setTimeout(syncDietHighlight_, 20);
+        }
+      });
+
+      const ta = document.getElementById('dietText');
+      if (ta) {
+        ta.addEventListener('scroll', () => {
+          const hl = document.getElementById('dietTextHighlight');
+          if (hl) {
+            hl.scrollTop = ta.scrollTop;
+            hl.scrollLeft = ta.scrollLeft;
+          }
+        });
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(syncDietHighlight_).observe(ta);
+        }
+      }
+
+      updateLiveKbju_();
+      setTimeout(syncDietHighlight_, 150);
     })();
   </script>
 
