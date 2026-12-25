@@ -3362,8 +3362,7 @@
       width: 100%;
       overflow: hidden;
     }
-    #dietKbjuChartSvg,
-    #dietKbju7dChartSvg {
+    #dietKbjuChartSvg {
       display: block;
       width: 100%;
       height: auto;
@@ -4115,16 +4114,16 @@
           </div>
           <div id="dietKbjuChartCard" class="sub-card" style="padding: 12px; margin-top: 12px;">
             <div class="diet-kbju-chart-head">
-              <span class="diet-kbju-chart-title">Факт и цель КБЖУ</span>
+              <span class="diet-kbju-chart-title">Факт и цель КБЖУ за день</span>
             </div>
             <div class="diet-kbju-chart-wrap">
-              <svg id="dietKbjuChartSvg" viewBox="0 0 420 236" width="100%" height="236" role="img" aria-label="График факта и цели КБЖУ"></svg>
+              <svg id="dietKbjuChartSvg" viewBox="0 0 420 236" width="100%" height="236" role="img" aria-label="График факта и цели КБЖУ за день"></svg>
             </div>
           </div>
-          <div class="sub-card" style="margin-top: 10px; margin-bottom: 0; padding: 12px 14px;">
+          <div class="sub-card" style="margin-top: 12px;">
             <div class="diet-kbju-chart-head">
               <span class="diet-kbju-chart-title">Факт и цель КБЖУ за 7 дней</span>
-              <span id="dietKbju7dRangeLabel" class="diet-kbju-chart-axes-note"></span>
+              <span id="dietKbju7dMeta" class="meta-line" style="margin: 0; font-size: 0.78rem;"></span>
             </div>
             <div class="diet-kbju-chart-wrap">
               <svg id="dietKbju7dChartSvg" viewBox="0 0 420 236" width="100%" height="236" role="img" aria-label="График факта и цели КБЖУ за 7 дней"></svg>
@@ -11435,8 +11434,31 @@
         return isFinite(n) ? Math.max(0, n) : 0;
       }
 
-      function drawDietKbjuBarsSvg_(svg, items, ariaLabel) {
+      function renderDietKbjuChartToSvg_(svg, targetsCache, overrideValues, multiplier = 1) {
         if (!svg) return;
+        const t = targetsCache || loadDietTargets();
+        const mult = (typeof multiplier === 'number' && isFinite(multiplier) && multiplier > 0) ? multiplier : 1;
+        const domMap = {
+          kcal: document.getElementById('dietKcal'),
+          protein: document.getElementById('dietProtein'),
+          fat: document.getElementById('dietFat'),
+          carbs: document.getElementById('dietCarbs')
+        };
+        const items = [
+          { key: 'kcal', label: 'кКал', axis: 'left', barColor: '#ef4444', lineColor: '#f87171', unit: '' },
+          { key: 'protein', label: 'Белки', axis: 'right', barColor: '#cbd5e1', lineColor: '#f8fafc', unit: 'г' },
+          { key: 'fat', label: 'Жиры', axis: 'right', barColor: '#eab308', lineColor: '#fde047', unit: 'г' },
+          { key: 'carbs', label: 'Углев.', axis: 'right', barColor: '#14b8a6', lineColor: '#2dd4bf', unit: 'г' }
+        ].map((item) => {
+          const hasOverride = overrideValues && Object.prototype.hasOwnProperty.call(overrideValues, item.key);
+          const inp = domMap[item.key] || dietMainTargetInputs[item.key];
+          const actualRaw = hasOverride ? String(overrideValues[item.key]) : (inp ? String(inp.value || '').trim() : '');
+          const targetRaw = t[item.key] !== undefined && t[item.key] !== null ? String(t[item.key]).trim() : '';
+          const actual = parseDietNum_(actualRaw);
+          const target = parseDietNum_(targetRaw) * mult;
+          return { ...item, actual, target, hasTarget: target > 0 };
+        });
+
         const W = 420;
         const H = 236;
         const padL = 50;
@@ -11472,158 +11494,101 @@
           const lVal = Math.round(leftMax * frac);
           const rVal = Math.round(rightMax * frac);
           parts.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.18)" stroke-width="1" />');
-          parts.push('<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="rgba(248,113,113,0.88)" font-size="10" font-family="inherit">' + lVal + '</text>');
-          parts.push('<text x="' + (W - padR + 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="start" fill="rgba(148,163,184,0.85)" font-size="10" font-family="inherit">' + rVal + '</text>');
+          parts.push('<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="rgba(248,113,113,0.92)" font-size="11.5" font-family="inherit">' + lVal + '</text>');
+          parts.push('<text x="' + (W - padR + 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="start" fill="rgba(148,163,184,0.92)" font-size="11.5" font-family="inherit">' + rVal + '</text>');
         }
 
         const slotW = plotW / items.length;
-        const barW = Math.min(54, slotW * 0.56);
+        const barW = Math.min(54, slotW * 0.62);
 
         items.forEach((it, idx) => {
           const cx = padL + slotW * (idx + 0.5);
-          const barX = cx - barW / 2;
           const yFn = it.axis === 'left' ? yForLeft : yForRight;
-          const actualY = yFn(it.actual);
-          const actualH = Math.max(0, baseY - actualY);
+          const barY = yFn(it.actual);
+          const barH = Math.max(2, baseY - barY);
 
-          parts.push('<rect x="' + barX.toFixed(1) + '" y="' + actualY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + actualH.toFixed(1) + '" rx="5" fill="' + it.barColor + '" fill-opacity="0.82" />');
+          parts.push('<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + barY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + barH.toFixed(1) + '" rx="5" fill="' + it.barColor + '" fill-opacity="0.88" />');
+
+          const valLabel = it.key === 'kcal' ? String(Math.round(it.actual)) : String(Math.round(it.actual * 10) / 10);
+          parts.push('<text x="' + cx.toFixed(1) + '" y="' + Math.max(padT + 10, barY - 6).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="inherit">' + valLabel + '</text>');
 
           if (it.hasTarget) {
             const targetY = yFn(it.target);
-            parts.push('<line x1="' + (barX - 5).toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (barX + barW + 5).toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.5" stroke-linecap="round" />');
+            parts.push('<line x1="' + (cx - barW / 2 - 4).toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (cx + barW / 2 + 4).toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
           }
 
-          const valLabel = it.axis === 'left' ? String(Math.round(it.actual)) : (Math.round(it.actual * 10) / 10).toString();
-          const valY = Math.max(padT + 10, actualY - 6);
-          parts.push('<text x="' + cx.toFixed(1) + '" y="' + valY.toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700" font-family="inherit">' + valLabel + '</text>');
-
-          parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 16) + '" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600" font-family="inherit">' + it.label + '</text>');
+          parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 17).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600" font-family="inherit">' + it.label + '</text>');
 
           if (it.hasTarget) {
-            const diffPct = Math.round(((it.actual - it.target) / it.target) * 100);
-            const sign = diffPct > 0 ? '+' : '';
-            const deltaColor = Math.abs(diffPct) <= 5 ? '#34d399' : (diffPct > 0 ? '#f87171' : '#60a5fa');
-            parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 31) + '" text-anchor="middle" fill="' + deltaColor + '" font-size="10.5" font-weight="700" font-family="inherit">' + sign + diffPct + '%</text>');
-          } else {
-            parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 31) + '" text-anchor="middle" fill="rgba(148,163,184,0.65)" font-size="10" font-family="inherit">—</text>');
+            const pct = Math.round(((it.actual - it.target) / it.target) * 100);
+            const pctStr = (pct >= 0 ? '+' : '') + pct + '%';
+            const pctColor = Math.abs(pct) <= 10 ? '#34d399' : (pct > 0 ? '#fbbf24' : '#93c5fd');
+            parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 32).toFixed(1) + '" text-anchor="middle" fill="' + pctColor + '" font-size="10.5" font-weight="600" font-family="inherit">' + pctStr + '</text>');
           }
         });
 
-        svg.setAttribute('aria-label', ariaLabel || 'График факта и цели КБЖУ');
         svg.innerHTML = parts.join('');
       }
 
-      function parseDietDateToMs_(rawDate) {
-        const s = String(rawDate || '').trim();
-        if (!s) return NaN;
-        let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-        if (m) {
-          const d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-          return isNaN(d.getTime()) ? NaN : d.getTime();
-        }
-        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-        if (m) {
-          const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-          return isNaN(d.getTime()) ? NaN : d.getTime();
-        }
+      function parseDietDateToUtcDay_(raw) {
+        const s = String(raw || '').trim();
+        let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        if (m) return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
         return NaN;
+      }
+
+      function renderDietKbjuChart_(targetsCache) {
+        const svg = document.getElementById('dietKbjuChartSvg');
+        if (!svg) return;
+        renderDietKbjuChartToSvg_(svg, targetsCache, null, 1);
       }
 
       function renderDietKbju7dChart_(targetsCache) {
         const svg = document.getElementById('dietKbju7dChartSvg');
         if (!svg) return;
-        const rangeLabel = document.getElementById('dietKbju7dRangeLabel');
-        const t = targetsCache || loadDietTargets();
+        const metaEl = document.getElementById('dietKbju7dMeta');
+        const rows = (typeof collectDietHistoryRows_ === 'function') ? collectDietHistoryRows_() : [];
+        const dateInp = document.getElementById('dietDate');
+        const selectedDay = dateInp ? parseDietDateToUtcDay_(dateInp.value) : NaN;
 
-        const dateEl = document.getElementById('dietDate');
-        const rawDateVal = dateEl ? String(dateEl.value || '').trim() : '';
-        let anchorMs = parseDietDateToMs_(rawDateVal);
-        if (!Number.isFinite(anchorMs)) {
-          const now = new Date();
-          anchorMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        }
-        const dayMs = 24 * 60 * 60 * 1000;
-        const endMs = anchorMs - dayMs;
-        const startMs = anchorMs - 7 * dayMs;
-
-        const fmtShort = (ms) => {
-          const d = new Date(ms);
-          return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
-        };
-        if (rangeLabel) {
-          rangeLabel.textContent = fmtShort(startMs) + '–' + fmtShort(endMs);
-        }
-
-        const sums = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
-        const rows = (typeof collectDietHistoryRows_ === 'function')
-          ? collectDietHistoryRows_()
-          : (Array.isArray(dietSheetRows) ? dietSheetRows : []);
-
-        const seenKeys = new Set();
+        const entries = [];
+        const seenDays = new Set();
         rows.forEach((r) => {
-          if (!r || typeof r !== 'object') return;
-          const dRaw = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
-          const ms = parseDietDateToMs_(dRaw);
-          if (!Number.isFinite(ms)) return;
-          if (ms < startMs || ms > endMs) return;
-          const key = (typeof normalizeDietKey === 'function') ? (normalizeDietKey(dRaw) || String(ms)) : String(ms);
-          if (seenKeys.has(key)) return;
-          seenKeys.add(key);
-
-          sums.kcal += parseDietNum_(getRowFieldCI(r, ['ккал', 'kcal']));
-          sums.protein += parseDietNum_(getRowFieldCI(r, ['белки', 'protein']));
-          sums.fat += parseDietNum_(getRowFieldCI(r, ['жиры', 'fat']));
-          sums.carbs += parseDietNum_(getRowFieldCI(r, ['углеводы', 'carbs']));
+          const dRaw = (typeof getRowFieldCI === 'function')
+            ? getRowFieldCI(r, ['дата', 'date'])
+            : (r && (r['дата'] || r.date));
+          const dayMs = parseDietDateToUtcDay_(dRaw);
+          if (!Number.isFinite(dayMs)) return;
+          if (Number.isFinite(selectedDay) && dayMs > selectedDay) return;
+          if (seenDays.has(dayMs)) return;
+          seenDays.add(dayMs);
+          const kcal = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['ккал', 'kcal']) : r.kcal);
+          const protein = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['белки', 'protein']) : r.protein);
+          const fat = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['жиры', 'fat']) : r.fat);
+          const carbs = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['углеводы', 'carbs']) : r.carbs);
+          entries.push({ dayMs, kcal, protein, fat, carbs });
         });
 
-        const meta = [
-          { key: 'kcal', label: 'кКал', axis: 'left', barColor: '#ef4444', lineColor: '#f87171' },
-          { key: 'protein', label: 'Белки', axis: 'right', barColor: '#cbd5e1', lineColor: '#f8fafc' },
-          { key: 'fat', label: 'Жиры', axis: 'right', barColor: '#eab308', lineColor: '#fde047' },
-          { key: 'carbs', label: 'Углев.', axis: 'right', barColor: '#14b8a6', lineColor: '#2dd4bf' }
-        ];
+        entries.sort((a, b) => b.dayMs - a.dayMs);
+        const anchorDay = Number.isFinite(selectedDay) ? selectedDay : (entries.length ? entries[0].dayMs : NaN);
+        const windowEntries = Number.isFinite(anchorDay)
+          ? entries.filter((e) => (anchorDay - e.dayMs) >= 0 && (anchorDay - e.dayMs) < 7 * 86400000)
+          : entries.slice(0, 7);
 
-        const items = meta.map((m) => {
-          const dailyTarget = parseDietNum_(t && t[m.key] !== undefined ? t[m.key] : 0);
-          const weeklyTarget = dailyTarget * 7;
-          return {
-            ...m,
-            actual: sums[m.key],
-            target: weeklyTarget,
-            hasTarget: weeklyTarget > 0
-          };
-        });
+        const sums = windowEntries.reduce((acc, e) => {
+          acc.kcal += e.kcal;
+          acc.protein += e.protein;
+          acc.fat += e.fat;
+          acc.carbs += e.carbs;
+          return acc;
+        }, { kcal: 0, protein: 0, fat: 0, carbs: 0 });
 
-        drawDietKbjuBarsSvg_(svg, items, 'График факта и цели КБЖУ за 7 дней');
-      }
-
-      function renderDietKbjuChart_(targetsCache) {
-        const svg = document.getElementById('dietKbjuChartSvg');
-        const t = targetsCache || loadDietTargets();
-        const domMap = {
-          kcal: document.getElementById('dietKcal'),
-          protein: document.getElementById('dietProtein'),
-          fat: document.getElementById('dietFat'),
-          carbs: document.getElementById('dietCarbs')
-        };
-        const items = [
-          { key: 'kcal', label: 'кКал', axis: 'left', barColor: '#ef4444', lineColor: '#f87171' },
-          { key: 'protein', label: 'Белки', axis: 'right', barColor: '#cbd5e1', lineColor: '#f8fafc' },
-          { key: 'fat', label: 'Жиры', axis: 'right', barColor: '#eab308', lineColor: '#fde047' },
-          { key: 'carbs', label: 'Углев.', axis: 'right', barColor: '#14b8a6', lineColor: '#2dd4bf' }
-        ].map((item) => {
-          const inp = domMap[item.key] || dietMainTargetInputs[item.key];
-          const actualRaw = inp ? String(inp.value || '').trim() : '';
-          const targetRaw = t[item.key] !== undefined && t[item.key] !== null ? String(t[item.key]).trim() : '';
-          const actual = parseDietNum_(actualRaw);
-          const target = parseDietNum_(targetRaw);
-          return { ...item, actual, target, hasTarget: target > 0 };
-        });
-
-        if (svg) {
-          drawDietKbjuBarsSvg_(svg, items, 'График факта и цели КБЖУ');
+        if (metaEl) {
+          metaEl.textContent = `дней в сумме: ${windowEntries.length} из 7`;
         }
-        renderDietKbju7dChart_(t);
+        renderDietKbjuChartToSvg_(svg, targetsCache, sums, 7);
       }
 
       const origUpdateDietActualColors_ = updateDietActualColors_;
@@ -11631,13 +11596,16 @@
         origUpdateDietActualColors_(targetsCache);
         layoutDietKbjuBoxes_();
       renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_();
         renderDietKbjuChart_(targetsCache);
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_(targetsCache);
       };
 
       ['kcal', 'protein', 'fat', 'carbs'].forEach((k) => {
         const inputEl = dietMainTargetInputs[k];
         if (inputEl) {
-          inputEl.addEventListener('input', () => { layoutDietKbjuBoxes_(); renderDietKbjuChart_(); });
+          inputEl.addEventListener('input', () => { layoutDietKbjuBoxes_(); renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_(); });
         }
       });
 
@@ -11659,6 +11627,7 @@
       const refreshDietChartNow_ = () => {
         if (typeof updateDietActualColors_ === 'function') updateDietActualColors_();
         if (typeof renderDietKbjuChart_ === 'function') renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_();
       };
       document.addEventListener('click', (ev) => {
         const el = ev && ev.target ? ev.target.closest('[data-tab="diet"], #btnCalculateDietKbju, #btnSaveDiet, #btnEditCompletedDiet') : null;
@@ -11675,6 +11644,7 @@
       setInterval(() => {
         if (dietTabSection && !dietTabSection.classList.contains('hidden')) {
           renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_();
         }
       }, 1000);
 
@@ -13044,6 +13014,7 @@ const calculateDietKbjuForDate = async () => {
           saveDietTextForDate();
           if (typeof updateDietActualColors_ === 'function') updateDietActualColors_();
           if (typeof renderDietKbjuChart_ === 'function') renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_();
 
           const parts = [];
           if (rec.count > 0) {
@@ -13129,6 +13100,7 @@ const calculateDietKbjuForDate = async () => {
           saveDietTextForDate();
           if (typeof updateDietActualColors_ === 'function') updateDietActualColors_();
           if (typeof renderDietKbjuChart_ === 'function') renderDietKbjuChart_();
+        if (typeof renderDietKbju7dChart_ === 'function') renderDietKbju7dChart_();
         }
         hideCalcResultModal_();
         if (msg && typeof logMsg === 'function') logMsg(msg);
