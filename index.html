@@ -8449,10 +8449,10 @@
 
       if (activeWorkoutSubtab === 'journal') {
         if (currentAnalyticsPayload) renderWorkoutJournal(currentAnalyticsPayload);
-        if (isLoggedIn() && !currentAnalyticsPayload) loadAnalytics();
+        if (isLoggedIn()) loadAnalytics();
       } else if (activeWorkoutSubtab === 'dynamics') {
         if (currentAnalyticsPayload) renderAnalyticsExerciseCharts(currentAnalyticsPayload);
-        if (isLoggedIn() && !currentAnalyticsPayload) loadAnalytics();
+        if (isLoggedIn()) loadAnalytics();
         requestAnimationFrame(() => redrawAnalyticsCharts());
       }
     }
@@ -11077,7 +11077,14 @@
 
       const dietTabSection = document.getElementById('tab-diet');
       if (dietTabSection && typeof MutationObserver !== 'undefined') {
-        const dietObserver = new MutationObserver(() => updateDietActualColors_());
+        let dietObsRaf = null;
+        const dietObserver = new MutationObserver(() => {
+          if (dietObsRaf) return;
+          dietObsRaf = requestAnimationFrame(() => {
+            dietObsRaf = null;
+            updateDietActualColors_();
+          });
+        });
         dietObserver.observe(dietTabSection, { attributes: true, subtree: true, attributeFilter: ['value'] });
       }
       const refreshDietChartNow_ = () => {
@@ -11787,9 +11794,7 @@
         if (dietLoadedOnce && !force) return;
         if (typeof isLoggedIn === 'function' && !isLoggedIn()) return;
         const now = Date.now();
-        if (window.__DIET_FETCH_IN_FLIGHT__) return window.__DIET_FETCH_IN_FLIGHT__;
-        if (force && lastDietSyncTs && (now - lastDietSyncTs) < 8000) return;
-        window.__DIET_FETCH_IN_FLIGHT__ = (async () => {
+        if (force && lastDietSyncTs && (now - lastDietSyncTs) < 1200) return;
         try {
           const res = await callApi('getDiet', {});
           lastDietSyncTs = Date.now();
@@ -11847,11 +11852,6 @@
             logMsg(`Не удалось загрузить рацион из таблицы: ${err && err.message ? err.message : err}`);
           }
         }
-              } finally {
-          window.__DIET_FETCH_IN_FLIGHT__ = null;
-        }
-        })();
-        return window.__DIET_FETCH_IN_FLIGHT__;
       };
 
       const saveDietToSheet = async () => {
@@ -12258,13 +12258,13 @@ const calculateDietKbjuForDate = async () => {
       }
 
       window.addEventListener('pageshow', () => {
-        if (typeof isLoggedIn === 'function' && isLoggedIn() && !dietLoadedOnce) {
-          fetchDietRowsFromSheet(false);
+        if (typeof isLoggedIn === 'function' && isLoggedIn()) {
+          fetchDietRowsFromSheet(true);
         }
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && typeof isLoggedIn === 'function' && isLoggedIn() && !dietLoadedOnce) {
-          fetchDietRowsFromSheet(false);
+        if (!document.hidden && typeof isLoggedIn === 'function' && isLoggedIn()) {
+          fetchDietRowsFromSheet(true);
         }
       });
 
@@ -14737,7 +14737,7 @@ const calculateDietKbjuForDate = async () => {
         logMsg(`Загружено замеров: ${measurementsHistoryRows.length}.`);
       } catch (err) {
         const msg = err && err.message ? String(err.message) : String(err);
-        if (msg.toLowerCase().includes('failed to fetch') && !loadMeasurementsFromSheet._retried) {
+        if (false && msg.toLowerCase().includes('failed to fetch') && !loadMeasurementsFromSheet._retried) {
           loadMeasurementsFromSheet._retried = true;
           await new Promise(r => setTimeout(r, 900));
           try {
@@ -16339,7 +16339,15 @@ const calculateDietKbjuForDate = async () => {
 
       updateLiveKbju_();
       syncDietHighlight_();
-      setInterval(syncDietHighlight_, 600);
+      let dietHlTimer = null;
+      const scheduleDietHighlight_ = () => {
+        if (dietHlTimer) clearTimeout(dietHlTimer);
+        dietHlTimer = setTimeout(syncDietHighlight_, 180);
+      };
+      if (ta) {
+        ta.addEventListener('input', scheduleDietHighlight_);
+        ta.addEventListener('change', scheduleDietHighlight_);
+      }
     })();
   </script>
 
@@ -16683,6 +16691,7 @@ const calculateDietKbjuForDate = async () => {
         }
       }, true);
 
+      let syncDatesDoneOnce_ = false;
       function syncDatesToToday_(forceRefresh) {
         const todayRu = getTodayRu_();
         const todayIso = ruToIso_(todayRu);
@@ -16693,30 +16702,21 @@ const calculateDietKbjuForDate = async () => {
           const picker = document.getElementById(pair.pickerId);
           if (!inp) continue;
           if (inp.getAttribute(USER_PICKED_ATTR) === '1') continue;
-          if (inp.value !== todayRu) {
-            inp.value = todayRu;
-            anyChanged = true;
+          if (!inp.value || (forceRefresh && !syncDatesDoneOnce_)) {
+            if (inp.value !== todayRu) {
+              inp.value = todayRu;
+              anyChanged = true;
+            }
           }
           if (picker && todayIso && picker.value !== todayIso) {
             picker.value = todayIso;
           }
         }
 
-        if (anyChanged || forceRefresh) {
+        if (anyChanged && !syncDatesDoneOnce_) {
+          syncDatesDoneOnce_ = true;
           if (typeof applyMeasurementDateState === 'function') {
-            try { applyMeasurementDateState({ populate: true }); } catch (_) {}
-          }
-          const dietInp = document.getElementById('dietDate');
-          if (dietInp && dietInp.getAttribute(USER_PICKED_ATTR) !== '1') {
-            try { dietInp.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
-          }
-          const factInp = document.getElementById('factDateInput');
-          if (factInp && factInp.getAttribute(USER_PICKED_ATTR) !== '1') {
-            try { factInp.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
-          }
-          const repInp = document.getElementById('dayReportDate');
-          if (repInp && repInp.getAttribute(USER_PICKED_ATTR) !== '1') {
-            try { repInp.dispatchEvent(new Event('change', { bubbles: true })); } catch (_) {}
+            try { applyMeasurementDateState({ populate: false }); } catch (_) {}
           }
         }
       }
@@ -16724,7 +16724,7 @@ const calculateDietKbjuForDate = async () => {
       window.syncDatesToToday_ = syncDatesToToday_;
 
       window.addEventListener('DOMContentLoaded', () => {
-        syncDatesToToday_(false);
+        syncDatesToToday_(true);
       }, { once: true });
     })();
   </script>
