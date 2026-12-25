@@ -3839,7 +3839,7 @@
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
-        <button id="btnHeaderAuth" type="button" class="primary">Войти</button>
+        <button id="btnHeaderAuth" type="button" class="refresh-icon-btn">Войти</button>
       </div>
     </header>
 
@@ -4091,7 +4091,7 @@
                 <h3 style="margin: 0;">История рационов</h3>
                 <span id="dietHistoryCountBadge" class="badge">Записей: 0</span>
               </div>
-              <button id="btnOpenDietHistorySettingsModal" type="button" class="refresh-icon-btn" title="Настройки отображения истории" aria-label="Настройки отображения истории"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+              <button id="btnOpenDietHistorySettingsModal" type="button" class="refresh-icon-btn" title="Настройки отображения истории" aria-label="Настройки отображения истории">⚙</button>
             </div>
             <div id="dietHistoryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
@@ -4099,7 +4099,7 @@
                     <div id="dietViewRecipes" class="hidden" style="margin-top: 12px;">
             <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
               <h3 style="margin: 0;">Мои рецепты</h3>
-              <button id="btnOpenRecipeModal" type="button" class="primary small">добавить новый рецепт</button>
+              <button id="btnOpenRecipeModal" type="button" class="refresh-icon-btn">добавить новый рецепт</button>
             </div>
             <div id="recipesListArea" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
@@ -4402,7 +4402,7 @@
                   <option value="desc">Сначала последние</option>
                 </select>
                 <button id="btnOpenMeasSummarySettings" type="button" class="meas-fullscreen-btn" title="Настроить показатели на свёрнутых плашках" aria-label="Настроить показатели на свёрнутых плашках">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                  <span>⚙</span>
                   <span>Настроить</span>
                 </button>
               </div>
@@ -4422,7 +4422,7 @@
           <div class="section-header-row" style="gap: 8px; flex-wrap: wrap;">
             <h2>отчет дня</h2>
             <div class="day-report-header-actions">
-              <button id="btnConfigureDayReport" type="button" class="secondary small">настроить отчет</button>
+              <button id="btnConfigureDayReport" type="button" class="refresh-icon-btn">настроить отчет</button>
               <button id="btnCopyDayReport" type="button" class="secondary small">копировать отчет</button>
               <button
                 id="btnShareDayReport"
@@ -12136,24 +12136,9 @@
             }
             if (typeof window.syncRecipesFromSheet_ === 'function') {
               await window.syncRecipesFromSheet_({ silent: true });
-
-);
-      }
-      if (btnSaveDietHistSettings) {
-        btnSaveDietHistSettings.addEventListener('click', () => {
-          saveDietHistorySettings_({
-            sort: draftDietHistSort_,
-            dateFrom: dietHistDateFromEl ? dietHistDateFromEl.value : '',
-            dateTo: dietHistDateToEl ? dietHistDateToEl.value : ''
-          });
-          renderDietHistoryView_();
-          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
-        });
-      }
             }
-            if (activeDietSubtab === 'history') renderDietHistoryView_();
-            if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
-            if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
+            renderDietHistoryView_();
+            renderDietChartsView_();
           } finally {
             if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
           }
@@ -12202,7 +12187,28 @@
           saveDietHistorySettings_({ sort: 'desc', dateFrom: '', dateTo: '' });
           renderDietHistoryView_();
           if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
-        }
+        });
+      }
+      if (btnSaveDietHistSettings) {
+        btnSaveDietHistSettings.addEventListener('click', () => {
+          saveDietHistorySettings_({
+            sort: draftDietHistSort_,
+            dateFrom: dietHistDateFromEl ? dietHistDateFromEl.value : '',
+            dateTo: dietHistDateToEl ? dietHistDateToEl.value : ''
+          });
+          renderDietHistoryView_();
+          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
+        });
+      }
+            }
+            if (activeDietSubtab === 'history') renderDietHistoryView_();
+            if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
+            if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
+          } finally {
+            if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
+          }
+        });
+      }
 
       if (btnSaveDietTargets) {
         btnSaveDietTargets.addEventListener('click', () => {
