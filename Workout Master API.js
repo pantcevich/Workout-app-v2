@@ -1,4 +1,4 @@
-const APP_VERSION = '2.272';
+const APP_VERSION = '2.273';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -111,12 +111,18 @@ function handleRequest(e, method) {
         const data = handleGetDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
-      case 'getRecipes':
-        return handleGetRecipes(userSpreadsheet, params, auth);
-      case 'saveRecipe':
-        return handleSaveRecipe(userSpreadsheet, params, auth);
-      case 'deleteRecipe':
-        return handleDeleteRecipe(userSpreadsheet, params, auth);
+      case 'getRecipes': {
+        const data = handleGetRecipes(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'saveRecipe': {
+        const data = handleSaveRecipe(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'deleteRecipe': {
+        const data = handleDeleteRecipe(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
       case 'saveDiet': {
         const data = handleSaveDiet(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
