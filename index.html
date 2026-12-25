@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.311</title>
+  <title>LifeLog — v2.312</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.311</span>
+      <span class="top-status-version">v2.312</span>
     </div>
 
     <header class="topbar">
@@ -4511,7 +4511,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.311 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.312 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5632,7 +5632,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.311';
+    const APP_VERSION = '2.312';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -14385,7 +14385,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.311).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.312).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -16511,37 +16511,51 @@ const calculateDietKbjuForDate = async () => {
         <h3 id="measFieldScheduleTitle">Настройка замера</h3>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <label>
-          Период между замерами, дней
-          <input id="measSchedPeriodDays" type="number" min="1" max="365" step="1" value="1" />
-        </label>
-        <div>
-          <div class="meta-line" style="margin-bottom: 6px;">В какие дни недели замеряем</div>
-          <div id="measSchedDaysRow" class="row" style="gap: 6px; flex-wrap: wrap;">
-            <button type="button" class="small secondary" data-sched-day="1">Пн</button>
-            <button type="button" class="small secondary" data-sched-day="2">Вт</button>
-            <button type="button" class="small secondary" data-sched-day="3">Ср</button>
-            <button type="button" class="small secondary" data-sched-day="4">Чт</button>
-            <button type="button" class="small secondary" data-sched-day="5">Пт</button>
-            <button type="button" class="small secondary" data-sched-day="6">Сб</button>
-            <button type="button" class="small secondary" data-sched-day="0">Вс</button>
-          </div>
-        </div>
-        <div class="user-data-row" style="margin-top: 2px;">
-          <div class="profile-age-value" style="height: auto; min-height: 42px; padding: 8px 12px; justify-content: flex-start; font-size: 0.9rem; line-height: 1.25;">
-            Подставлять предыдущие в пропущенных днях
-          </div>
-          <label class="user-data-toggle" title="Подставлять предыдущие в пропущенных днях">
-            <input id="measSchedFillPrev" type="checkbox" checked />
+        <div class="user-data-row" style="gap: 10px; align-items: center;">
+          <label for="measSchedWhenMode" class="profile-age-value" style="height: auto; min-height: 42px; padding: 8px 12px; justify-content: flex-start; font-size: 0.92rem; font-weight: 600; flex: 1 1 auto; margin: 0;">
+            Когда делать замер
           </label>
+          <select id="measSchedWhenMode" style="min-width: 195px; height: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+            <option value="every_day">каждый день</option>
+            <option value="period_days">раз в кол-во дней</option>
+            <option value="month_day">число месяца</option>
+            <option value="weekdays">дни недели</option>
+          </select>
         </div>
-        <div class="user-data-row">
-          <div class="profile-age-value" style="height: auto; min-height: 42px; padding: 8px 12px; justify-content: flex-start; font-size: 0.9rem; line-height: 1.25;">
-            Следовать тренду в пропущенных днях
+
+        <div id="measSchedWhenDetailBox" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.45);">
+          <div id="measSchedPeriodWrap" class="hidden">
+            <label for="measSchedPeriodDays" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px;">Период между замерами, дней</label>
+            <input id="measSchedPeriodDays" type="number" min="1" max="365" step="1" value="1" />
           </div>
-          <label class="user-data-toggle" title="Следовать тренду в пропущенных днях">
-            <input id="measSchedFollowTrend" type="checkbox" />
+          <div id="measSchedMonthDayWrap" class="hidden">
+            <label for="measSchedMonthDay" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px;">Число месяца (1–31)</label>
+            <input id="measSchedMonthDay" type="number" min="1" max="31" step="1" value="1" />
+          </div>
+          <div id="measSchedWeekdaysWrap" class="hidden">
+            <div class="meta-line" style="margin-bottom: 6px;">В какие дни недели замеряем</div>
+            <div id="measSchedDaysRow" class="row" style="gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="small secondary" data-sched-day="1">Пн</button>
+              <button type="button" class="small secondary" data-sched-day="2">Вт</button>
+              <button type="button" class="small secondary" data-sched-day="3">Ср</button>
+              <button type="button" class="small secondary" data-sched-day="4">Чт</button>
+              <button type="button" class="small secondary" data-sched-day="5">Пт</button>
+              <button type="button" class="small secondary" data-sched-day="6">Сб</button>
+              <button type="button" class="small secondary" data-sched-day="0">Вс</button>
+            </div>
+          </div>
+          <div id="measSchedEveryDayNote" class="meta-line" style="margin: 0;">Замер выполняется ежедневно.</div>
+        </div>
+
+        <div class="user-data-row" style="gap: 10px; align-items: center;">
+          <label for="measSchedMissingMode" class="profile-age-value" style="height: auto; min-height: 42px; padding: 8px 12px; justify-content: flex-start; font-size: 0.92rem; font-weight: 600; flex: 1 1 auto; margin: 0;">
+            пропущенные замеры
           </label>
+          <select id="measSchedMissingMode" style="min-width: 195px; height: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+            <option value="prev">подставлять предыдущие</option>
+            <option value="trend">следовать тренду</option>
+            <option value="empty">оставить пустым</option>
+          </select>
         </div>
       </div>
       <div class="row" style="gap: 8px; justify-content: flex-end; margin-top: 14px;">
@@ -17676,25 +17690,56 @@ const calculateDietKbjuForDate = async () => {
         currentKey = null;
       }
 
-      window.openMeasFieldScheduleModal_ = function openMeasFieldScheduleModal_(fieldKey, fieldLabel) {
+      window.openMeasFieldScheduleModal_ = function syncMeasSchedWhenUi_() {
+        const modeEl = document.getElementById('measSchedWhenMode');
+        const mode = modeEl ? modeEl.value : 'every_day';
+        const periodWrap = document.getElementById('measSchedPeriodWrap');
+        const monthDayWrap = document.getElementById('measSchedMonthDayWrap');
+        const weekdaysWrap = document.getElementById('measSchedWeekdaysWrap');
+        const everyDayNote = document.getElementById('measSchedEveryDayNote');
+        if (periodWrap) periodWrap.classList.toggle('hidden', mode !== 'period_days');
+        if (monthDayWrap) monthDayWrap.classList.toggle('hidden', mode !== 'month_day');
+        if (weekdaysWrap) weekdaysWrap.classList.toggle('hidden', mode !== 'weekdays');
+        if (everyDayNote) everyDayNote.classList.toggle('hidden', mode !== 'every_day');
+      }
+
+      function openMeasFieldScheduleModal_(fieldKey, fieldLabel) {
         currentKey = String(fieldKey || '');
         const all = loadSchedules_();
         const cfg = all[currentKey] || {};
         const titleEl = document.getElementById('measFieldScheduleTitle');
         if (titleEl) titleEl.textContent = `Настройка замера: ${fieldLabel || currentKey}`;
 
-        const periodEl = document.getElementById('measSchedPeriodDays');
-        if (periodEl) periodEl.value = String(Math.max(1, Number(cfg.periodDays) || 1));
-
         const daysArr = Array.isArray(cfg.daysOfWeek) ? cfg.daysOfWeek.map(Number) : [1, 2, 3, 4, 5, 6, 0];
         selectedDays = new Set(daysArr);
         syncDayButtonsUi_();
 
-        const prevEl = document.getElementById('measSchedFillPrev');
-        if (prevEl) prevEl.checked = cfg.fillPrev !== undefined ? Boolean(cfg.fillPrev) : true;
+        const periodEl = document.getElementById('measSchedPeriodDays');
+        const periodVal = Math.max(1, Number(cfg.periodDays) || 1);
+        if (periodEl) periodEl.value = String(periodVal);
 
-        const trendEl = document.getElementById('measSchedFollowTrend');
-        if (trendEl) trendEl.checked = Boolean(cfg.followTrend);
+        const monthDayEl = document.getElementById('measSchedMonthDay');
+        const monthDayVal = Math.min(31, Math.max(1, Number(cfg.monthDay) || 1));
+        if (monthDayEl) monthDayEl.value = String(monthDayVal);
+
+        const whenEl = document.getElementById('measSchedWhenMode');
+        let whenMode = cfg.whenMode;
+        if (!whenMode) {
+          if (periodVal > 1) whenMode = 'period_days';
+          else if (selectedDays.size > 0 && selectedDays.size < 7) whenMode = 'weekdays';
+          else whenMode = 'every_day';
+        }
+        if (whenEl) whenEl.value = whenMode;
+        syncMeasSchedWhenUi_();
+
+        const missingEl = document.getElementById('measSchedMissingMode');
+        let missingMode = cfg.missingMode;
+        if (!missingMode) {
+          if (cfg.followTrend) missingMode = 'trend';
+          else if (cfg.fillPrev === false) missingMode = 'empty';
+          else missingMode = 'prev';
+        }
+        if (missingEl) missingEl.value = missingMode;
 
         const modal = document.getElementById('measFieldScheduleModal');
         if (modal) {
@@ -17703,6 +17748,13 @@ const calculateDietKbjuForDate = async () => {
         }
         if (typeof openModal === 'function') openModal('measFieldScheduleModal');
       };
+
+      document.addEventListener('change', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (t && t.id === 'measSchedWhenMode') {
+          syncMeasSchedWhenUi_();
+        }
+      });
 
       document.addEventListener('click', (e) => {
         const t = e && e.target ? e.target : null;
@@ -17727,15 +17779,25 @@ const calculateDietKbjuForDate = async () => {
         if (t.closest('#btnSaveMeasFieldSchedule')) {
           e.preventDefault();
           if (!currentKey) return;
+          const whenEl = document.getElementById('measSchedWhenMode');
           const periodEl = document.getElementById('measSchedPeriodDays');
-          const prevEl = document.getElementById('measSchedFillPrev');
-          const trendEl = document.getElementById('measSchedFollowTrend');
+          const monthDayEl = document.getElementById('measSchedMonthDay');
+          const missingEl = document.getElementById('measSchedMissingMode');
+
+          const whenMode = whenEl ? whenEl.value : 'every_day';
+          const missingMode = missingEl ? missingEl.value : 'prev';
+          const periodDays = Math.max(1, parseInt(periodEl && periodEl.value ? periodEl.value : '1', 10) || 1);
+          const monthDay = Math.min(31, Math.max(1, parseInt(monthDayEl && monthDayEl.value ? monthDayEl.value : '1', 10) || 1));
+
           const all = loadSchedules_();
           all[currentKey] = {
-            periodDays: Math.max(1, parseInt(periodEl && periodEl.value ? periodEl.value : '1', 10) || 1),
+            whenMode,
+            periodDays: whenMode === 'period_days' ? periodDays : 1,
+            monthDay,
             daysOfWeek: Array.from(selectedDays),
-            fillPrev: Boolean(prevEl && prevEl.checked),
-            followTrend: Boolean(trendEl && trendEl.checked)
+            missingMode,
+            fillPrev: missingMode === 'prev',
+            followTrend: missingMode === 'trend'
           };
           saveSchedules_(all);
           if (typeof logMsg === 'function') {
