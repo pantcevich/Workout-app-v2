@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.270</title>
+  <title>LifeLog — v2.271</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3688,7 +3688,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.270</span>
+      <span class="top-status-version">v2.271</span>
     </div>
 
     <header class="topbar">
@@ -4372,7 +4372,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.270 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.271 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5257,7 +5257,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.270';
+    const APP_VERSION = '2.271';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -13276,6 +13276,9 @@ const calculateDietKbjuForDate = async () => {
         if (typeof loadMeasurements === 'function') {
           loadMeasurements().catch(() => {});
         }
+        if (typeof window.syncRecipesFromSheet_ === 'function') {
+          window.syncRecipesFromSheet_({ silent: true });
+        }
       }
     } else {
       clearWorkoutAndAnalyticsUi();
@@ -13293,7 +13296,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.270).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.271).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
@@ -15715,15 +15718,35 @@ const calculateDietKbjuForDate = async () => {
         });
       }
 
-      window.syncRecipesFromSheet_ = async function syncRecipesFromSheet_() {
+      window.syncRecipesFromSheet_ = async function syncRecipesFromSheet_(opts) {
+        const silent = Boolean(opts && opts.silent);
         if (typeof isLoggedIn !== 'function' || !isLoggedIn() || typeof callApi !== 'function') return;
         try {
           const res = await callApi('getRecipes', {});
           if (res && Array.isArray(res.recipes)) {
-            saveRecipes_(res.recipes);
-            window.renderRecipesList_();
+            const normalized = res.recipes.map((r, i) => ({
+              id: r.id || r.row || ('sheet_' + i),
+              row: r.row,
+              title: String(r.title || '').trim(),
+              description: String(r.description || '').trim(),
+              kcal: Number(r.kcal) || 0,
+              protein: Number(r.protein) || 0,
+              fat: Number(r.fat) || 0,
+              carbs: Number(r.carbs) || 0
+            })).filter(r => r.title);
+            saveRecipes_(normalized);
+            if (typeof window.renderRecipesList_ === 'function') {
+              window.renderRecipesList_();
+            }
+            if (!silent && typeof logMsg === 'function') {
+              logMsg(`Синхронизировано рецептов из таблицы: ${normalized.length}.`);
+            }
           }
-        } catch (_) {}
+        } catch (err) {
+          if (!silent && typeof logMsg === 'function') {
+            logMsg('Не удалось загрузить рецепты из таблицы: ' + (err && err.message ? err.message : err));
+          }
+        }
       };
 
       let pendingDeleteRecipe = null;
