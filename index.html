@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.288</title>
+  <title>LifeLog — v2.289</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3779,7 +3779,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.288</span>
+      <span class="top-status-version">v2.289</span>
     </div>
 
     <header class="topbar">
@@ -4086,9 +4086,12 @@
           </div>
                   </div>
           <div id="dietViewHistory" class="hidden" style="margin-top: 12px;">
-            <div class="row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
-              <h3 style="margin: 0;">История рационов</h3>
-              <span class="meta-line">Нажмите «Открыть ▲/▼», чтобы прочитать рацион, или «На вкладку Сегодня»</span>
+            <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
+              <div class="row" style="gap: 8px; align-items: center; flex-wrap: wrap;">
+                <h3 style="margin: 0;">История рационов</h3>
+                <span id="dietHistoryCountBadge" class="badge">Записей: 0</span>
+              </div>
+              <button id="btnOpenDietHistorySettingsModal" type="button" class="icon-btn" title="Настройки отображения истории" aria-label="Настройки отображения истории">⚙</button>
             </div>
             <div id="dietHistoryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
@@ -4463,7 +4466,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.288 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.289 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5353,6 +5356,39 @@
       </div>
     </div>
   </div>
+
+  <!-- Модальное окно: настройки отображения истории рационов -->
+  <div id="dietHistorySettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dietHistorySettingsModalTitle">
+    <div class="modal-window" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="dietHistorySettingsModalTitle">Настройка истории рационов</h3>
+        <button type="button" class="small" data-close-modal="dietHistorySettingsModal">Закрыть</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">
+        <div>
+          <div class="meta-line" style="margin-bottom: 6px;">Порядок сортировки</div>
+          <div class="row" style="gap: 8px;">
+            <button id="btnDietHistSortDesc" type="button" class="small primary">Сначала последние</button>
+            <button id="btnDietHistSortAsc" type="button" class="small secondary">Сначала ранние</button>
+          </div>
+        </div>
+        <div class="grid two" style="gap: 10px;">
+          <div>
+            <label for="dietHistDateFrom" class="meta-line" style="display: block; margin-bottom: 4px;">Показывать с..</label>
+            <input id="dietHistDateFrom" type="date" style="width: 100%;" />
+          </div>
+          <div>
+            <label for="dietHistDateTo" class="meta-line" style="display: block; margin-bottom: 4px;">Показывать по...</label>
+            <input id="dietHistDateTo" type="date" style="width: 100%;" />
+          </div>
+        </div>
+        <div class="row" style="justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px;">
+          <button id="btnDietHistShowAll" type="button" class="secondary small">показывать всё</button>
+          <button id="btnSaveDietHistorySettings" type="button" class="primary small">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
   </div>
   </div>
 
@@ -5366,7 +5402,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.288';
+    const APP_VERSION = '2.289';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11420,14 +11456,67 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
+      const DIET_HISTORY_SETTINGS_KEY = 'workout_pwa_diet_history_settings_v1';
+      let dietHistorySettings_ = (() => {
+        try {
+          const raw = localStorage.getItem(DIET_HISTORY_SETTINGS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              sort: p && p.sort === 'asc' ? 'asc' : 'desc',
+              dateFrom: p && typeof p.dateFrom === 'string' ? p.dateFrom : '',
+              dateTo: p && typeof p.dateTo === 'string' ? p.dateTo : ''
+            };
+          }
+        } catch (_) {}
+        return { sort: 'desc', dateFrom: '', dateTo: '' };
+      })();
+
+      const saveDietHistorySettings_ = (cfg) => {
+        dietHistorySettings_ = {
+          sort: cfg && cfg.sort === 'asc' ? 'asc' : 'desc',
+          dateFrom: cfg && typeof cfg.dateFrom === 'string' ? cfg.dateFrom : '',
+          dateTo: cfg && typeof cfg.dateTo === 'string' ? cfg.dateTo : ''
+        };
+        try {
+          localStorage.setItem(DIET_HISTORY_SETTINGS_KEY, JSON.stringify(dietHistorySettings_));
+        } catch (_) {}
+      };
+
+      const parseDietRowIsoDate_ = (r) => {
+        const raw = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
+        const mRu = raw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+        if (mRu) {
+          return `${mRu[3]}-${mRu[2].padStart(2, '0')}-${mRu[1].padStart(2, '0')}`;
+        }
+        const mIso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (mIso) {
+          return `${mIso[1]}-${mIso[2].padStart(2, '0')}-${mIso[3].padStart(2, '0')}`;
+        }
+        return '';
+      };
+
       const renderDietHistoryView_ = () => {
         if (!dietHistoryListEl) return;
-        const rows = collectDietHistoryRows_();
+        const allRows = collectDietHistoryRows_();
+        const fromIso = dietHistorySettings_.dateFrom || '';
+        const toIso = dietHistorySettings_.dateTo || '';
+        const filtered = allRows.filter((r) => {
+          if (!fromIso && !toIso) return true;
+          const iso = parseDietRowIsoDate_(r);
+          if (!iso) return false;
+          if (fromIso && iso < fromIso) return false;
+          if (toIso && iso > toIso) return false;
+          return true;
+        });
+        const rows = dietHistorySettings_.sort === 'asc' ? filtered.slice().reverse() : filtered.slice();
+        const badge = document.getElementById('dietHistoryCountBadge');
+        if (badge) badge.textContent = `Записей: ${rows.length}`;
         if (!rows.length) {
-          dietHistoryListEl.innerHTML = '<div class="meta-line">Пока нет сохранённых записей рациона.</div>';
+          dietHistoryListEl.innerHTML = '<div class="meta-line">Нет записей рациона по выбранным параметрам.</div>';
           return;
         }
-        dietHistoryListEl.innerHTML = rows.slice(0, 60).map((r) => {
+        dietHistoryListEl.innerHTML = rows.slice(0, 120).map((r) => {
           const d = String(getRowFieldCI(r, ['дата', 'date']) || '').trim();
           const key = normalizeDietKey(d) || d;
           const isOpen = expandedDietHistoryKeys.has(key);
@@ -12047,6 +12136,62 @@
             }
             if (typeof window.syncRecipesFromSheet_ === 'function') {
               await window.syncRecipesFromSheet_({ silent: true });
+
+      const btnOpenDietHistSettings = document.getElementById('btnOpenDietHistorySettingsModal');
+      const btnDietHistSortDesc = document.getElementById('btnDietHistSortDesc');
+      const btnDietHistSortAsc = document.getElementById('btnDietHistSortAsc');
+      const dietHistDateFromEl = document.getElementById('dietHistDateFrom');
+      const dietHistDateToEl = document.getElementById('dietHistDateTo');
+      const btnDietHistShowAll = document.getElementById('btnDietHistShowAll');
+      const btnSaveDietHistSettings = document.getElementById('btnSaveDietHistorySettings');
+      let draftDietHistSort_ = dietHistorySettings_.sort;
+
+      const syncDietHistSortButtons_ = (sortMode) => {
+        draftDietHistSort_ = sortMode === 'asc' ? 'asc' : 'desc';
+        if (btnDietHistSortDesc) {
+          btnDietHistSortDesc.className = draftDietHistSort_ === 'desc' ? 'small primary' : 'small secondary';
+        }
+        if (btnDietHistSortAsc) {
+          btnDietHistSortAsc.className = draftDietHistSort_ === 'asc' ? 'small primary' : 'small secondary';
+        }
+      };
+
+      if (btnOpenDietHistSettings) {
+        btnOpenDietHistSettings.addEventListener('click', () => {
+          syncDietHistSortButtons_(dietHistorySettings_.sort);
+          if (dietHistDateFromEl) dietHistDateFromEl.value = dietHistorySettings_.dateFrom || '';
+          if (dietHistDateToEl) dietHistDateToEl.value = dietHistorySettings_.dateTo || '';
+          if (typeof openModal === 'function') {
+            openModal('dietHistorySettingsModal');
+          } else {
+            const m = document.getElementById('dietHistorySettingsModal');
+            if (m) m.classList.remove('hidden');
+          }
+        });
+      }
+      if (btnDietHistSortDesc) btnDietHistSortDesc.addEventListener('click', () => syncDietHistSortButtons_('desc'));
+      if (btnDietHistSortAsc) btnDietHistSortAsc.addEventListener('click', () => syncDietHistSortButtons_('asc'));
+      if (btnDietHistShowAll) {
+        btnDietHistShowAll.addEventListener('click', () => {
+          syncDietHistSortButtons_('desc');
+          if (dietHistDateFromEl) dietHistDateFromEl.value = '';
+          if (dietHistDateToEl) dietHistDateToEl.value = '';
+          saveDietHistorySettings_({ sort: 'desc', dateFrom: '', dateTo: '' });
+          renderDietHistoryView_();
+          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
+        });
+      }
+      if (btnSaveDietHistSettings) {
+        btnSaveDietHistSettings.addEventListener('click', () => {
+          saveDietHistorySettings_({
+            sort: draftDietHistSort_,
+            dateFrom: dietHistDateFromEl ? dietHistDateFromEl.value : '',
+            dateTo: dietHistDateToEl ? dietHistDateToEl.value : ''
+          });
+          renderDietHistoryView_();
+          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
+        });
+      }
             }
             if (activeDietSubtab === 'history') renderDietHistoryView_();
             if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
@@ -13901,7 +14046,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.288).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.289).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
