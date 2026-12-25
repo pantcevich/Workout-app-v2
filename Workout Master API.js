@@ -1,4 +1,4 @@
-const APP_VERSION = '2.281';
+const APP_VERSION = '2.282';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -1558,6 +1558,42 @@ function normalizeDietDateKey(val) {
   return s;
 }
 
+function dietCacheKey_(auth, suffix) {
+  const u = (auth && auth.username) ? String(auth.username).trim().toLowerCase() : 'anon';
+  return 'wm_diet_' + u + '_' + suffix;
+}
+
+function readDietCache_(auth, suffix) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const raw = cache.get(dietCacheKey_(auth, suffix));
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (_) {
+    return null;
+  }
+}
+
+function writeDietCache_(auth, suffix, obj, ttlSec) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const json = JSON.stringify(obj);
+    if (json && json.length <= 95000) {
+      cache.put(dietCacheKey_(auth, suffix), json, ttlSec || 45);
+    }
+  } catch (_) {}
+}
+
+function invalidateDietCache_(auth, includeRecipes) {
+  try {
+    const cache = CacheService.getScriptCache();
+    cache.remove(dietCacheKey_(auth, 'diet'));
+    if (includeRecipes) {
+      cache.remove(dietCacheKey_(auth, 'recipes'));
+    }
+  } catch (_) {}
+}
+
 function handleSaveDiet(userSpreadsheet, params, auth) {
   const sheetName = 'рацион';
   let sheet = userSpreadsheet.getSheetByName(sheetName);
@@ -1648,6 +1684,7 @@ function handleSaveDiet(userSpreadsheet, params, auth) {
   const targetRange = sheet.getRange(targetRow, 1, 1, 6);
   targetRange.setValues([rowValues]);
   sheet.getRange(targetRow, 2, 1, 4).setNumberFormat('0');
+  invalidateDietCache_(auth, false);
   return { sheet: sheetName, row: targetRow, removedDuplicates: Math.max(0, matchedRows.length - 1), user: auth.username };
 }
 
@@ -1987,10 +2024,27 @@ function handleCalculateDietKbju(userSpreadsheet, params, auth) {
   const carbs = Number(kbju.carbs_g);
 
   if (saveToSheet && sheet && targetRow !== -1) {
-    sheet.getRange(targetRow, colKcal).setValue(isFinite(kcal) ? Math.round(kcal) : '');
-    sheet.getRange(targetRow, colProtein).setValue(isFinite(protein) ? Math.round(protein) : '');
-    sheet.getRange(targetRow, colFat).setValue(isFinite(fat) ? Math.round(fat) : '');
-    sheet.getRange(targetRow, colCarbs).setValue(isFinite(carbs) ? Math.round(carbs) : '');
+    const vKcal = isFinite(kcal) ? Math.round(kcal) : '';
+    const vProt = isFinite(protein) ? Math.round(protein) : '';
+    const vFat = isFinite(fat) ? Math.round(fat) : '';
+    const vCarbs = isFinite(carbs) ? Math.round(carbs) : '';
+    const cols = [colKcal, colProtein, colFat, colCarbs];
+    const minCol = Math.min.apply(null, cols);
+    const maxCol = Math.max.apply(null, cols);
+    if (maxCol - minCol === 3 && cols.indexOf(minCol) !== -1) {
+      const batchRow = new Array(4).fill('');
+      batchRow[colKcal - minCol] = vKcal;
+      batchRow[colProtein - minCol] = vProt;
+      batchRow[colFat - minCol] = vFat;
+      batchRow[colCarbs - minCol] = vCarbs;
+      sheet.getRange(targetRow, minCol, 1, 4).setValues([batchRow]);
+    } else {
+      sheet.getRange(targetRow, colKcal).setValue(vKcal);
+      sheet.getRange(targetRow, colProtein).setValue(vProt);
+      sheet.getRange(targetRow, colFat).setValue(vFat);
+      sheet.getRange(targetRow, colCarbs).setValue(vCarbs);
+    }
+    invalidateDietCache_(auth, false);
   }
 
   return {
@@ -2026,6 +2080,13 @@ function parseDietTargetNum_(val) {
 }
 
 function handleGetDiet(userSpreadsheet, params, auth) {
+  const forceRefresh = Boolean(params && (params.force || params.forceRefresh || params.noCache));
+  if (!forceRefresh) {
+    const cached = readDietCache_(auth, 'diet');
+    if (cached && Array.isArray(cached.rows)) {
+      return cached;
+    }
+  }
   const sheet = userSpreadsheet.getSheetByName('рацион');
   if (!sheet) {
     return { user: auth.username, rows: [], targets: null };
@@ -2090,7 +2151,9 @@ function handleGetDiet(userSpreadsheet, params, auth) {
     rows.map(r => [r['дата'] || r['date'] || '', r['кКал'] || r['ккал'] || '', r['Белки'] || r['белки'] || '', r['Жиры'] || r['жиры'] || '', r['Углеводы'] || r['углеводы'] || ''].join(':')).join(';')
   ];
   const revision = revParts.join('#');
-  return { user: auth.username, rows, targets, revision };
+  const out = { user: auth.username, rows, targets, revision };
+  writeDietCache_(auth, 'diet', out, 45);
+  return out;
 }
 
 
@@ -2114,6 +2177,13 @@ function getOrCreateRecipesSheet_(userSpreadsheet) {
 }
 
 function handleGetRecipes(userSpreadsheet, params, auth) {
+  const forceRefresh = Boolean(params && (params.force || params.forceRefresh || params.noCache));
+  if (!forceRefresh) {
+    const cached = readDietCache_(auth, 'recipes');
+    if (cached && Array.isArray(cached.recipes)) {
+      return cached;
+    }
+  }
   const sheet = userSpreadsheet.getSheetByName('Рецепты');
   if (!sheet) {
     return { user: auth.username, recipes: [] };
@@ -2144,7 +2214,9 @@ function handleGetRecipes(userSpreadsheet, params, auth) {
       carbs
     });
   }
-  return { user: auth.username, recipes };
+  const out = { user: auth.username, recipes };
+  writeDietCache_(auth, 'recipes', out, 60);
+  return out;
 }
 
 function handleSaveRecipe(userSpreadsheet, params, auth) {
@@ -2190,6 +2262,7 @@ function handleSaveRecipe(userSpreadsheet, params, auth) {
     sheet.getRange(targetRow, 1, 1, 6).setValues([rowValues]);
   }
 
+  invalidateDietCache_(auth, true);
   return {
     user: auth.username,
     saved: true,
@@ -2250,5 +2323,6 @@ function handleDeleteRecipe(userSpreadsheet, params, auth) {
   }
 
   sheet.deleteRow(targetRow);
+  invalidateDietCache_(auth, true);
   return { user: auth.username, deleted: true, row: targetRow, title };
 }
