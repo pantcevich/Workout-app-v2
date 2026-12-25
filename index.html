@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.283</title>
+  <title>LifeLog — v2.284</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3779,7 +3779,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.283</span>
+      <span class="top-status-version">v2.284</span>
     </div>
 
     <header class="topbar">
@@ -4463,7 +4463,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.283 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.284 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5348,7 +5348,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.283';
+    const APP_VERSION = '2.284';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11361,12 +11361,49 @@
       };
 
       const DIET_CHART_METRICS_KEY = 'workout_pwa_diet_chart_metrics_v1';
-      const DIET_CHART_METRIC_ORDER = ['kcal', 'protein', 'fat', 'carbs'];
+      const DIET_CHART_METRIC_ORDER = ['kcal', 'protein', 'fat', 'carbs', 'weight', 'bodyFat'];
       const DIET_CHART_META = {
-        kcal: { label: 'кКал', fields: ['ккал', 'kcal'], color: '#ef4444', targetKey: 'kcal' },
-        protein: { label: 'Белки (г)', fields: ['белки', 'protein'], color: '#94a3b8', targetKey: 'protein' },
-        fat: { label: 'Жиры (г)', fields: ['жиры', 'fat'], color: '#eab308', targetKey: 'fat' },
-        carbs: { label: 'Углеводы (г)', fields: ['углеводы', 'carbs'], color: '#14b8a6', targetKey: 'carbs' }
+        kcal: { label: 'кКал', fields: ['ккал', 'kcal'], color: '#ef4444', targetKey: 'kcal', kind: 'diet', unit: 'ккал' },
+        protein: { label: 'Белки (г)', fields: ['белки', 'protein'], color: '#94a3b8', targetKey: 'protein', kind: 'diet', unit: 'г' },
+        fat: { label: 'Жиры (г)', fields: ['жиры', 'fat'], color: '#eab308', targetKey: 'fat', kind: 'diet', unit: 'г' },
+        carbs: { label: 'Углеводы (г)', fields: ['углеводы', 'carbs'], color: '#14b8a6', targetKey: 'carbs', kind: 'diet', unit: 'г' },
+        weight: { label: 'Вес (кг)', fields: ['вес', 'weight'], color: '#38bdf8', targetKey: '', kind: 'meas', unit: 'кг' },
+        bodyFat: { label: '% жира', fields: ['процент жира', 'жир %', 'bodyfat', 'body_fat'], color: '#a855f7', targetKey: '', kind: 'meas', unit: '%' }
+      };
+
+      const collectMeasurementMapForDietChart_ = () => {
+        let rows = [];
+        if (typeof measurementsHistoryRows !== 'undefined' && Array.isArray(measurementsHistoryRows) && measurementsHistoryRows.length) {
+          rows = measurementsHistoryRows;
+        } else {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEYS && STORAGE_KEYS.measurementsCache ? STORAGE_KEYS.measurementsCache : 'workout_pwa_measurements_cache_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) rows = parsed;
+              else if (parsed && Array.isArray(parsed.rows)) rows = parsed.rows;
+            }
+          } catch (_) {}
+        }
+        const map = {};
+        rows.forEach((r) => {
+          if (!r || typeof r !== 'object') return;
+          const dRaw = getRowFieldCI(r, ['дата', 'date']) || '';
+          const dKey = normalizeDietChartDateKey_(dRaw);
+          if (!dKey) return;
+          const wRaw = getRowFieldCI(r, ['вес', 'weight', 'вес (кг)']);
+          const bfRaw = getRowFieldCI(r, ['процент жира', 'примерный процент жира', 'жир %', 'bodyfat', 'body_fat']);
+          const parseNum = (v) => {
+            if (v === null || v === undefined || v === '') return null;
+            const n = parseFloat(String(v).replace(/\s+/g, '').replace(',', '.'));
+            return Number.isFinite(n) && n > 0 ? n : null;
+          };
+          map[dKey] = {
+            weight: parseNum(wRaw),
+            bodyFat: parseNum(bfRaw)
+          };
+        });
+        return map;
       };
 
       const loadSelectedDietChartMetrics_ = () => {
@@ -11473,12 +11510,16 @@
 
         const cards = seriesData.map((s) => {
           const val = Number(s.vals[safeIdx] || 0);
-          const factStr = s.key === 'kcal' ? String(Math.round(val)) : val.toFixed(1);
+          const isMeas = s.meta.kind === 'meas';
+          const factStr = s.key === 'kcal' ? String(Math.round(val)) : (val > 0 ? val.toFixed(1) : '—');
           const targetNum = Number(s.target) || 0;
-          const targetStr = targetNum > 0 ? String(Math.round(targetNum)) : '';
-          const factColor = (typeof getKbjuActualColor_ === 'function')
-            ? getKbjuActualColor_(val, targetNum > 0 ? targetNum : '')
-            : '#c084fc';
+          const targetStr = (!isMeas && targetNum > 0) ? String(Math.round(targetNum)) : '';
+          const factColor = isMeas
+            ? s.meta.color
+            : ((typeof getKbjuActualColor_ === 'function')
+                ? (getKbjuActualColor_(val, targetNum > 0 ? targetNum : '') || '#c084fc')
+                : '#c084fc');
+          const unitSuffix = isMeas && factStr !== '—' ? ` ${s.meta.unit}` : '';
           const targetPart = targetStr
             ? `<span class="diet-chart-stat-target-slash">/ ${targetStr}</span>`
             : '';
@@ -11489,7 +11530,7 @@
                 <span>${s.meta.label}</span>
               </span>
               <span class="diet-chart-stat-nums">
-                <span style="color:${factColor};">${factStr}</span>
+                <span style="color:${factColor};">${factStr}${unitSuffix}</span>
                 ${targetPart}
               </span>
             </div>
@@ -11525,11 +11566,26 @@
           return;
         }
 
+        const measMap = collectMeasurementMapForDietChart_();
+        let lastWeight = null;
+        let lastBodyFat = null;
+        const measByRow = rows.map((r) => {
+          const dKey = normalizeDietChartDateKey_(getRowFieldCI(r, ['дата', 'date']) || '');
+          const entry = measMap[dKey] || {};
+          if (entry.weight != null) lastWeight = entry.weight;
+          if (entry.bodyFat != null) lastBodyFat = entry.bodyFat;
+          return { weight: lastWeight, bodyFat: lastBodyFat };
+        });
+
         const seriesData = metricsToDraw.map((mKey) => {
           const meta = DIET_CHART_META[mKey];
-          const targetEl = dietTargetInputs && dietTargetInputs[meta.targetKey];
+          const targetEl = meta.targetKey ? (dietTargetInputs && dietTargetInputs[meta.targetKey]) : null;
           const target = Number(targetEl && targetEl.value) || 0;
-          const vals = rows.map((r) => {
+          const vals = rows.map((r, rIdx) => {
+            if (meta.kind === 'meas') {
+              const v = measByRow[rIdx] ? measByRow[rIdx][mKey] : null;
+              return Number.isFinite(v) ? v : 0;
+            }
             const rawVal = getRowFieldCI(r, meta.fields);
             const raw = isBogusDietValue_(rawVal) ? '' : String(rawVal || '').replace(/\s+/g, '').replace(',', '.');
             const n = raw ? parseFloat(raw) : 0;
@@ -11545,66 +11601,125 @@
         }
 
         const kcalSeries = seriesData.filter(s => s.key === 'kcal');
-        const macroSeries = seriesData.filter(s => s.key !== 'kcal');
-        const hasLeft = kcalSeries.length > 0;
-        const hasRight = macroSeries.length > 0;
+        const macroSeries = seriesData.filter(s => s.meta.kind === 'diet' && s.key !== 'kcal');
+        const measSeries = seriesData.filter(s => s.meta.kind === 'meas');
+        const weightSeries = seriesData.filter(s => s.key === 'weight');
+        const bodyFatSeries = seriesData.filter(s => s.key === 'bodyFat');
 
-        const leftMax = hasLeft
+        const hasKcal = kcalSeries.length > 0;
+        const hasMacro = macroSeries.length > 0;
+        const hasMeas = measSeries.length > 0;
+
+        const leftMax = hasKcal
           ? Math.max(1, ...kcalSeries.flatMap(s => [s.target || 0, ...s.vals]))
           : 1;
-        const rightMax = hasRight
+        const rightMax = hasMacro
           ? Math.max(1, ...macroSeries.flatMap(s => [s.target || 0, ...s.vals]))
           : 1;
+        const weightMax = weightSeries.length > 0
+          ? Math.max(1, ...weightSeries.flatMap(s => s.vals).filter(v => v > 0), 1)
+          : 1;
+        const bodyFatMax = bodyFatSeries.length > 0
+          ? Math.max(1, ...bodyFatSeries.flatMap(s => s.vals).filter(v => v > 0), 1)
+          : 1;
 
-        const padL = hasLeft ? 68 : 24;
-        const padR = hasRight ? 62 : 24;
+        const padL = (hasKcal || weightSeries.length > 0) ? 72 : 28;
+        const padR = (hasMacro || bodyFatSeries.length > 0) ? 68 : 28;
         const padT = 26, padB = 78;
-        const w = 680, h = 440;
+        const w = 680, h = hasMeas ? 520 : 440;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         const stepX = rows.length > 1 ? plotW / (rows.length - 1) : plotW;
 
-        const hasBothBands = hasLeft && hasRight;
-        const kcalBandH = hasBothBands ? plotH * 0.34 : plotH;
-        const bandGap = hasBothBands ? 22 : 0;
-        const macroTop = hasBothBands ? padT + kcalBandH + bandGap : padT;
-        const macroBandH = hasBothBands ? (plotH - kcalBandH - bandGap) : plotH;
+        const activeBands = (hasKcal ? 1 : 0) + (hasMacro ? 1 : 0) + (hasMeas ? 1 : 0);
+        const bandGap = activeBands > 1 ? 22 : 0;
+        const usableH = plotH - bandGap * Math.max(0, activeBands - 1);
+
+        let curTop = padT;
+        const kcalBand = hasKcal
+          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.30 : (activeBands === 2 ? 0.38 : 1)) }
+          : null;
+        if (kcalBand) curTop += kcalBand.h + bandGap;
+
+        const macroBand = hasMacro
+          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.38 : (activeBands === 2 ? 0.62 : 1)) }
+          : null;
+        if (macroBand) curTop += macroBand.h + bandGap;
+
+        const measBand = hasMeas
+          ? { top: curTop, h: Math.max(40, padT + plotH - curTop) }
+          : null;
 
         const mapY_ = (sKey, val) => {
-          if (sKey === 'kcal') {
+          if (sKey === 'kcal' && kcalBand) {
             const ratio = Math.max(0, Math.min(1, val / leftMax));
-            return padT + kcalBandH * (1 - ratio);
+            return kcalBand.top + kcalBand.h * (1 - ratio);
           }
-          const ratio = Math.max(0, Math.min(1, val / rightMax));
-          return macroTop + macroBandH * (1 - ratio);
+          if (sKey === 'weight' && measBand) {
+            const ratio = Math.max(0, Math.min(1, val / weightMax));
+            return measBand.top + measBand.h * (1 - ratio);
+          }
+          if (sKey === 'bodyFat' && measBand) {
+            const ratio = Math.max(0, Math.min(1, val / bodyFatMax));
+            return measBand.top + measBand.h * (1 - ratio);
+          }
+          const band = macroBand || kcalBand || measBand;
+          const maxVal = macroBand ? rightMax : (kcalBand ? leftMax : Math.max(weightMax, bodyFatMax));
+          const ratio = Math.max(0, Math.min(1, val / maxVal));
+          return band.top + band.h * (1 - ratio);
         };
 
         dietHistoryChartSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
 
         let svg = '';
-        if (hasBothBands) {
-          svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${kcalBandH.toFixed(1)}" fill="rgba(248,113,113,0.04)" rx="4"/>`;
-          svg += `<line x1="${padL}" y1="${(padT + kcalBandH + bandGap / 2).toFixed(1)}" x2="${w - padR}" y2="${(padT + kcalBandH + bandGap / 2).toFixed(1)}" stroke="rgba(148,163,184,0.32)" stroke-width="1.2" stroke-dasharray="5 5"/>`;
+        if (kcalBand) {
+          svg += `<rect x="${padL}" y="${kcalBand.top.toFixed(1)}" width="${plotW}" height="${kcalBand.h.toFixed(1)}" fill="rgba(248,113,113,0.04)" rx="4"/>`;
         }
+        if (measBand) {
+          svg += `<rect x="${padL}" y="${measBand.top.toFixed(1)}" width="${plotW}" height="${measBand.h.toFixed(1)}" fill="rgba(56,189,248,0.035)" rx="4"/>`;
+        }
+        [kcalBand, macroBand, measBand].forEach((b, idx, arr) => {
+          const next = arr.slice(idx + 1).find(Boolean);
+          if (b && next) {
+            const midY = (b.top + b.h + next.top) / 2;
+            svg += `<line x1="${padL}" y1="${midY.toFixed(1)}" x2="${w - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.32)" stroke-width="1.2" stroke-dasharray="5 5"/>`;
+          }
+        });
 
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
           svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
         }
 
-        if (hasLeft) {
+        if (kcalBand) {
           [0, 0.5, 1].forEach((frac) => {
-            const y = padT + kcalBandH * (1 - frac);
+            const y = kcalBand.top + kcalBand.h * (1 - frac);
             const lTick = Math.round(leftMax * frac);
-            svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="15.5" font-weight="700">${lTick}</text>`;
+            svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="14.5" font-weight="700">${lTick}</text>`;
           });
         }
-        if (hasRight) {
+        if (macroBand) {
           [0, 0.5, 1].forEach((frac) => {
-            const y = macroTop + macroBandH * (1 - frac);
+            const y = macroBand.top + macroBand.h * (1 - frac);
             const rTick = Math.round(rightMax * frac);
-            svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#e2e8f0" font-size="15.5" font-weight="700">${rTick}</text>`;
+            svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#e2e8f0" font-size="14.5" font-weight="700">${rTick}</text>`;
           });
+        }
+        if (measBand) {
+          if (weightSeries.length > 0) {
+            [0, 1].forEach((frac) => {
+              const y = measBand.top + measBand.h * (1 - frac);
+              const wTick = (weightMax * frac).toFixed(0);
+              svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="14" font-weight="700">${wTick}кг</text>`;
+            });
+          }
+          if (bodyFatSeries.length > 0) {
+            [0, 1].forEach((frac) => {
+              const y = measBand.top + measBand.h * (1 - frac);
+              const bfTick = (bodyFatMax * frac).toFixed(0);
+              svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#c084fc" font-size="14" font-weight="700">${bfTick}%</text>`;
+            });
+          }
         }
 
         seriesData.forEach((s) => {
@@ -13675,7 +13790,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.283).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.284).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
