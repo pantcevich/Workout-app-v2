@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.276</title>
+  <title>LifeLog — v2.277</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3677,6 +3677,65 @@
       flex-shrink: 0;
     }
 
+
+    /* Интерактивный инспектор и читаемая легенда графика рациона */
+    #dietHistoryChartSummary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .diet-chart-stat-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .diet-chart-stat-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .diet-chart-stat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .diet-chart-stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .diet-chart-stat-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .diet-chart-date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    #dietHistoryChartSvg {
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+    }
+
 </style>
 <script>
 (function() {
@@ -3713,7 +3772,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.276</span>
+      <span class="top-status-version">v2.277</span>
     </div>
 
     <header class="topbar">
@@ -4397,7 +4456,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.276 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.277 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5282,7 +5341,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.276';
+    const APP_VERSION = '2.277';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11327,6 +11386,43 @@
         } catch (e) {}
       };
 
+      let dietChartSelectedIdx_ = -1;
+      let dietChartLastRows_ = [];
+      let dietChartLastSeries_ = [];
+      let dietChartDragging_ = false;
+
+      const renderDietChartInspector_ = (rows, seriesData, idx) => {
+        if (!dietHistoryChartSummary || !rows || !rows.length) return;
+        const safeIdx = Math.max(0, Math.min(rows.length - 1, idx));
+        const row = rows[safeIdx] || {};
+        const dateStr = String(getRowFieldCI(row, ['дата', 'date']) || '').trim() || '—';
+
+        const cards = seriesData.map((s) => {
+          const val = Number(s.vals[safeIdx] || 0);
+          const avg = s.vals.reduce((a, b) => a + b, 0) / s.vals.length;
+          const unit = s.key === 'kcal' ? 'ккал' : 'г';
+          const targetTxt = s.target > 0 ? `цель ${Math.round(s.target)}` : `ср. ${avg.toFixed(s.key === 'kcal' ? 0 : 1)}`;
+          return `
+            <div class="diet-chart-stat-card" style="border-color: ${s.meta.color}44;">
+              <div class="diet-chart-stat-head">
+                <span class="diet-chart-stat-dot" style="background:${s.meta.color};"></span>
+                <span>${s.meta.label}</span>
+              </div>
+              <div class="diet-chart-stat-val">${s.key === 'kcal' ? Math.round(val) : val.toFixed(1)} ${unit}</div>
+              <div class="diet-chart-stat-sub">${targetTxt}</div>
+            </div>
+          `;
+        }).join('');
+
+        dietHistoryChartSummary.innerHTML = `
+          <div class="diet-chart-date-bar" style="grid-column: 1 / -1;">
+            <span>Выбранная дата: <strong>${dateStr}</strong></span>
+            <span class="meta-line" style="margin:0;">Перетащите линию или кликните по графику</span>
+          </div>
+          ${cards}
+        `;
+      };
+
       const renderDietChartsView_ = (metricsArg) => {
         if (!dietHistoryChartSvg) return;
         const activeMetrics = (Array.isArray(metricsArg) && metricsArg.length > 0)
@@ -11336,8 +11432,8 @@
 
         const rows = collectDietHistoryRows_().slice(0, 21).reverse();
         if (!rows.length) {
-          dietHistoryChartSvg.innerHTML = '<text x="340" y="145" text-anchor="middle" fill="#94a3b8" font-size="14">Нет данных для графика</text>';
-          if (dietHistoryChartSummary) dietHistoryChartSummary.textContent = '';
+          dietHistoryChartSvg.innerHTML = '<text x="340" y="155" text-anchor="middle" fill="#cbd5e1" font-size="15">Нет данных для графика</text>';
+          if (dietHistoryChartSummary) dietHistoryChartSummary.innerHTML = '';
           return;
         }
 
@@ -11354,6 +11450,12 @@
           return { key: mKey, meta, target, vals };
         });
 
+        dietChartLastRows_ = rows;
+        dietChartLastSeries_ = seriesData;
+        if (dietChartSelectedIdx_ < 0 || dietChartSelectedIdx_ >= rows.length) {
+          dietChartSelectedIdx_ = rows.length - 1;
+        }
+
         const kcalSeries = seriesData.filter(s => s.key === 'kcal');
         const macroSeries = seriesData.filter(s => s.key !== 'kcal');
         const hasLeft = kcalSeries.length > 0;
@@ -11366,25 +11468,27 @@
           ? Math.max(1, ...macroSeries.flatMap(s => [s.target || 0, ...s.vals]))
           : 1;
 
-        const padL = hasLeft ? 52 : 18;
-        const padR = hasRight ? 46 : 18;
-        const padT = 20, padB = 42;
-        const w = 680, h = 280;
+        const padL = hasLeft ? 56 : 20;
+        const padR = hasRight ? 50 : 20;
+        const padT = 22, padB = 68;
+        const w = 680, h = 320;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         const stepX = rows.length > 1 ? plotW / (rows.length - 1) : plotW;
 
+        dietHistoryChartSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
         let svg = '';
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
-          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`;
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>`;
           if (hasLeft) {
             const lTick = Math.round(leftMax * (1 - i / 4));
-            svg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#ef4444" font-size="11">${lTick}</text>`;
+            svg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="12" font-weight="600">${lTick}</text>`;
           }
           if (hasRight) {
             const rTick = Math.round(rightMax * (1 - i / 4));
-            svg += `<text x="${w - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="#94a3b8" font-size="11">${rTick}</text>`;
+            svg += `<text x="${w - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="#cbd5e1" font-size="12" font-weight="600">${rTick}</text>`;
           }
         }
 
@@ -11392,17 +11496,22 @@
           if (s.target > 0) {
             const scaleMax = s.key === 'kcal' ? leftMax : rightMax;
             const ty = padT + plotH * (1 - s.target / scaleMax);
-            svg += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="${s.meta.color}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.65"/>`;
+            svg += `<line x1="${padL}" y1="${ty.toFixed(1)}" x2="${w - padR}" y2="${ty.toFixed(1)}" stroke="${s.meta.color}" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.7"/>`;
           }
         });
 
+        const labelStep = Math.max(1, Math.ceil(rows.length / 9));
         rows.forEach((r, idx) => {
           const cx = rows.length > 1 ? padL + idx * stepX : padL + plotW / 2;
           const dLabel = String(getRowFieldCI(r, ['дата', 'date']) || '').slice(0, 5);
-          if (idx % Math.ceil(rows.length / 8) === 0 || rows.length <= 8) {
-            svg += `<text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" fill="#94a3b8" font-size="10">${dLabel}</text>`;
+          if (idx % labelStep === 0 || idx === rows.length - 1) {
+            const ly = padT + plotH + 14;
+            svg += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="end" fill="#e2e8f0" font-size="12.5" font-weight="600" transform="rotate(-42 ${cx.toFixed(1)} ${ly.toFixed(1)})">${dLabel}</text>`;
           }
         });
+
+        const selX = rows.length > 1 ? padL + dietChartSelectedIdx_ * stepX : padL + plotW / 2;
+        svg += `<line x1="${selX.toFixed(1)}" y1="${padT}" x2="${selX.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" opacity="0.95"/>`;
 
         seriesData.forEach((s) => {
           const scaleMax = s.key === 'kcal' ? leftMax : rightMax;
@@ -11413,25 +11522,49 @@
             pts.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
           });
           if (pts.length > 1) {
-            svg += `<polyline fill="none" stroke="${s.meta.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}"/>`;
+            svg += `<polyline fill="none" stroke="${s.meta.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}"/>`;
           }
           s.vals.forEach((v, idx) => {
             const cx = rows.length > 1 ? padL + idx * stepX : padL + plotW / 2;
             const cy = padT + plotH * (1 - v / scaleMax);
-            svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="${s.meta.color}" stroke="#0f172a" stroke-width="1"/>`;
+            const isSel = idx === dietChartSelectedIdx_;
+            svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? '5.4' : '3.4'}" fill="${s.meta.color}" stroke="${isSel ? '#f8fafc' : '#0f172a'}" stroke-width="${isSel ? '2' : '1'}"/>`;
           });
         });
 
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" data-diet-plot-hit="1"/>`;
         dietHistoryChartSvg.innerHTML = svg;
 
-        const summaryParts = seriesData.map((s) => {
-          const avg = Math.round(s.vals.reduce((a, b) => a + b, 0) / s.vals.length);
-          const axisTag = s.key === 'kcal' ? 'L' : 'R';
-          return `${s.meta.label} [${axisTag}]: ср. ${avg}${s.target > 0 ? ` (цель ${Math.round(s.target)})` : ''}`;
-        });
-        if (dietHistoryChartSummary) {
-          dietHistoryChartSummary.textContent = `Показано дней: ${rows.length} · ${summaryParts.join(' · ')}`;
-        }
+        const pickIndexFromClientX = (clientX) => {
+          const rect = dietHistoryChartSvg.getBoundingClientRect();
+          if (!rect.width) return dietChartSelectedIdx_;
+          const vbX = ((clientX - rect.left) / rect.width) * w;
+          const rel = rows.length > 1 ? (vbX - padL) / stepX : 0;
+          return Math.max(0, Math.min(rows.length - 1, Math.round(rel)));
+        };
+
+        const onPointerDown = (ev) => {
+          dietChartDragging_ = true;
+          dietChartSelectedIdx_ = pickIndexFromClientX(ev.clientX);
+          renderDietChartsView_(metricsToDraw);
+        };
+        const onPointerMove = (ev) => {
+          if (!dietChartDragging_) return;
+          const nextIdx = pickIndexFromClientX(ev.clientX);
+          if (nextIdx !== dietChartSelectedIdx_) {
+            dietChartSelectedIdx_ = nextIdx;
+            renderDietChartsView_(metricsToDraw);
+          }
+        };
+        const stopDrag = () => { dietChartDragging_ = false; };
+
+        dietHistoryChartSvg.onpointerdown = onPointerDown;
+        dietHistoryChartSvg.onpointermove = onPointerMove;
+        dietHistoryChartSvg.onpointerup = stopDrag;
+        dietHistoryChartSvg.onpointerleave = stopDrag;
+        dietHistoryChartSvg.onpointercancel = stopDrag;
+
+        renderDietChartInspector_(rows, seriesData, dietChartSelectedIdx_);
       };
 
       const setDietSubtab_ = (tabName, options = {}) => {
@@ -13428,7 +13561,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.276).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.277).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
