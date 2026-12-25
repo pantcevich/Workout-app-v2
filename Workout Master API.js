@@ -1,4 +1,4 @@
-const APP_VERSION = '2.285';
+const APP_VERSION = '2.286';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',

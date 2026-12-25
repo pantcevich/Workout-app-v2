@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.285</title>
+  <title>LifeLog — v2.286</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3779,7 +3779,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.285</span>
+      <span class="top-status-version">v2.286</span>
     </div>
 
     <header class="topbar">
@@ -4463,7 +4463,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.285 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.286 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5366,7 +5366,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.285';
+    const APP_VERSION = '2.286';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11625,66 +11625,78 @@
         const bodyFatSeries = seriesData.filter(s => s.key === 'bodyFat');
 
         const hasKcal = kcalSeries.length > 0;
-        const hasMacro = macroSeries.length > 0;
         const hasMeas = measSeries.length > 0;
+        const hasMacro = macroSeries.length > 0;
 
-        const leftMax = hasKcal
-          ? Math.max(1, ...kcalSeries.flatMap(s => [s.target || 0, ...s.vals]))
-          : 1;
-        const rightMax = hasMacro
-          ? Math.max(1, ...macroSeries.flatMap(s => [s.target || 0, ...s.vals]))
-          : 1;
-        const weightMax = weightSeries.length > 0
-          ? Math.max(1, ...weightSeries.flatMap(s => s.vals).filter(v => v > 0), 1)
-          : 1;
-        const bodyFatMax = bodyFatSeries.length > 0
-          ? Math.max(1, ...bodyFatSeries.flatMap(s => s.vals).filter(v => v > 0), 1)
-          : 1;
+        const computeDomain_ = (vals, targetVal, padRatio = 0.12) => {
+          const pos = (vals || []).filter(v => Number.isFinite(v) && v > 0);
+          if (!pos.length) return { min: 0, max: Math.max(1, targetVal || 1) };
+          let minV = Math.min.apply(null, pos);
+          let maxV = Math.max.apply(null, pos);
+          if (targetVal > 0) {
+            minV = Math.min(minV, targetVal);
+            maxV = Math.max(maxV, targetVal);
+          }
+          const span = Math.max(1e-6, maxV - minV);
+          const pad = span * padRatio;
+          const domMin = Math.max(0, minV - pad);
+          const domMax = maxV + pad;
+          return { min: domMin, max: Math.max(domMin + 1, domMax) };
+        };
 
-        const padL = (hasKcal || weightSeries.length > 0) ? 72 : 28;
-        const padR = (hasMacro || bodyFatSeries.length > 0) ? 68 : 28;
+        const kcalDom = hasKcal
+          ? computeDomain_(kcalSeries.flatMap(s => s.vals), kcalSeries[0].target || 0, 0.12)
+          : { min: 0, max: 1 };
+        const macroDom = hasMacro
+          ? computeDomain_(macroSeries.flatMap(s => s.vals), Math.max(0, ...macroSeries.map(s => s.target || 0)), 0.12)
+          : { min: 0, max: 1 };
+        const weightDom = weightSeries.length > 0
+          ? computeDomain_(weightSeries.flatMap(s => s.vals), 0, 0.15)
+          : { min: 0, max: 1 };
+        const bodyFatDom = bodyFatSeries.length > 0
+          ? computeDomain_(bodyFatSeries.flatMap(s => s.vals), 0, 0.15)
+          : { min: 0, max: 1 };
+
+        const padL = (hasKcal || weightSeries.length > 0) ? 74 : 28;
+        const padR = (hasMacro || bodyFatSeries.length > 0) ? 70 : 28;
         const padT = 26, padB = 78;
-        const w = 680, h = hasMeas ? 520 : 440;
+        const w = 680, h = hasMeas ? 560 : 440;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
         const stepX = rows.length > 1 ? plotW / (rows.length - 1) : plotW;
 
-        const activeBands = (hasKcal ? 1 : 0) + (hasMacro ? 1 : 0) + (hasMeas ? 1 : 0);
-        const bandGap = activeBands > 1 ? 22 : 0;
+        const activeBands = (hasKcal ? 1 : 0) + (hasMeas ? 1 : 0) + (hasMacro ? 1 : 0);
+        const bandGap = activeBands > 1 ? 26 : 0;
         const usableH = plotH - bandGap * Math.max(0, activeBands - 1);
 
         let curTop = padT;
         const kcalBand = hasKcal
-          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.30 : (activeBands === 2 ? 0.38 : 1)) }
+          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.28 : (activeBands === 2 ? 0.44 : 1)) }
           : null;
         if (kcalBand) curTop += kcalBand.h + bandGap;
 
-        const macroBand = hasMacro
-          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.38 : (activeBands === 2 ? 0.62 : 1)) }
-          : null;
-        if (macroBand) curTop += macroBand.h + bandGap;
-
         const measBand = hasMeas
-          ? { top: curTop, h: Math.max(40, padT + plotH - curTop) }
+          ? { top: curTop, h: usableH * (activeBands === 3 ? 0.30 : (activeBands === 2 ? 0.56 : 1)) }
           : null;
+        if (measBand) curTop += measBand.h + bandGap;
+
+        const macroBand = hasMacro
+          ? { top: curTop, h: Math.max(60, padT + plotH - curTop) }
+          : null;
+
+        const mapBandY_ = (band, dom, val, innerPadPx = 10) => {
+          const usable = Math.max(12, band.h - innerPadPx * 2);
+          const ratio = Math.max(0, Math.min(1, (val - dom.min) / (dom.max - dom.min)));
+          return band.top + innerPadPx + usable * (1 - ratio);
+        };
 
         const mapY_ = (sKey, val) => {
-          if (sKey === 'kcal' && kcalBand) {
-            const ratio = Math.max(0, Math.min(1, val / leftMax));
-            return kcalBand.top + kcalBand.h * (1 - ratio);
-          }
-          if (sKey === 'weight' && measBand) {
-            const ratio = Math.max(0, Math.min(1, val / weightMax));
-            return measBand.top + measBand.h * (1 - ratio);
-          }
-          if (sKey === 'bodyFat' && measBand) {
-            const ratio = Math.max(0, Math.min(1, val / bodyFatMax));
-            return measBand.top + measBand.h * (1 - ratio);
-          }
-          const band = macroBand || kcalBand || measBand;
-          const maxVal = macroBand ? rightMax : (kcalBand ? leftMax : Math.max(weightMax, bodyFatMax));
-          const ratio = Math.max(0, Math.min(1, val / maxVal));
-          return band.top + band.h * (1 - ratio);
+          if (sKey === 'kcal' && kcalBand) return mapBandY_(kcalBand, kcalDom, val, 10);
+          if (sKey === 'weight' && measBand) return mapBandY_(measBand, weightDom, val, 10);
+          if (sKey === 'bodyFat' && measBand) return mapBandY_(measBand, bodyFatDom, val, 10);
+          if (macroBand) return mapBandY_(macroBand, macroDom, val, 10);
+          if (kcalBand) return mapBandY_(kcalBand, kcalDom, val, 10);
+          return mapBandY_(measBand, weightDom, val, 10);
         };
 
         dietHistoryChartSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -11694,50 +11706,53 @@
           svg += `<rect x="${padL}" y="${kcalBand.top.toFixed(1)}" width="${plotW}" height="${kcalBand.h.toFixed(1)}" fill="rgba(248,113,113,0.04)" rx="4"/>`;
         }
         if (measBand) {
-          svg += `<rect x="${padL}" y="${measBand.top.toFixed(1)}" width="${plotW}" height="${measBand.h.toFixed(1)}" fill="rgba(56,189,248,0.035)" rx="4"/>`;
+          svg += `<rect x="${padL}" y="${measBand.top.toFixed(1)}" width="${plotW}" height="${measBand.h.toFixed(1)}" fill="rgba(56,189,248,0.045)" rx="4"/>`;
         }
-        [kcalBand, macroBand, measBand].forEach((b, idx, arr) => {
+        if (macroBand) {
+          svg += `<rect x="${padL}" y="${macroBand.top.toFixed(1)}" width="${plotW}" height="${macroBand.h.toFixed(1)}" fill="rgba(148,163,184,0.03)" rx="4"/>`;
+        }
+        [kcalBand, measBand, macroBand].forEach((b, idx, arr) => {
           const next = arr.slice(idx + 1).find(Boolean);
           if (b && next) {
             const midY = (b.top + b.h + next.top) / 2;
-            svg += `<line x1="${padL}" y1="${midY.toFixed(1)}" x2="${w - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.32)" stroke-width="1.2" stroke-dasharray="5 5"/>`;
+            svg += `<line x1="${padL}" y1="${midY.toFixed(1)}" x2="${w - padR}" y2="${midY.toFixed(1)}" stroke="rgba(148,163,184,0.35)" stroke-width="1.2" stroke-dasharray="5 5"/>`;
           }
         });
 
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
-          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
+          svg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>`;
         }
 
         if (kcalBand) {
           [0, 0.5, 1].forEach((frac) => {
-            const y = kcalBand.top + kcalBand.h * (1 - frac);
-            const lTick = Math.round(leftMax * frac);
-            svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="14.5" font-weight="700">${lTick}</text>`;
-          });
-        }
-        if (macroBand) {
-          [0, 0.5, 1].forEach((frac) => {
-            const y = macroBand.top + macroBand.h * (1 - frac);
-            const rTick = Math.round(rightMax * frac);
-            svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#e2e8f0" font-size="14.5" font-weight="700">${rTick}</text>`;
+            const v = kcalDom.min + (kcalDom.max - kcalDom.min) * frac;
+            const y = mapBandY_(kcalBand, kcalDom, v, 10);
+            svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#f87171" font-size="14.5" font-weight="700">${Math.round(v)}</text>`;
           });
         }
         if (measBand) {
           if (weightSeries.length > 0) {
-            [0, 1].forEach((frac) => {
-              const y = measBand.top + measBand.h * (1 - frac);
-              const wTick = (weightMax * frac).toFixed(0);
-              svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="14" font-weight="700">${wTick}кг</text>`;
+            [0, 0.5, 1].forEach((frac) => {
+              const v = weightDom.min + (weightDom.max - weightDom.min) * frac;
+              const y = mapBandY_(measBand, weightDom, v, 10);
+              svg += `<text x="${padL - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" fill="#38bdf8" font-size="14" font-weight="700">${v.toFixed(1)}кг</text>`;
             });
           }
           if (bodyFatSeries.length > 0) {
-            [0, 1].forEach((frac) => {
-              const y = measBand.top + measBand.h * (1 - frac);
-              const bfTick = (bodyFatMax * frac).toFixed(0);
-              svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#c084fc" font-size="14" font-weight="700">${bfTick}%</text>`;
+            [0, 0.5, 1].forEach((frac) => {
+              const v = bodyFatDom.min + (bodyFatDom.max - bodyFatDom.min) * frac;
+              const y = mapBandY_(measBand, bodyFatDom, v, 10);
+              svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#c084fc" font-size="14" font-weight="700">${v.toFixed(1)}%</text>`;
             });
           }
+        }
+        if (macroBand) {
+          [0, 0.5, 1].forEach((frac) => {
+            const v = macroDom.min + (macroDom.max - macroDom.min) * frac;
+            const y = mapBandY_(macroBand, macroDom, v, 10);
+            svg += `<text x="${w - padR + 10}" y="${(y + 5).toFixed(1)}" text-anchor="start" fill="#e2e8f0" font-size="14.5" font-weight="700">${Math.round(v)}</text>`;
+          });
         }
 
         seriesData.forEach((s) => {
@@ -13808,7 +13823,7 @@ const calculateDietKbjuForDate = async () => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.285).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.286).');
         }).catch(err => {
           logMsg('Ошибка регистрации SW: ' + err.message);
         });
