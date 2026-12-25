@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.306</title>
+  <title>LifeLog — v2.307</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.306</span>
+      <span class="top-status-version">v2.307</span>
     </div>
 
     <header class="topbar">
@@ -4511,7 +4511,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.306 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.307 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5632,7 +5632,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.306';
+    const APP_VERSION = '2.307';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11461,8 +11461,8 @@
 
         const W = 420;
         const H = 236;
-        const padL = 50;
-        const padR = 46;
+        const padL = 54;
+        const padR = 50;
         const padT = 36;
         const padB = 42;
         const plotW = W - padL - padR;
@@ -11483,23 +11483,23 @@
         const yForLeft = (v) => baseY - Math.max(0, Math.min(1, v / leftMax)) * plotH;
         const yForRight = (v) => baseY - Math.max(0, Math.min(1, v / rightMax)) * plotH;
 
-        const parts = [];
-        parts.push('<text x="' + (padL - 6) + '" y="' + (padT - 18) + '" text-anchor="end" fill="rgba(248,113,113,0.95)" font-size="11.5" font-weight="700" font-family="inherit">кКал</text>');
-        parts.push('<text x="' + (W - padR + 6) + '" y="' + (padT - 18) + '" text-anchor="start" fill="rgba(203,213,225,0.95)" font-size="11.5" font-weight="700" font-family="inherit">БЖУ (г)</text>');
-
-        const ticks = 4;
-        for (let i = 0; i <= ticks; i++) {
-          const frac = i / ticks;
-          const y = baseY - frac * plotH;
-          const lVal = Math.round(leftMax * frac);
-          const rVal = Math.round(rightMax * frac);
-          parts.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.18)" stroke-width="1" />');
-          parts.push('<text x="' + (padL - 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="rgba(248,113,113,0.92)" font-size="11.5" font-family="inherit">' + lVal + '</text>');
-          parts.push('<text x="' + (W - padR + 7) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="start" fill="rgba(148,163,184,0.92)" font-size="11.5" font-family="inherit">' + rVal + '</text>');
-        }
-
         const slotW = plotW / items.length;
         const barW = Math.min(54, slotW * 0.62);
+
+        const parts = [];
+        // Subtle zone fills separating кКал (column 0) and БЖУ (columns 1..3)
+        parts.push('<rect x="' + padL + '" y="' + padT + '" width="' + slotW.toFixed(1) + '" height="' + plotH.toFixed(1) + '" rx="4" fill="rgba(239,68,68,0.06)" />');
+        parts.push('<rect x="' + (padL + slotW).toFixed(1) + '" y="' + padT + '" width="' + (slotW * 3).toFixed(1) + '" height="' + plotH.toFixed(1) + '" rx="4" fill="rgba(148,163,184,0.035)" />');
+
+        // Axis titles directly above left and right axes
+        parts.push('<text x="' + (padL - 4) + '" y="' + (padT - 18) + '" text-anchor="end" fill="rgba(248,113,113,0.95)" font-size="11.5" font-weight="700" font-family="inherit">кКал</text>');
+        parts.push('<text x="' + (W - padR + 4) + '" y="' + (padT - 18) + '" text-anchor="start" fill="rgba(203,213,225,0.95)" font-size="11.5" font-weight="700" font-family="inherit">БЖУ (г)</text>');
+
+        // Subtle baseline only (no extra tick numbers on axes)
+        parts.push('<line x1="' + padL + '" y1="' + baseY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(148,163,184,0.22)" stroke-width="1" />');
+
+        // Collect target labels to avoid vertical text collisions on the right axis
+        const rightLabels = [];
 
         items.forEach((it, idx) => {
           const cx = padL + slotW * (idx + 0.5);
@@ -11515,7 +11515,23 @@
           const labelY = Math.max(padT + 11, topEdgeY - 9);
 
           if (it.hasTarget) {
-            parts.push('<line x1="' + (cx - barW / 2 - 4).toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (cx + barW / 2 + 4).toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
+            const barLeft = cx - barW / 2 - 4;
+            const barRight = cx + barW / 2 + 4;
+            if (it.axis === 'left') {
+              // Dashed line from left axis to bar
+              parts.push('<line x1="' + padL + '" y1="' + targetY.toFixed(1) + '" x2="' + barLeft.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.88" />');
+              // Solid cap over bar
+              parts.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
+              // Target label on left axis
+              const tText = String(Math.round(it.target));
+              parts.push('<text x="' + (padL - 6) + '" y="' + (targetY + 4).toFixed(1) + '" text-anchor="end" fill="' + it.lineColor + '" font-size="11" font-weight="700" font-family="inherit">' + tText + '</text>');
+            } else {
+              // Solid cap over bar
+              parts.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
+              // Dashed line from bar to right axis
+              parts.push('<line x1="' + barRight.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.88" />');
+              rightLabels.push({ y: targetY, color: it.lineColor, text: String(Math.round(it.target)) });
+            }
           }
 
           parts.push('<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" fill="#f8fafc" stroke="rgba(15,23,42,0.95)" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-size="11.5" font-weight="700" font-family="inherit">' + valLabel + '</text>');
@@ -11528,6 +11544,18 @@
             const pctColor = Math.abs(pct) <= 10 ? '#34d399' : (pct > 0 ? '#fbbf24' : '#93c5fd');
             parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 32).toFixed(1) + '" text-anchor="middle" fill="' + pctColor + '" font-size="10.5" font-weight="600" font-family="inherit">' + pctStr + '</text>');
           }
+        });
+
+        // De-overlap right-axis target labels
+        rightLabels.sort((a, b) => a.y - b.y);
+        const minGap = 13;
+        for (let i = 1; i < rightLabels.length; i++) {
+          if (rightLabels[i].y - rightLabels[i - 1].y < minGap) {
+            rightLabels[i].y = rightLabels[i - 1].y + minGap;
+          }
+        }
+        rightLabels.forEach((lbl) => {
+          parts.push('<text x="' + (W - padR + 6) + '" y="' + (lbl.y + 4).toFixed(1) + '" text-anchor="start" fill="' + lbl.color + '" font-size="11" font-weight="700" font-family="inherit">' + lbl.text + '</text>');
         });
 
         svg.innerHTML = parts.join('');
@@ -14357,7 +14385,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.306).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.307).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
