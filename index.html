@@ -3839,7 +3839,7 @@
       </div>
       <div class="row">
         <span id="headerUsernameBadge" class="status-pill hidden"></span>
-        <button id="btnHeaderAuth" type="button" class="refresh-icon-btn">Войти</button>
+        <button id="btnHeaderAuth" type="button" class="primary">Войти</button>
       </div>
     </header>
 
@@ -4099,7 +4099,7 @@
                     <div id="dietViewRecipes" class="hidden" style="margin-top: 12px;">
             <div class="section-header-row" style="gap: 8px; margin-bottom: 10px;">
               <h3 style="margin: 0;">Мои рецепты</h3>
-              <button id="btnOpenRecipeModal" type="button" class="refresh-icon-btn">добавить новый рецепт</button>
+              <button id="btnOpenRecipeModal" type="button" class="primary small">добавить новый рецепт</button>
             </div>
             <div id="recipesListArea" style="display: flex; flex-direction: column; gap: 8px;"></div>
           </div>
@@ -4422,7 +4422,7 @@
           <div class="section-header-row" style="gap: 8px; flex-wrap: wrap;">
             <h2>отчет дня</h2>
             <div class="day-report-header-actions">
-              <button id="btnConfigureDayReport" type="button" class="refresh-icon-btn">настроить отчет</button>
+              <button id="btnConfigureDayReport" type="button" class="secondary small">настроить отчет</button>
               <button id="btnCopyDayReport" type="button" class="secondary small">копировать отчет</button>
               <button
                 id="btnShareDayReport"
@@ -12136,14 +12136,6 @@
             }
             if (typeof window.syncRecipesFromSheet_ === 'function') {
               await window.syncRecipesFromSheet_({ silent: true });
-            }
-            renderDietHistoryView_();
-            renderDietChartsView_();
-          } finally {
-            if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
-          }
-        });
-      }
 
       const btnOpenDietHistSettings = document.getElementById('btnOpenDietHistorySettingsModal');
       const btnDietHistSortDesc = document.getElementById('btnDietHistSortDesc');
@@ -12164,19 +12156,27 @@
         }
       };
 
+      const openDietHistorySettingsModal_ = () => {
+        syncDietHistSortButtons_(dietHistorySettings_.sort);
+        if (dietHistDateFromEl) dietHistDateFromEl.value = dietHistorySettings_.dateFrom || '';
+        if (dietHistDateToEl) dietHistDateToEl.value = dietHistorySettings_.dateTo || '';
+        const m = document.getElementById('dietHistorySettingsModal');
+        if (typeof openModal === 'function') {
+          openModal('dietHistorySettingsModal');
+        } else if (m) {
+          m.classList.remove('hidden');
+        }
+      };
       if (btnOpenDietHistSettings) {
-        btnOpenDietHistSettings.addEventListener('click', () => {
-          syncDietHistSortButtons_(dietHistorySettings_.sort);
-          if (dietHistDateFromEl) dietHistDateFromEl.value = dietHistorySettings_.dateFrom || '';
-          if (dietHistDateToEl) dietHistDateToEl.value = dietHistorySettings_.dateTo || '';
-          if (typeof openModal === 'function') {
-            openModal('dietHistorySettingsModal');
-          } else {
-            const m = document.getElementById('dietHistorySettingsModal');
-            if (m) m.classList.remove('hidden');
-          }
-        });
+        btnOpenDietHistSettings.addEventListener('click', openDietHistorySettingsModal_);
       }
+      document.addEventListener('click', (ev) => {
+        const t = ev.target && ev.target.closest ? ev.target.closest('#btnOpenDietHistorySettingsModal') : null;
+        if (t) {
+          ev.preventDefault();
+          openDietHistorySettingsModal_();
+        }
+      });
       if (btnDietHistSortDesc) btnDietHistSortDesc.addEventListener('click', () => syncDietHistSortButtons_('desc'));
       if (btnDietHistSortAsc) btnDietHistSortAsc.addEventListener('click', () => syncDietHistSortButtons_('asc'));
       if (btnDietHistShowAll) {
