@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.317</title>
+  <title>LifeLog — v2.318</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.317</span>
+      <span class="top-status-version">v2.318</span>
     </div>
 
     <header class="topbar">
@@ -4511,7 +4511,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.317 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.318 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -4975,8 +4975,11 @@
         <button id="btnCloseMeasFieldsModal" type="button" class="small" data-close-modal="measFieldsModal">Закрыть</button>
       </div>
       <p class="meta-line" style="margin-top: 0;">Отметьте параметры, которые нужно отображать и вводить на экране «Новый замер».</p>
-      <div class="user-data-col-header" style="margin-bottom: 8px;">
-        <div class="meta-line" style="margin: 0;">Параметры</div>
+      <div class="user-data-col-header" style="margin-bottom: 8px; align-items: center; gap: 8px;">
+        <div class="row" style="gap: 8px; align-items: center; flex: 1 1 auto; min-width: 0;">
+          <div class="meta-line" style="margin: 0;">Параметры</div>
+          <button id="btnBulkMeasSchedule" type="button" class="small secondary" style="padding: 4px 10px; font-size: 0.78rem; white-space: nowrap;">настроить одинаково</button>
+        </div>
         <div class="col-hint">показывать на экране</div>
       </div>
       <div id="measFieldsCheckboxesList" class="user-data-list" style="max-height: 55vh; overflow-y: auto; padding-right: 4px; margin-bottom: 14px;"></div>
@@ -5632,7 +5635,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.317';
+    const APP_VERSION = '2.318';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -14471,7 +14474,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.317).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.318).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -16649,6 +16652,76 @@ const calculateDietKbjuForDate = async () => {
     </div>
   </div>
 
+
+  <!-- Модальное окно: массовая настройка расписания замеров -->
+  <div id="measBulkScheduleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measBulkScheduleTitle">
+    <div class="modal-window" style="width: min(500px, 100%); max-width: 500px; min-width: 0; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h3 id="measBulkScheduleTitle">Настроить одинаково</h3>
+        <button id="btnCloseMeasBulkSchedule" type="button" class="small" data-close-modal="measBulkScheduleModal">Закрыть</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row" style="justify-content: space-between; align-items: center; gap: 8px;">
+          <div class="meta-line" style="margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text);">Параметры</div>
+          <div class="row" style="gap: 6px;">
+            <button id="btnBulkMeasSelectAll" type="button" class="small secondary" style="padding: 3px 8px; font-size: 0.76rem;">Все</button>
+            <button id="btnBulkMeasClearAll" type="button" class="small secondary" style="padding: 3px 8px; font-size: 0.76rem;">Снять</button>
+          </div>
+        </div>
+        <div id="measBulkFieldsChecklist" class="user-data-list" style="max-height: 200px; overflow-y: auto; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: rgba(15, 23, 42, 0.45);"></div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div class="meta-line" style="margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text);">Когда делать замер</div>
+          <select id="measBulkWhenMode" style="width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+            <option value="every_day">каждый день</option>
+            <option value="period_days">раз в кол-во дней</option>
+            <option value="month_day">число месяца</option>
+            <option value="last_day_of_month">последний день месяца</option>
+            <option value="weekdays">дни недели</option>
+          </select>
+        </div>
+
+        <div id="measBulkWhenDetailBox" style="display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.45);">
+          <div id="measBulkPeriodWrap" class="hidden">
+            <label for="measBulkPeriodDays" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px;">период между замерами, дней</label>
+            <input id="measBulkPeriodDays" type="number" min="1" max="365" step="1" value="1" />
+          </div>
+          <div id="measBulkMonthDayWrap" class="hidden">
+            <label for="measBulkMonthDay" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px;">числа месяца (через запятую, 1–31)</label>
+            <input id="measBulkMonthDay" type="text" inputmode="numeric" placeholder="например: 1, 15, 28" value="1" />
+          </div>
+          <div id="measBulkLastDayNote" class="hidden meta-line" style="margin: 0; color: var(--text);">последний день месяца (28, 29, 30 или 31)</div>
+          <div id="measBulkWeekdaysWrap" class="hidden">
+            <div class="meta-line" style="margin-bottom: 6px;">дни недели</div>
+            <div id="measBulkDaysRow" class="row" style="gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="small secondary" data-bulk-day="1">Пн</button>
+              <button type="button" class="small secondary" data-bulk-day="2">Вт</button>
+              <button type="button" class="small secondary" data-bulk-day="3">Ср</button>
+              <button type="button" class="small secondary" data-bulk-day="4">Чт</button>
+              <button type="button" class="small secondary" data-bulk-day="5">Пт</button>
+              <button type="button" class="small secondary" data-bulk-day="6">Сб</button>
+              <button type="button" class="small secondary" data-bulk-day="0">Вс</button>
+            </div>
+          </div>
+          <div id="measBulkEveryDayNote" class="meta-line" style="margin: 0; color: var(--text);">ежедневно</div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <div class="meta-line" style="margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text);">пропущенные значения</div>
+          <select id="measBulkMissingMode" style="width: 100%; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);">
+            <option value="prev">подставлять предыдущие</option>
+            <option value="trend">следовать тренду</option>
+            <option value="empty">оставить пустым</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="gap: 8px; justify-content: flex-end; margin-top: 14px;">
+        <button id="btnCancelMeasBulkSchedule" type="button" class="secondary small">Отмена</button>
+        <button id="btnSaveMeasBulkSchedule" type="button" class="primary small">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модальное окно: рецепт -->
   <div id="recipeEditorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recipeEditorModalTitle">
     <div class="modal-window" style="width: min(500px, 100%); max-width: 500px; min-width: 0; box-sizing: border-box; overflow-x: hidden;">
@@ -17933,6 +18006,206 @@ const calculateDietKbjuForDate = async () => {
       if (modalEl) {
         modalEl.addEventListener('click', (e) => {
           if (e.target === modalEl) closeScheduleModal_();
+        });
+      }
+
+      let bulkSelectedDays = new Set([1, 2, 3, 4, 5, 6, 0]);
+
+      function syncBulkDaysUi_() {
+        document.querySelectorAll('#measBulkDaysRow [data-bulk-day]').forEach((btn) => {
+          const d = Number(btn.getAttribute('data-bulk-day'));
+          const active = bulkSelectedDays.has(d);
+          btn.classList.toggle('primary', active);
+          btn.classList.toggle('secondary', !active);
+        });
+      }
+
+      function syncBulkWhenUi_() {
+        const modeEl = document.getElementById('measBulkWhenMode');
+        const mode = modeEl ? modeEl.value : 'every_day';
+        const periodWrap = document.getElementById('measBulkPeriodWrap');
+        const monthDayWrap = document.getElementById('measBulkMonthDayWrap');
+        const lastDayNote = document.getElementById('measBulkLastDayNote');
+        const weekdaysWrap = document.getElementById('measBulkWeekdaysWrap');
+        const everyDayNote = document.getElementById('measBulkEveryDayNote');
+        if (periodWrap) periodWrap.classList.toggle('hidden', mode !== 'period_days');
+        if (monthDayWrap) monthDayWrap.classList.toggle('hidden', mode !== 'month_day');
+        if (lastDayNote) lastDayNote.classList.toggle('hidden', mode !== 'last_day_of_month');
+        if (weekdaysWrap) weekdaysWrap.classList.toggle('hidden', mode !== 'weekdays');
+        if (everyDayNote) everyDayNote.classList.toggle('hidden', mode !== 'every_day');
+      }
+
+      function renderBulkFieldsChecklist_() {
+        const wrap = document.getElementById('measBulkFieldsChecklist');
+        if (!wrap) return;
+        const fields = Array.isArray(window.MEAS_FIELDS_CONFIG) ? window.MEAS_FIELDS_CONFIG : [];
+        wrap.innerHTML = '';
+        fields.forEach((item) => {
+          const row = document.createElement('label');
+          row.className = 'user-data-row';
+          row.style.cursor = 'pointer';
+          row.style.padding = '4px 6px';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'profile-age-value';
+          nameSpan.style.height = '34px';
+          nameSpan.style.minHeight = '34px';
+          nameSpan.style.justifyContent = 'flex-start';
+          nameSpan.style.fontSize = '0.88rem';
+          nameSpan.textContent = item.label || item.key;
+
+          const cbWrap = document.createElement('span');
+          cbWrap.className = 'user-data-toggle';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.setAttribute('data-bulk-field-key', item.key);
+          cb.checked = true;
+          cbWrap.appendChild(cb);
+
+          row.appendChild(nameSpan);
+          row.appendChild(cbWrap);
+          wrap.appendChild(row);
+        });
+      }
+
+      function closeBulkScheduleModal_() {
+        const modal = document.getElementById('measBulkScheduleModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.zIndex = '';
+          modal.style.display = 'none';
+        }
+      }
+
+      function openBulkScheduleModal_() {
+        renderBulkFieldsChecklist_();
+        bulkSelectedDays = new Set([1, 2, 3, 4, 5, 6, 0]);
+        syncBulkDaysUi_();
+        const whenEl = document.getElementById('measBulkWhenMode');
+        if (whenEl) whenEl.value = 'every_day';
+        const periodEl = document.getElementById('measBulkPeriodDays');
+        if (periodEl) periodEl.value = '1';
+        const monthDayEl = document.getElementById('measBulkMonthDay');
+        if (monthDayEl) monthDayEl.value = '1';
+        const missingEl = document.getElementById('measBulkMissingMode');
+        if (missingEl) missingEl.value = 'prev';
+        syncBulkWhenUi_();
+
+        const modal = document.getElementById('measBulkScheduleModal');
+        if (modal) {
+          modal.style.zIndex = '2600';
+          modal.style.display = 'flex';
+          modal.classList.remove('hidden');
+        }
+        if (typeof openModal === 'function') openModal('measBulkScheduleModal');
+        if (modal) {
+          modal.style.zIndex = '2600';
+          modal.style.display = 'flex';
+          modal.classList.remove('hidden');
+        }
+      }
+
+      document.addEventListener('change', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (t && t.id === 'measBulkWhenMode') {
+          syncBulkWhenUi_();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (!t) return;
+
+        if (t.closest('#btnBulkMeasSchedule')) {
+          e.preventDefault();
+          openBulkScheduleModal_();
+          return;
+        }
+
+        if (t.closest('#btnBulkMeasSelectAll')) {
+          e.preventDefault();
+          document.querySelectorAll('#measBulkFieldsChecklist input[data-bulk-field-key]').forEach((cb) => {
+            cb.checked = true;
+          });
+          return;
+        }
+
+        if (t.closest('#btnBulkMeasClearAll')) {
+          e.preventDefault();
+          document.querySelectorAll('#measBulkFieldsChecklist input[data-bulk-field-key]').forEach((cb) => {
+            cb.checked = false;
+          });
+          return;
+        }
+
+        const bulkDayBtn = t.closest('#measBulkDaysRow [data-bulk-day]');
+        if (bulkDayBtn) {
+          e.preventDefault();
+          const d = Number(bulkDayBtn.getAttribute('data-bulk-day'));
+          if (bulkSelectedDays.has(d)) bulkSelectedDays.delete(d);
+          else bulkSelectedDays.add(d);
+          syncBulkDaysUi_();
+          return;
+        }
+
+        if (t.closest('#btnCancelMeasBulkSchedule') || t.closest('#btnCloseMeasBulkSchedule')) {
+          e.preventDefault();
+          closeBulkScheduleModal_();
+          return;
+        }
+
+        if (t.closest('#btnSaveMeasBulkSchedule')) {
+          e.preventDefault();
+          const checkedKeys = Array.from(document.querySelectorAll('#measBulkFieldsChecklist input[data-bulk-field-key]:checked'))
+            .map((cb) => cb.getAttribute('data-bulk-field-key'))
+            .filter(Boolean);
+          if (!checkedKeys.length) {
+            if (typeof logMsg === 'function') logMsg('Выберите хотя бы один параметр для массовой настройки.');
+            return;
+          }
+
+          const whenEl = document.getElementById('measBulkWhenMode');
+          const periodEl = document.getElementById('measBulkPeriodDays');
+          const monthDayEl = document.getElementById('measBulkMonthDay');
+          const missingEl = document.getElementById('measBulkMissingMode');
+
+          const whenMode = whenEl ? whenEl.value : 'every_day';
+          const missingMode = missingEl ? missingEl.value : 'prev';
+          const periodDays = Math.max(1, parseInt(periodEl && periodEl.value ? periodEl.value : '1', 10) || 1);
+          const parsedMonthDays = parseMonthDaysList_(monthDayEl ? monthDayEl.value : '1');
+          const monthDays = parsedMonthDays.length ? parsedMonthDays : [1];
+          const monthDay = monthDays[0];
+
+          const all = loadSchedules_();
+          const cfgObj = {
+            whenMode,
+            periodDays: whenMode === 'period_days' ? periodDays : 1,
+            monthDay,
+            monthDays,
+            lastDayOfMonth: whenMode === 'last_day_of_month',
+            daysOfWeek: Array.from(bulkSelectedDays),
+            missingMode,
+            fillPrev: missingMode === 'prev',
+            followTrend: missingMode === 'trend'
+          };
+          checkedKeys.forEach((k) => {
+            all[k] = Object.assign({}, cfgObj);
+          });
+          saveSchedules_(all);
+          if (typeof applyMeasurementVisibleFields === 'function') {
+            applyMeasurementVisibleFields();
+          }
+          if (typeof logMsg === 'function') {
+            logMsg(`Применены настройки расписания для выбранных параметров (${checkedKeys.length}).`);
+          }
+          closeBulkScheduleModal_();
+        }
+      });
+
+      const bulkModalEl = document.getElementById('measBulkScheduleModal');
+      if (bulkModalEl) {
+        bulkModalEl.addEventListener('click', (e) => {
+          if (e.target === bulkModalEl) closeBulkScheduleModal_();
         });
       }
     })();
