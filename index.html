@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.316</title>
+  <title>LifeLog — v2.317</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.316</span>
+      <span class="top-status-version">v2.317</span>
     </div>
 
     <header class="topbar">
@@ -4511,7 +4511,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.316 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.317 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5632,7 +5632,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.316';
+    const APP_VERSION = '2.317';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -14215,11 +14215,97 @@ const calculateDietKbjuForDate = async () => {
       } catch (_) {}
     }
 
+    function parseMeasDateToObj_(raw) {
+      const s = String(raw || '').trim();
+      let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+      m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return new Date();
+    }
+
+    function isMeasFieldScheduledForDate_(fieldKey, dateObj) {
+      let schedMap = {};
+      try {
+        const raw = localStorage.getItem('workout_pwa_meas_field_schedules_v1');
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (parsed && typeof parsed === 'object') schedMap = parsed;
+      } catch (_) {}
+
+      const cfg = schedMap[fieldKey];
+      if (!cfg || typeof cfg !== 'object') return true;
+
+      const d = (dateObj instanceof Date && !isNaN(dateObj.getTime())) ? dateObj : new Date();
+      const dayOfWeek = d.getDay(); // 0=Sun..6=Sat
+      const dayOfMonth = d.getDate();
+      const lastDayOfMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+
+      let mode = cfg.whenMode;
+      if (!mode) {
+        if (cfg.lastDayOfMonth) mode = 'last_day_of_month';
+        else if (Number(cfg.periodDays) > 1) mode = 'period_days';
+        else if (Array.isArray(cfg.daysOfWeek) && cfg.daysOfWeek.length > 0 && cfg.daysOfWeek.length < 7) mode = 'weekdays';
+        else mode = 'every_day';
+      }
+
+      if (mode === 'every_day') return true;
+
+      if (mode === 'weekdays') {
+        if (!Array.isArray(cfg.daysOfWeek) || cfg.daysOfWeek.length === 0) return false;
+        return cfg.daysOfWeek.map(Number).includes(dayOfWeek);
+      }
+
+      if (mode === 'month_day') {
+        let list = [];
+        if (Array.isArray(cfg.monthDays) && cfg.monthDays.length) {
+          list = cfg.monthDays.map(Number).filter(n => Number.isFinite(n) && n >= 1 && n <= 31);
+        } else if (cfg.monthDay) {
+          list = String(cfg.monthDay).split(/[,;\s]+/).map(Number).filter(n => Number.isFinite(n) && n >= 1 && n <= 31);
+        }
+        return list.length ? list.includes(dayOfMonth) : true;
+      }
+
+      if (mode === 'last_day_of_month') {
+        return dayOfMonth === lastDayOfMonth;
+      }
+
+      if (mode === 'period_days') {
+        const period = Math.max(1, Number(cfg.periodDays) || 1);
+        if (period <= 1) return true;
+        const rows = (() => {
+          try {
+            if (typeof measurementsHistoryRows !== 'undefined' && Array.isArray(measurementsHistoryRows)) return measurementsHistoryRows;
+          } catch (_) {}
+          return Array.isArray(window.measurementsHistoryRows) ? window.measurementsHistoryRows : [];
+        })();
+        const targetUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+        let lastUtc = null;
+        rows.forEach(r => {
+          const rd = parseMeasDateToObj_((r && (r['дата'] || r.date)) || '');
+          const rUtc = Date.UTC(rd.getFullYear(), rd.getMonth(), rd.getDate());
+          if (rUtc >= targetUtc) return;
+          const val = r && (r[fieldKey] !== undefined ? r[fieldKey] : '');
+          if (val !== '' && val !== null && val !== undefined) {
+            if (lastUtc === null || rUtc > lastUtc) lastUtc = rUtc;
+          }
+        });
+        if (lastUtc === null) return true;
+        const diffDays = Math.floor((targetUtc - lastUtc) / 86400000);
+        return diffDays >= period;
+      }
+
+      return true;
+    }
+
     function applyMeasurementVisibleFields() {
       const vis = getMeasurementVisibleFieldsState();
+      const dateEl = document.getElementById('measDate');
+      const dateObj = parseMeasDateToObj_(dateEl ? dateEl.value : '');
       document.querySelectorAll('#measSubtabNew [data-meas-field]').forEach(el => {
         const key = el.getAttribute('data-meas-field');
-        const show = vis[key] !== false;
+        const visibleByCheck = vis[key] !== false;
+        const scheduledToday = isMeasFieldScheduledForDate_(key, dateObj);
+        const show = visibleByCheck && scheduledToday;
         el.classList.toggle('hidden', !show);
       });
     }
@@ -14385,7 +14471,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.316).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.317).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -17771,8 +17857,17 @@ const calculateDietKbjuForDate = async () => {
 
       document.addEventListener('change', (e) => {
         const t = e && e.target ? e.target : null;
-        if (t && t.id === 'measSchedWhenMode') {
+        if (!t) return;
+        if (t.id === 'measSchedWhenMode') {
           syncMeasSchedWhenUi_();
+        } else if (t.id === 'measDate' || t.id === 'measDatePicker') {
+          if (typeof applyMeasurementVisibleFields === 'function') applyMeasurementVisibleFields();
+        }
+      });
+      document.addEventListener('input', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (t && t.id === 'measDate') {
+          if (typeof applyMeasurementVisibleFields === 'function') applyMeasurementVisibleFields();
         }
       });
 
@@ -17824,6 +17919,9 @@ const calculateDietKbjuForDate = async () => {
             followTrend: missingMode === 'trend'
           };
           saveSchedules_(all);
+          if (typeof applyMeasurementVisibleFields === 'function') {
+            applyMeasurementVisibleFields();
+          }
           if (typeof logMsg === 'function') {
             logMsg(`Сохранены настройки расписания для «${currentKey}».`);
           }
