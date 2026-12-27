@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.321</title>
+  <title>LifeLog — v2.322</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.321</span>
+      <span class="top-status-version">v2.322</span>
     </div>
 
     <header class="topbar">
@@ -4511,7 +4511,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.321 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.322 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5646,7 +5646,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.321';
+    const APP_VERSION = '2.322';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -14485,7 +14485,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.321).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.322).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -16551,14 +16551,7 @@ const calculateDietKbjuForDate = async () => {
         <h3 id="insertRecipeModalTitle">Добавить из рецептов</h3>
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px;">
-        <div id="insertRecipeList" style="display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;"></div>
-        <label>
-          Количество, г
-          <div class="insert-recipe-grams-row">
-            <input id="insertRecipeGramsInput" type="number" min="1" step="1" inputmode="numeric" value="100" placeholder="100" />
-            <span id="insertRecipeLiveKbju" class="insert-recipe-live-kbju"></span>
-          </div>
-        </label>
+        <div id="insertRecipeList" style="display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding-right: 2px;"></div>
         <div id="insertRecipeError" class="error-banner hidden" role="alert"></div>
       </div>
       <div class="row" style="gap: 8px; justify-content: flex-end; margin-top: 14px;">
@@ -17248,26 +17241,54 @@ const calculateDietKbjuForDate = async () => {
         dietCursorEnd = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
       }
 
+      const multiInsertRecipesState_ = new Map();
+
+      function fmtCommaMulti_(n) {
+        const v = Math.round((Number(n) || 0) * 10) / 10;
+        return (Number.isInteger(v) ? String(v) : String(v)).replace('.', ',');
+      }
+
+      function formatRecipeLiveKbju_(r, grams) {
+        if (!r || !Number.isFinite(grams) || grams <= 0) return '';
+        const f = grams / 100;
+        return `${fmtCommaMulti_((Number(r.kcal) || 0) * f)} кКал / Б ${fmtCommaMulti_((Number(r.protein) || 0) * f)} / Ж ${fmtCommaMulti_((Number(r.fat) || 0) * f)} / У ${fmtCommaMulti_((Number(r.carbs) || 0) * f)}`;
+      }
+
       function renderInsertRecipeList_() {
         const listEl = document.getElementById('insertRecipeList');
         if (!listEl) return;
         const recipes = loadRecipes_();
         if (!recipes.length) {
           selectedInsertRecipeId = null;
+          multiInsertRecipesState_.clear();
           listEl.innerHTML = '<div class="meta-line" style="padding: 10px; text-align: center;">Список рецептов пуст. Сначала добавьте рецепт на вкладке «Рецепты».</div>';
           return;
         }
         if (!selectedInsertRecipeId || !recipes.some((r) => String(r.id) === String(selectedInsertRecipeId))) {
           selectedInsertRecipeId = recipes[0].id;
         }
+        recipes.forEach((r) => {
+          const key = String(r.id);
+          if (!multiInsertRecipesState_.has(key)) {
+            multiInsertRecipesState_.set(key, { selected: key === String(selectedInsertRecipeId), grams: 160 });
+          }
+        });
         listEl.innerHTML = recipes.map((r) => {
-          const isSel = String(r.id) === String(selectedInsertRecipeId);
+          const key = String(r.id);
+          const st = multiInsertRecipesState_.get(key) || { selected: false, grams: 160 };
           const meta = `на 100 г: ${fmtNum_(r.kcal)} ккал · Б ${fmtNum_(r.protein)} · Ж ${fmtNum_(r.fat)} · У ${fmtNum_(r.carbs)}`;
+          const live = formatRecipeLiveKbju_(r, Number(st.grams));
           return (
-            `<button type="button" class="pick-recipe-item${isSel ? ' is-selected' : ''}" data-pick-recipe-id="${esc_(r.id)}">` +
-              `<span style="font-weight: 700; font-size: 0.92rem;">${esc_(r.title)}</span>` +
-              `<span class="meta-line" style="font-size: 0.78rem;">${esc_(meta)}</span>` +
-            '</button>'
+            `<div class="pick-recipe-card" data-recipe-card-id="${esc_(key)}" style="display:flex;flex-direction:column;gap:6px;">` +
+              `<button type="button" class="pick-recipe-item${st.selected ? ' is-selected' : ''}" data-pick-recipe-id="${esc_(key)}">` +
+                `<span style="font-weight: 700; font-size: 0.92rem;">${esc_(r.title)}</span>` +
+                `<span class="meta-line" style="font-size: 0.78rem;">${esc_(meta)}</span>` +
+              `</button>` +
+              `<div class="insert-recipe-grams-row">` +
+                `<input type="number" min="1" step="1" inputmode="numeric" data-recipe-grams-id="${esc_(key)}" value="${esc_(String(st.grams))}" placeholder="100" style="width:84px;min-width:64px;background:transparent;border:none;color:var(--text);font-weight:700;font-size:0.92rem;outline:none;" />` +
+                `<span class="insert-recipe-live-kbju" data-recipe-live-id="${esc_(key)}">${esc_(live)}</span>` +
+              `</div>` +
+            `</div>`
           );
         }).join('');
       }
@@ -17297,7 +17318,28 @@ const calculateDietKbjuForDate = async () => {
         if (typeof openModal === 'function') openModal('insertRecipeModal');
       }
 
-      function closeInsertRecipeModal_() {
+      document.addEventListener('input', (e) => {
+        const t = e && e.target ? e.target : null;
+        if (!t || !t.matches('input[data-recipe-grams-id]')) return;
+        const key = String(t.getAttribute('data-recipe-grams-id') || '');
+        const raw = String(t.value || '').replace(',', '.').trim();
+        const grams = Number(raw);
+        const st = multiInsertRecipesState_.get(key) || { selected: false, grams: 160 };
+        st.grams = raw;
+        if (Number.isFinite(grams) && grams > 0 && !st.selected) {
+          st.selected = true;
+          const btn = document.querySelector(`#insertRecipeList .pick-recipe-item[data-pick-recipe-id="${key}"]`);
+          if (btn) btn.classList.add('is-selected');
+        }
+        multiInsertRecipesState_.set(key, st);
+        const liveEl = document.querySelector(`#insertRecipeList [data-recipe-live-id="${key}"]`);
+        if (liveEl) {
+          const r = loadRecipes_().find((x) => String(x.id) === key);
+          liveEl.textContent = formatRecipeLiveKbju_(r, grams);
+        }
+      });
+
+            function closeInsertRecipeModal_() {
         const modal = document.getElementById('insertRecipeModal');
         if (modal) {
           modal.classList.add('hidden');
@@ -17319,8 +17361,12 @@ const calculateDietKbjuForDate = async () => {
         const pickBtn = target.closest('[data-pick-recipe-id]');
         if (pickBtn) {
           e.preventDefault();
-          selectedInsertRecipeId = pickBtn.getAttribute('data-pick-recipe-id');
-          renderInsertRecipeList_();
+          const key = String(pickBtn.getAttribute('data-pick-recipe-id') || '');
+          const st = multiInsertRecipesState_.get(key) || { selected: false, grams: 160 };
+          st.selected = !st.selected;
+          multiInsertRecipesState_.set(key, st);
+          selectedInsertRecipeId = st.selected ? key : selectedInsertRecipeId;
+          pickBtn.classList.toggle('is-selected', st.selected);
           return;
         }
 
@@ -17334,35 +17380,44 @@ const calculateDietKbjuForDate = async () => {
           e.preventDefault();
           const errEl = document.getElementById('insertRecipeError');
           const recipes = loadRecipes_();
-          const chosen = recipes.find((r) => String(r.id) === String(selectedInsertRecipeId));
-          const gramsRaw = String(document.getElementById('insertRecipeGramsInput').value || '').replace(',', '.').trim();
-          const grams = Number(gramsRaw);
+          const selectedItems = [];
+          recipes.forEach((r) => {
+            const key = String(r.id);
+            const st = multiInsertRecipesState_.get(key);
+            if (!st || !st.selected) return;
+            const gRaw = String(st.grams || '').replace(',', '.').trim();
+            const grams = Number(gRaw);
+            selectedItems.push({ recipe: r, grams });
+          });
 
-          if (!chosen) {
+          if (!selectedItems.length) {
             if (errEl) {
-              errEl.textContent = 'Выберите рецепт из списка.';
+              errEl.textContent = 'Выберите хотя бы один рецепт из списка.';
               errEl.classList.remove('hidden');
             }
             return;
           }
-          if (!Number.isFinite(grams) || grams <= 0) {
+          const badItem = selectedItems.find((it) => !Number.isFinite(it.grams) || it.grams <= 0);
+          if (badItem) {
             if (errEl) {
-              errEl.textContent = 'Укажите корректное количество граммов.';
+              errEl.textContent = `Укажите корректное количество граммов для «${badItem.recipe.title}».`;
               errEl.classList.remove('hidden');
             }
             return;
           }
 
-          const factor = grams / 100;
           const fmtComma_ = (n) => {
             const v = Math.round(n * 10) / 10;
             return (Number.isInteger(v) ? String(v) : String(v)).replace('.', ',');
           };
-          const kVal = fmtComma_((Number(chosen.kcal) || 0) * factor);
-          const pVal = fmtComma_((Number(chosen.protein) || 0) * factor);
-          const fVal = fmtComma_((Number(chosen.fat) || 0) * factor);
-          const cVal = fmtComma_((Number(chosen.carbs) || 0) * factor);
-          const insertText = `${chosen.title} — ${fmtNum_(grams)} г (КБЖУ ${kVal}/${pVal}/${fVal}/${cVal})`;
+          const insertText = selectedItems.map(({ recipe, grams }) => {
+            const factor = grams / 100;
+            const kVal = fmtComma_((Number(recipe.kcal) || 0) * factor);
+            const pVal = fmtComma_((Number(recipe.protein) || 0) * factor);
+            const fVal = fmtComma_((Number(recipe.fat) || 0) * factor);
+            const cVal = fmtComma_((Number(recipe.carbs) || 0) * factor);
+            return `${recipe.title} — ${fmtNum_(grams)} г (КБЖУ ${kVal}/${pVal}/${fVal}/${cVal})`;
+          }).join('\n');
           const ta = document.getElementById('dietText');
           if (!ta || ta.readOnly || ta.disabled) {
             if (errEl) {
