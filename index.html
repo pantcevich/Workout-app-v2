@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.327</title>
+  <title>LifeLog — v2.328</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.327</span>
+      <span class="top-status-version">v2.328</span>
     </div>
 
     <header class="topbar">
@@ -4121,13 +4121,17 @@
             </div>
           </div>
           <div class="sub-card" style="margin-top: 12px;">
-            <div class="diet-kbju-chart-head">
+            <div class="diet-kbju-chart-head" style="gap: 8px; flex-wrap: wrap;">
               <span class="diet-kbju-chart-title">Факт и цель КБЖУ за 7 дней</span>
-              <span id="dietKbju7dMeta" class="meta-line" style="margin: 0; font-size: 0.78rem;"></span>
+              <select id="dietKbju7dModeSelect" aria-label="Режим подсчёта за 7 дней" style="padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer;">
+                <option value="avg" selected>среднее за 7 дней</option>
+                <option value="total">всего за 7 дней</option>
+              </select>
             </div>
             <div class="diet-kbju-chart-wrap">
               <svg id="dietKbju7dChartSvg" viewBox="0 0 420 236" width="100%" height="236" role="img" aria-label="График факта и цели КБЖУ за 7 дней"></svg>
             </div>
+            <div id="dietKbju7dRangeCaption" class="meta-line" style="margin: 6px 0 0; font-size: 0.74rem; color: rgba(148, 163, 184, 0.72); text-align: center;"></div>
           </div>
                   </div>
           <div id="dietViewHistory" class="hidden" style="margin-top: 12px;">
@@ -4511,7 +4515,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.327 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.328 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5646,7 +5650,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.327';
+    const APP_VERSION = '2.328';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11593,7 +11597,10 @@
       function renderDietKbju7dChart_(targetsCache) {
         const svg = document.getElementById('dietKbju7dChartSvg');
         if (!svg) return;
-        const metaEl = document.getElementById('dietKbju7dMeta');
+        const captionEl = document.getElementById('dietKbju7dRangeCaption');
+        const modeSelect = document.getElementById('dietKbju7dModeSelect');
+        const mode = (modeSelect && modeSelect.value === 'total') ? 'total' : 'avg';
+
         const rows = (() => {
           try {
             if (typeof dietSheetRows !== 'undefined' && Array.isArray(dietSheetRows) && dietSheetRows.length) return dietSheetRows.slice();
@@ -11604,58 +11611,75 @@
           } catch (_) {}
           return [];
         })();
+
         const dateInp = document.getElementById('dietDate');
         const selectedDay = dateInp ? parseDietDateToUtcDay_(dateInp.value) : NaN;
 
-        const entries = [];
-        const seenDays = new Set();
+        const entriesMap = new Map();
         rows.forEach((r) => {
           const dRaw = (typeof getRowFieldCI === 'function')
             ? getRowFieldCI(r, ['дата', 'date'])
             : (r && (r['дата'] || r.date));
           const dayMs = parseDietDateToUtcDay_(dRaw);
           if (!Number.isFinite(dayMs)) return;
-          if (Number.isFinite(selectedDay) && dayMs > selectedDay) return;
-          if (seenDays.has(dayMs)) return;
-          seenDays.add(dayMs);
+          if (entriesMap.has(dayMs)) return;
           const kcal = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['ккал', 'kcal']) : r.kcal);
           const protein = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['белки', 'protein']) : r.protein);
           const fat = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['жиры', 'fat']) : r.fat);
           const carbs = parseDietNum_((typeof getRowFieldCI === 'function') ? getRowFieldCI(r, ['углеводы', 'carbs']) : r.carbs);
-          entries.push({ dayMs, kcal, protein, fat, carbs });
+          entriesMap.set(dayMs, { dayMs, kcal, protein, fat, carbs });
         });
 
+        // Merge live inputs for selectedDay (used for avg mode)
         if (Number.isFinite(selectedDay)) {
           const liveKcalEl = document.getElementById('dietKcal') || document.getElementById('dietKcalInput');
           const liveProtEl = document.getElementById('dietProtein') || document.getElementById('dietProteinInput');
           const liveFatEl = document.getElementById('dietFat') || document.getElementById('dietFatInput');
           const liveCarbEl = document.getElementById('dietCarbs') || document.getElementById('dietCarbsInput');
-          const hasLiveInputs = Boolean(liveKcalEl || liveProtEl || liveFatEl || liveCarbEl);
-          if (hasLiveInputs) {
+          if (liveKcalEl || liveProtEl || liveFatEl || liveCarbEl) {
             const lk = liveKcalEl ? parseDietNum_(liveKcalEl.value) : 0;
             const lp = liveProtEl ? parseDietNum_(liveProtEl.value) : 0;
             const lf = liveFatEl ? parseDietNum_(liveFatEl.value) : 0;
             const lc = liveCarbEl ? parseDietNum_(liveCarbEl.value) : 0;
-            if (Number.isFinite(lk) || Number.isFinite(lp) || Number.isFinite(lf) || Number.isFinite(lc)) {
-              const liveEntry = {
-                dayMs: selectedDay,
-                kcal: Number.isFinite(lk) ? lk : 0,
-                protein: Number.isFinite(lp) ? lp : 0,
-                fat: Number.isFinite(lf) ? lf : 0,
-                carbs: Number.isFinite(lc) ? lc : 0,
-              };
-              const idx = entries.findIndex((e) => e.dayMs === selectedDay);
-              if (idx >= 0) entries[idx] = liveEntry;
-              else entries.push(liveEntry);
-            }
+            entriesMap.set(selectedDay, {
+              dayMs: selectedDay,
+              kcal: Number.isFinite(lk) ? lk : 0,
+              protein: Number.isFinite(lp) ? lp : 0,
+              fat: Number.isFinite(lf) ? lf : 0,
+              carbs: Number.isFinite(lc) ? lc : 0
+            });
           }
         }
 
-        entries.sort((a, b) => b.dayMs - a.dayMs);
-        const anchorDay = Number.isFinite(selectedDay) ? selectedDay : (entries.length ? entries[0].dayMs : NaN);
-        const windowEntries = Number.isFinite(anchorDay)
-          ? entries.filter((e) => (anchorDay - e.dayMs) >= 0 && (anchorDay - e.dayMs) < 7 * 86400000)
-          : entries.slice(0, 7);
+        const fmtDayRu_ = (ms) => {
+          const dt = new Date(ms);
+          const dd = String(dt.getUTCDate()).padStart(2, '0');
+          const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const yyyy = String(dt.getUTCFullYear());
+          return `${dd}.${mm}.${yyyy}`;
+        };
+
+        const dayMsLen = 86400000;
+        const allEntries = Array.from(entriesMap.values()).sort((a, b) => b.dayMs - a.dayMs);
+        const anchorDay = Number.isFinite(selectedDay) ? selectedDay : (allEntries.length ? allEntries[0].dayMs : NaN);
+
+        let windowEntries = [];
+        let startDayMs = NaN;
+        let endDayMs = NaN;
+
+        if (Number.isFinite(anchorDay)) {
+          if (mode === 'total') {
+            // 7 days strictly BEFORE selectedDay (excluding current day)
+            endDayMs = anchorDay - dayMsLen;
+            startDayMs = anchorDay - 7 * dayMsLen;
+            windowEntries = allEntries.filter((e) => e.dayMs >= startDayMs && e.dayMs <= endDayMs);
+          } else {
+            // 7 days INCLUDING selectedDay
+            endDayMs = anchorDay;
+            startDayMs = anchorDay - 6 * dayMsLen;
+            windowEntries = allEntries.filter((e) => e.dayMs >= startDayMs && e.dayMs <= endDayMs);
+          }
+        }
 
         const sums = windowEntries.reduce((acc, e) => {
           acc.kcal += e.kcal;
@@ -11665,12 +11689,28 @@
           return acc;
         }, { kcal: 0, protein: 0, fat: 0, carbs: 0 });
 
-        if (metaEl) {
-          metaEl.textContent = `дней в сумме: ${windowEntries.length} из 7`;
+        if (captionEl) {
+          if (Number.isFinite(startDayMs) && Number.isFinite(endDayMs)) {
+            const suffix = mode === 'total' ? ' (без текущего дня)' : ' (вкл. текущий день)';
+            captionEl.textContent = `с ${fmtDayRu_(startDayMs)} по ${fmtDayRu_(endDayMs)}${suffix} · дней: ${windowEntries.length} из 7`;
+          } else {
+            captionEl.textContent = '';
+          }
         }
-        renderDietKbjuChartToSvg_(svg, targetsCache, sums, 7);
-      }
 
+        if (mode === 'total') {
+          renderDietKbjuChartToSvg_(svg, targetsCache, sums, 7);
+        } else {
+          const count = Math.max(1, windowEntries.length);
+          const avgVals = {
+            kcal: sums.kcal / count,
+            protein: sums.protein / count,
+            fat: sums.fat / count,
+            carbs: sums.carbs / count
+          };
+          renderDietKbjuChartToSvg_(svg, targetsCache, avgVals, 1);
+        }
+      }
       const origUpdateDietActualColors_ = updateDietActualColors_;
       updateDietActualColors_ = function(targetsCache) {
         origUpdateDietActualColors_(targetsCache);
@@ -11704,6 +11744,18 @@
         });
         dietObserver.observe(dietTabSection, { attributes: true, subtree: true, attributeFilter: ['value'] });
       }
+
+      const modeSelect7d = document.getElementById('dietKbju7dModeSelect');
+      if (modeSelect7d) {
+        modeSelect7d.addEventListener('change', () => {
+          if (typeof refreshDietChartNow_ === 'function') {
+            refreshDietChartNow_();
+          } else if (typeof renderDietKbju7dChart_ === 'function') {
+            renderDietKbju7dChart_();
+          }
+        });
+      }
+
       const refreshDietChartNow_ = () => {
         if (typeof updateDietActualColors_ === 'function') updateDietActualColors_();
         if (typeof renderDietKbjuChart_ === 'function') renderDietKbjuChart_();
@@ -14588,7 +14640,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.327).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.328).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
