@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.328</title>
+  <title>LifeLog — v2.329</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.328</span>
+      <span class="top-status-version">v2.329</span>
     </div>
 
     <header class="topbar">
@@ -4121,11 +4121,13 @@
             </div>
           </div>
           <div class="sub-card" style="margin-top: 12px;">
-            <div class="diet-kbju-chart-head" style="gap: 8px; flex-wrap: wrap;">
-              <span class="diet-kbju-chart-title">Факт и цель КБЖУ за 7 дней</span>
-              <select id="dietKbju7dModeSelect" aria-label="Режим подсчёта за 7 дней" style="padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer;">
-                <option value="avg" selected>среднее за 7 дней</option>
-                <option value="total">всего за 7 дней</option>
+            <div class="diet-kbju-chart-head" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
+              <span class="diet-kbju-chart-title" style="white-space: nowrap;">КБЖУ за 7 дней</span>
+              <select id="dietKbju7dModeSelect" aria-label="Режим подсчёта за 7 дней" style="padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 0.78rem; font-weight: 600; cursor: pointer; max-width: 66%; flex: 0 1 auto;">
+                <option value="avg_incl" selected>среднее (вкл. сегодня)</option>
+                <option value="avg_excl">среднее (без сегодня)</option>
+                <option value="total_incl">всего (вкл. сегодня)</option>
+                <option value="total_excl">всего (без сегодня)</option>
               </select>
             </div>
             <div class="diet-kbju-chart-wrap">
@@ -4515,7 +4517,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.328 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.329 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5650,7 +5652,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.328';
+    const APP_VERSION = '2.329';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11599,7 +11601,10 @@
         if (!svg) return;
         const captionEl = document.getElementById('dietKbju7dRangeCaption');
         const modeSelect = document.getElementById('dietKbju7dModeSelect');
-        const mode = (modeSelect && modeSelect.value === 'total') ? 'total' : 'avg';
+        const rawMode = modeSelect ? String(modeSelect.value || 'avg_incl') : 'avg_incl';
+        const mode = ['avg_incl', 'avg_excl', 'total_incl', 'total_excl'].includes(rawMode) ? rawMode : 'avg_incl';
+        const includeToday = mode.endsWith('_incl');
+        const isTotal = mode.startsWith('total_');
 
         const rows = (() => {
           try {
@@ -11630,8 +11635,8 @@
           entriesMap.set(dayMs, { dayMs, kcal, protein, fat, carbs });
         });
 
-        // Merge live inputs for selectedDay (used for avg mode)
-        if (Number.isFinite(selectedDay)) {
+        // Merge live inputs for selectedDay (used when includeToday is true)
+        if (Number.isFinite(selectedDay) && includeToday) {
           const liveKcalEl = document.getElementById('dietKcal') || document.getElementById('dietKcalInput');
           const liveProtEl = document.getElementById('dietProtein') || document.getElementById('dietProteinInput');
           const liveFatEl = document.getElementById('dietFat') || document.getElementById('dietFatInput');
@@ -11668,17 +11673,14 @@
         let endDayMs = NaN;
 
         if (Number.isFinite(anchorDay)) {
-          if (mode === 'total') {
-            // 7 days strictly BEFORE selectedDay (excluding current day)
-            endDayMs = anchorDay - dayMsLen;
-            startDayMs = anchorDay - 7 * dayMsLen;
-            windowEntries = allEntries.filter((e) => e.dayMs >= startDayMs && e.dayMs <= endDayMs);
-          } else {
-            // 7 days INCLUDING selectedDay
+          if (includeToday) {
             endDayMs = anchorDay;
             startDayMs = anchorDay - 6 * dayMsLen;
-            windowEntries = allEntries.filter((e) => e.dayMs >= startDayMs && e.dayMs <= endDayMs);
+          } else {
+            endDayMs = anchorDay - dayMsLen;
+            startDayMs = anchorDay - 7 * dayMsLen;
           }
+          windowEntries = allEntries.filter((e) => e.dayMs >= startDayMs && e.dayMs <= endDayMs);
         }
 
         const sums = windowEntries.reduce((acc, e) => {
@@ -11691,14 +11693,14 @@
 
         if (captionEl) {
           if (Number.isFinite(startDayMs) && Number.isFinite(endDayMs)) {
-            const suffix = mode === 'total' ? ' (без текущего дня)' : ' (вкл. текущий день)';
+            const suffix = includeToday ? ' (вкл. текущий день)' : ' (без текущего дня)';
             captionEl.textContent = `с ${fmtDayRu_(startDayMs)} по ${fmtDayRu_(endDayMs)}${suffix} · дней: ${windowEntries.length} из 7`;
           } else {
             captionEl.textContent = '';
           }
         }
 
-        if (mode === 'total') {
+        if (isTotal) {
           renderDietKbjuChartToSvg_(svg, targetsCache, sums, 7);
         } else {
           const count = Math.max(1, windowEntries.length);
@@ -14640,7 +14642,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.328).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.329).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
