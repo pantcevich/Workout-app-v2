@@ -4756,15 +4756,11 @@
         </div>
       </div>
 
-      <div class="split-count-deload-row">
-        <div class="split-count-box">
-          <label>
-            Количество тренировок в сплите
-            <input id="splitSessionsCountInput" type="number" min="1" max="12" step="1" />
-          </label>
-        </div>
-
-        
+      <div class="sub-card" style="margin-bottom: 12px;">
+        <label style="margin: 0;">
+          Количество тренировок в сплите
+          <input id="splitSessionsCountInput" type="number" min="1" max="14" step="1" value="3" />
+        </label>
       </div>
 
       <div id="splitDraftSessionsList" style="margin-bottom: 12px;"></div>
@@ -4856,12 +4852,12 @@
 
       <div class="sub-card" style="margin-bottom: 0;">
         <h3 style="margin-bottom: 8px;">Разгрузка упражнения (Deload)</h3>
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; margin-bottom: 10px;">
-          <label style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; margin: 0;">
+        <div class="grid-2" style="margin-bottom: 10px; align-items: end;">
+          <label style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; margin: 0;">
             <span>Период разгрузки (тренировок)</span>
             <input id="wizDeloadPeriod" type="number" min="1" max="100" step="1" value="6" placeholder="6" />
           </label>
-          <label style="display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; margin: 0;">
+          <label style="display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; margin: 0;">
             <span>Глубина разгрузки (%)</span>
             <input id="wizDeloadDepth" type="number" min="0" max="90" step="1" value="10" placeholder="10" />
           </label>
@@ -6610,7 +6606,9 @@
       syncDurationInputsInModal();
       const count = state.splitSessions.length || 3;
       document.getElementById('splitSessionsCountInput').value = count;
-                  renderSplitDraftSessions(count, state.splitSessions);
+      ((document.getElementById('splitDeloadPeriodInput') || { value: '6' })?.value ?? '6') = state.deloadPeriod || '';
+      ((document.getElementById('splitDeloadDepthInput') || { value: '10' })?.value ?? '10') = state.deloadDepth || '';
+      renderSplitDraftSessions(count, state.splitSessions);
       openModal('newStrategyModal');
       logMsg('Открыто окно «Настроить сплит».');
     }
@@ -6671,7 +6669,11 @@
       state.splitDurationMonths = (!isNaN(parsedMonthsNum) && parsedMonthsNum > 0) ? String(parsedMonthsNum) : '';
       state.splitEndDate = endDateRaw || '';
 
-      
+      const deloadPeriodRaw = ((document.getElementById('splitDeloadPeriodInput') || { value: '6' })?.value ?? '6').trim();
+      const deloadDepthRaw = ((document.getElementById('splitDeloadDepthInput') || { value: '10' })?.value ?? '10').trim();
+      state.deloadPeriod = deloadPeriodRaw !== '' ? String(Math.max(1, parseInt(deloadPeriodRaw, 10) || 1)) : '';
+      state.deloadDepth = deloadDepthRaw !== '' ? String(Math.max(0, Math.min(100, Number(deloadDepthRaw) || 0))) : '';
+
       const count = Math.max(1, Math.min(12, parseInt(document.getElementById('splitSessionsCountInput').value, 10) || 3));
       const nextSessions = collectDraftSessionsFromDom().slice(0, count);
       while (nextSessions.length < count) {
@@ -6771,10 +6773,10 @@
       document.getElementById('wizTargetRir').value = item.targetRir ?? '';
       const pEl = document.getElementById('wizDeloadPeriod');
       const dEl = document.getElementById('wizDeloadDepth');
-      const pVal = (item.deloadPeriod !== undefined && item.deloadPeriod !== '' && Number.isFinite(Number(item.deloadPeriod))) ? Number(item.deloadPeriod) : 6;
-      const dVal = (item.deloadDepth !== undefined && item.deloadDepth !== '' && Number.isFinite(Number(item.deloadDepth))) ? Number(item.deloadDepth) : 10;
-      if (pEl) pEl.value = pVal;
-      if (dEl) dEl.value = dVal;
+      const pNum = Number(item.deloadPeriod);
+      const dNum = Number(item.deloadDepth);
+      if (pEl) pEl.value = (item.deloadPeriod !== undefined && item.deloadPeriod !== '' && Number.isFinite(pNum) && pNum > 0) ? pNum : 6;
+      if (dEl) dEl.value = (item.deloadDepth !== undefined && item.deloadDepth !== '' && Number.isFinite(dNum) && dNum >= 0) ? dNum : 10;
 
       openModal('exerciseWizardModal');
       setTimeout(() => document.getElementById('wizExerciseName').focus(), 20);
