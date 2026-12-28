@@ -11518,8 +11518,10 @@
         // Subtle baseline only (no extra tick numbers on axes)
         parts.push('<line x1="' + padL + '" y1="' + baseY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + baseY.toFixed(1) + '" stroke="rgba(148,163,184,0.22)" stroke-width="1" />');
 
-        // Collect target labels to avoid vertical text collisions on the right axis
+        // Collect target labels and overlay lines/caps so dashed lines are drawn ABOVE all bars
         const rightLabels = [];
+        const overlayLines = [];
+        const overlayTexts = [];
 
         items.forEach((it, idx) => {
           const cx = padL + slotW * (idx + 0.5);
@@ -11538,33 +11540,38 @@
             const barLeft = cx - barW / 2 - 4;
             const barRight = cx + barW / 2 + 4;
             if (it.axis === 'left') {
-              // Dashed line from left axis to bar
-              parts.push('<line x1="' + padL + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="1.9" stroke-dasharray="5 3" stroke-opacity="0.96" />');
+              // Dashed line from left axis to bar (above bars)
+              overlayLines.push('<line x1="' + padL + '" y1="' + targetY.toFixed(1) + '" x2="' + barLeft.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="1.8" stroke-dasharray="4 3" stroke-opacity="0.95" />');
               // Solid cap over bar
-              parts.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
+              overlayLines.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
               // Target label on left axis
               const tText = String(Math.round(it.target));
-              parts.push('<text x="' + (padL - 6) + '" y="' + (targetY + 4).toFixed(1) + '" text-anchor="end" fill="' + it.lineColor + '" font-size="13" font-weight="700" font-family="inherit">' + tText + '</text>');
+              overlayTexts.push('<text x="' + (padL - 6) + '" y="' + (targetY + 4).toFixed(1) + '" text-anchor="end" fill="' + it.lineColor + '" font-size="13" font-weight="700" font-family="inherit">' + tText + '</text>');
             } else {
+              // Dashed line from bar to right axis (drawn above subsequent bars with crisp contrast)
+              overlayLines.push('<line x1="' + barRight.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="rgba(15,23,42,0.72)" stroke-width="3.2" stroke-dasharray="4 3" />');
+              overlayLines.push('<line x1="' + barRight.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="1.8" stroke-dasharray="4 3" stroke-opacity="0.95" />');
               // Solid cap over bar
-              parts.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
-              // Dashed line from bar to right axis
-              
+              overlayLines.push('<line x1="' + barLeft.toFixed(1) + '" y1="' + targetY.toFixed(1) + '" x2="' + barRight.toFixed(1) + '" y2="' + targetY.toFixed(1) + '" stroke="' + it.lineColor + '" stroke-width="2.4" stroke-linecap="round" />');
               rightLabels.push({ y: targetY, color: it.lineColor, text: String(Math.round(it.target)) });
             }
           }
 
-          parts.push('<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" fill="#f8fafc" stroke="rgba(15,23,42,0.95)" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-size="13.5" font-weight="700" font-family="inherit">' + valLabel + '</text>');
+          overlayTexts.push('<text x="' + cx.toFixed(1) + '" y="' + labelY.toFixed(1) + '" text-anchor="middle" fill="#f8fafc" stroke="rgba(15,23,42,0.95)" stroke-width="4" paint-order="stroke" stroke-linejoin="round" font-size="13.5" font-weight="700" font-family="inherit">' + valLabel + '</text>');
 
-          parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 19).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="13.5" font-weight="600" font-family="inherit">' + it.label + '</text>');
+          overlayTexts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 19).toFixed(1) + '" text-anchor="middle" fill="#e2e8f0" font-size="13.5" font-weight="600" font-family="inherit">' + it.label + '</text>');
 
           if (it.hasTarget) {
             const pct = Math.round(((it.actual - it.target) / it.target) * 100);
             const pctStr = (pct >= 0 ? '+' : '') + pct + '%';
             const pctColor = Math.abs(pct) <= 10 ? '#34d399' : (pct > 0 ? '#fbbf24' : '#93c5fd');
-            parts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 36).toFixed(1) + '" text-anchor="middle" fill="' + pctColor + '" font-size="12" font-weight="600" font-family="inherit">' + pctStr + '</text>');
+            overlayTexts.push('<text x="' + cx.toFixed(1) + '" y="' + (baseY + 36).toFixed(1) + '" text-anchor="middle" fill="' + pctColor + '" font-size="12" font-weight="600" font-family="inherit">' + pctStr + '</text>');
           }
         });
+
+        // Draw overlay lines and labels on top of all bars
+        overlayLines.forEach((l) => parts.push(l));
+        overlayTexts.forEach((tx) => parts.push(tx));
 
         // De-overlap right-axis target labels
         rightLabels.sort((a, b) => a.y - b.y);
