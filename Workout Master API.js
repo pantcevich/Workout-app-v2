@@ -1,4 +1,4 @@
-const APP_VERSION = '2.339';
+const APP_VERSION = '2.340';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -30,12 +30,17 @@ function doPost(e) {
 }
 
 function handleRequest(e, method) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  const params = parseRequestParams(e, method);
+  const action = String(params.action || '').trim();
+  const READ_ONLY_ACTIONS = new Set([
+    'getProfile', 'getWorkout', 'getTodayWorkout', 'getAnalytics',
+    'getMeasurements', 'getDiet', 'getRecipes', 'getStrategy', 'getMeta'
+  ]);
+  const isReadOnly = READ_ONLY_ACTIONS.has(action);
+  const lock = isReadOnly ? null : LockService.getScriptLock();
+  if (lock) lock.waitLock(15000);
 
   try {
-    const params = parseRequestParams(e, method);
-    const action = String(params.action || '').trim();
 
     if (!action) {
       return jsonResponse({ ok: false, version: APP_VERSION, error: 'Не указан параметр action' });
@@ -65,7 +70,9 @@ function handleRequest(e, method) {
     }
 
     const auth = authenticateUser(params, true);
-    updateLastSeen(auth.rowIndex);
+    if (!isReadOnly) {
+      updateLastSeen(auth.rowIndex);
+    }
 
     if (!auth.spreadsheetId) {
       return jsonResponse({ ok: false, version: APP_VERSION, error: 'У пользователя не привязана таблица' });
@@ -109,6 +116,10 @@ function handleRequest(e, method) {
       }
       case 'getDiet': {
         const data = handleGetDiet(userSpreadsheet, params, auth);
+        const knownRev = String(params.knownRevision || '').trim();
+        if (knownRev && data && data.revision && String(data.revision) === knownRev) {
+          return jsonResponse({ ok: true, version: APP_VERSION, notModified: true, revision: data.revision });
+        }
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'getRecipes': {
@@ -141,7 +152,9 @@ function handleRequest(e, method) {
       error: err && err.message ? err.message : String(err)
     });
   } finally {
-    lock.releaseLock();
+    if (lock) {
+      try { lock.releaseLock(); } catch (_) {}
+    }
   }
 }
 
