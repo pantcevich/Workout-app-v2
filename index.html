@@ -13173,6 +13173,14 @@
         try { localStorage.setItem(DIET_LAST_DATE_KEY, s); } catch (_) {}
       };
       const loadLastDietDate_ = () => {
+        try {
+          const ss = sessionStorage.getItem(DIET_LAST_DATE_KEY);
+          if (ss && /^\d{2}\.\d{2}\.\d{4}$/.test(ss.trim())) return ss.trim();
+        } catch (_) {}
+        try {
+          const ls = localStorage.getItem(DIET_LAST_DATE_KEY);
+          if (ls && /^\d{2}\.\d{2}\.\d{4}$/.test(ls.trim())) return ls.trim();
+        } catch (_) {}
         return '';
       };
       let _lastDietDiagSig_ = '';
@@ -13207,7 +13215,6 @@
         let rawDate = String(dateInput && dateInput.value ? dateInput.value : '').trim();
         if (rawDate) {
           _dietDateSrc_ = 'input';
-
         } else if (nativePicker && nativePicker.value && typeof fromIsoDate === 'function') {
           rawDate = fromIsoDate(nativePicker.value) || '';
           if (rawDate && dateInput) {
@@ -13222,6 +13229,7 @@
           const yyyy = String(now.getFullYear());
           rawDate = `${dd}.${mm}.${yyyy}`;
           if (dateInput) dateInput.value = rawDate;
+          if (nativePicker) nativePicker.value = `${yyyy}-${mm}-${dd}`;
           _dietDateSrc_ = 'today';
         }
         if (/^\d{2}\.\d{2}\.\d{4}$/.test(rawDate)) {
@@ -19007,7 +19015,7 @@ const calculateDietKbjuForDate = async () => {
           const inp = document.getElementById(pair.textId);
           const picker = document.getElementById(pair.pickerId);
           if (!inp) continue;
-          if (inp.getAttribute(USER_PICKED_ATTR) === '1') continue;
+          if (inp.getAttribute(USER_PICKED_ATTR) === '1' || /^\d{2}\.\d{2}\.\d{4}$/.test(String(inp.value || '').trim())) continue;
           if (!inp.value) {
             if (inp.value !== todayRu) {
               inp.value = todayRu;
