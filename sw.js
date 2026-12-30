@@ -10,18 +10,15 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.all(
-        ASSETS_TO_CACHE.map(async (url) => {
-          try {
-            const resp = await fetch(new Request(url, { cache: 'no-store' }));
-            if (resp && resp.ok) {
-              await cache.put(url, resp);
-            }
-          } catch (_) {}
-        })
-      );
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS_TO_CACHE.map((url) =>
+          fetch(new Request(url, { cache: 'no-store' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
 });
 

@@ -12029,11 +12029,13 @@
 
       let expandedDietHistoryKeys = new Set();
 
-      const escapeHtmlDiet_ = (s) => String(s || '')
+      var escapeHtmlDiet_ = window.escapeHtmlDiet_ || ((s) => String(s || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;'));
+      window.escapeHtmlDiet_ = escapeHtmlDiet_;
 
       const DIET_HISTORY_SETTINGS_KEY = 'workout_pwa_diet_history_settings_v1';
       let dietHistorySettings_ = (() => {
@@ -13183,12 +13185,6 @@
         } catch (_) {}
         return '';
       };
-      const escapeHtmlDiet_ = (v) => String(v === null || v === undefined ? '' : v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
       let _lastDietDiagSig_ = '';
       const logDietLockDiag_ = (phase, extra = '') => {
         try {
