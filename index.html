@@ -13215,6 +13215,19 @@
         let rawDate = String(dateInput && dateInput.value ? dateInput.value : '').trim();
         if (rawDate) {
           _dietDateSrc_ = 'input';
+          try {
+            const isUserPicked = dateInput && dateInput.getAttribute('data-user-picked-date') === '1';
+            const persisted = loadLastDietDate_();
+            if (!isUserPicked && persisted && persisted !== rawDate && typeof findDietRowByDate === 'function') {
+              const pRow = findDietRowByDate(persisted);
+              const curRow = findDietRowByDate(rawDate);
+              if (pRow && !curRow) {
+                rawDate = persisted;
+                if (dateInput) dateInput.value = persisted;
+                _dietDateSrc_ = 'saved-override';
+              }
+            }
+          } catch (_) {}
         } else if (nativePicker && nativePicker.value && typeof fromIsoDate === 'function') {
           rawDate = fromIsoDate(nativePicker.value) || '';
           if (rawDate && dateInput) {
