@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.361</title>
+  <title>LifeLog — v2.362</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -3815,7 +3815,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.361</span>
+      <span class="top-status-version">v2.362</span>
     </div>
 
     <header class="topbar">
@@ -4519,7 +4519,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.361 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.362 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5649,7 +5649,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.361';
+    const APP_VERSION = '2.362';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -11956,7 +11956,7 @@
         refreshDietChartNow_();
         setTimeout(refreshDietChartNow_, 250);
       });
-      /* v2.361: removed 1000ms setInterval chart polling; charts refresh on events only */
+      /* v2.362: removed 1000ms setInterval chart polling; charts refresh on events only */
 
       if (btnOpenDietSettings) {
         btnOpenDietSettings.addEventListener('click', () => {
@@ -13164,7 +13164,26 @@
         } catch (_) {}
       };
 
-            let _lastDietDiagSig_ = '';
+            const DIET_LAST_DATE_KEY = 'workout_pwa_diet_last_date_v2_362';
+      let _dietDateSrc_ = 'init';
+      const saveLastDietDate_ = (ruDate) => {
+        const s = String(ruDate || '').trim();
+        if (!/^\d{2}\.\d{2}\.\d{4}$/.test(s)) return;
+        try { sessionStorage.setItem(DIET_LAST_DATE_KEY, s); } catch (_) {}
+        try { localStorage.setItem(DIET_LAST_DATE_KEY, s); } catch (_) {}
+      };
+      const loadLastDietDate_ = () => {
+        try {
+          const ss = sessionStorage.getItem(DIET_LAST_DATE_KEY);
+          if (ss && /^\d{2}\.\d{2}\.\d{4}$/.test(ss.trim())) return ss.trim();
+        } catch (_) {}
+        try {
+          const ls = localStorage.getItem(DIET_LAST_DATE_KEY);
+          if (ls && /^\d{2}\.\d{2}\.\d{4}$/.test(ls.trim())) return ls.trim();
+        } catch (_) {}
+        return '';
+      };
+      let _lastDietDiagSig_ = '';
       const logDietLockDiag_ = (phase, extra = '') => {
         try {
           if (typeof logMsg !== 'function') return;
@@ -13183,7 +13202,7 @@
             const b = document.getElementById('dietDateStatusBanner');
             return b ? b.classList.contains('hidden') : true;
           })();
-          const sig = `${phase}|${rawDate}|${key}|row=${Boolean(row)}|saved=${savedFlag}|edit=${editingKey}|rows=${rowsLen}|loaded=${loadedOnce}|ro=${ro}|len=${taLen}|banH=${bannerHidden}|${extra}`;
+          const sig = `${phase}|src=${_dietDateSrc_}|${rawDate}|${key}|row=${Boolean(row)}|saved=${savedFlag}|edit=${editingKey}|rows=${rowsLen}|loaded=${loadedOnce}|ro=${ro}|len=${taLen}|banH=${bannerHidden}|${extra}`;
           if (sig === _lastDietDiagSig_) return;
           _lastDietDiagSig_ = sig;
           logMsg(`[DIAG-DIET] ${sig}`);
@@ -13194,9 +13213,27 @@
         dietSyncingDate_ = true;
         try {
         let rawDate = String(dateInput && dateInput.value ? dateInput.value : '').trim();
-        if (!rawDate && nativePicker && nativePicker.value && typeof fromIsoDate === 'function') {
+        if (rawDate) {
+          _dietDateSrc_ = 'input';
+        } else if (nativePicker && nativePicker.value && typeof fromIsoDate === 'function') {
           rawDate = fromIsoDate(nativePicker.value) || '';
-          if (rawDate && dateInput) dateInput.value = rawDate;
+          if (rawDate && dateInput) {
+            dateInput.value = rawDate;
+            _dietDateSrc_ = 'picker';
+          }
+        }
+        if (!rawDate) {
+          const persisted = loadLastDietDate_();
+          if (persisted) {
+            rawDate = persisted;
+            if (dateInput) dateInput.value = persisted;
+            _dietDateSrc_ = 'saved';
+          } else {
+            _dietDateSrc_ = 'today';
+          }
+        }
+        if (/^\d{2}\.\d{2}\.\d{4}$/.test(rawDate)) {
+          saveLastDietDate_(rawDate);
         }
         const key = normalizeDietKey(rawDate);
         if (!key) {
@@ -13832,7 +13869,7 @@ const calculateDietKbjuForDate = async () => {
         if (typeof forceDietTextareaRepaint_ === 'function') {
           forceDietTextareaRepaint_();
         }
-        /* v2.361: Local-First date switch — read from in-memory/cache immediately without hitting the network */
+        /* v2.362: Local-First date switch — read from in-memory/cache immediately without hitting the network */
         if (typeof window.__forceDietDomSync_ === 'function') window.__forceDietDomSync_();
         if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
         if (typeof syncDietHighlight_ === 'function') syncDietHighlight_();
@@ -15090,7 +15127,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.361).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.362).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -19044,6 +19081,8 @@ const calculateDietKbjuForDate = async () => {
         const activeRu = String(inp.value || '').trim();
         if (!/^\d{2}\.\d{2}\.\d{4}$/.test(activeRu)) return;
         window.__activeDietDateKey_ = activeRu;
+        _dietDateSrc_ = (sourceEl && sourceEl.id === 'dietDatePicker') ? 'picker' : 'input';
+        saveLastDietDate_(activeRu);
 
         if (typeof window.__dietSyncDateFromCache_ === 'function') {
           window.__dietSyncDateFromCache_();
