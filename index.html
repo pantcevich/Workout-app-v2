@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.371</title>
+  <title>LifeLog — v2.372</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -1600,6 +1600,23 @@
       border: 1px solid rgba(148, 163, 184, 0.16);
       background: rgba(15, 23, 42, 0.65);
     }
+    .meas-day-metrics-grid.is-single-col .meas-day-metric-item {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 12px;
+    }
+    .meas-day-metrics-grid.is-single-col .meas-day-metric-label,
+    .meas-day-metrics-grid.is-single-col .meas-day-metric-val {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meas-day-metrics-grid.is-single-col .meas-day-metric-val {
+      flex: 0 0 auto;
+      text-align: right;
+    }
     .meas-day-metric-label {
       font-size: 0.74rem;
       color: var(--muted);
@@ -2919,6 +2936,29 @@
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+    
+    @keyframes btnActionSpinner {
+      to { transform: rotate(360deg); }
+    }
+    button.is-refreshing:not(.refresh-icon-btn) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0.85;
+      cursor: wait;
+    }
+    button.is-refreshing:not(.refresh-icon-btn)::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      animation: btnActionSpinner 0.75s linear infinite;
+      flex: 0 0 auto;
+    }
+
     .refresh-icon-btn.is-refreshing .refresh-icon,
     .refresh-icon.is-spinning {
       animation: chromeReloadSpin 0.75s linear infinite;
@@ -3815,7 +3855,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.371</span>
+      <span class="top-status-version">v2.372</span>
     </div>
 
     <header class="topbar">
@@ -4519,7 +4559,7 @@
       <aside>
         <section class="card">
           <h3>Журнал событий</h3>
-          <div id="logBox" class="log-box">Приложение v2.371 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.372 готово к работе.</div>
         </section>
       </aside>
     </div>
@@ -5649,7 +5689,7 @@
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.371';
+    const APP_VERSION = '2.372';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5772,7 +5812,7 @@
       }
       const bar = document.getElementById('topStatusBar');
       if (bar) bar.classList.remove('is-loading');
-      ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet'].forEach(id => {
+      ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet', 'btnSaveMeasurement'].forEach(id => {
         setRefreshButtonBusy(id, false);
       });
       if (reason && typeof logMsg === 'function') {
@@ -5801,8 +5841,21 @@
     function setRefreshButtonBusy(btnOrId, busy) {
       const el = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
       if (!el) return;
-      el.classList.toggle('is-refreshing', Boolean(busy));
-      el.setAttribute('aria-busy', busy ? 'true' : 'false');
+      const isBusy = Boolean(busy);
+      el.classList.toggle('is-refreshing', isBusy);
+      el.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+      if (!el.classList.contains('refresh-icon-btn')) {
+        if (isBusy) {
+          if (!el.hasAttribute('data-prev-disabled')) {
+            el.setAttribute('data-prev-disabled', el.disabled ? '1' : '0');
+          }
+          el.disabled = true;
+        } else if (el.hasAttribute('data-prev-disabled')) {
+          const wasDisabled = el.getAttribute('data-prev-disabled') === '1';
+          el.disabled = wasDisabled;
+          el.removeAttribute('data-prev-disabled');
+        }
+      }
     }
 
     function updateStatusTicker() {
@@ -5838,7 +5891,7 @@
           clearTimeout(syncWatchdogTimer_);
           syncWatchdogTimer_ = null;
         }
-        ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet'].forEach(id => {
+        ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet', 'btnSaveMeasurement'].forEach(id => {
           setRefreshButtonBusy(id, false);
         });
       } else {
@@ -7100,7 +7153,7 @@
           }
           const bar = document.getElementById('topStatusBar');
           if (bar) bar.classList.remove('is-loading');
-          ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet'].forEach(id => {
+          ['btnReloadWorkout', 'btnLoadAnalytics', 'btnReloadJournal', 'btnLoadProfile', 'btnReloadMeasurements', 'btnReloadDiet', 'btnSaveMeasurement'].forEach(id => {
             setRefreshButtonBusy(id, false);
           });
         } else {
@@ -11993,7 +12046,7 @@
         refreshDietChartNow_();
         setTimeout(refreshDietChartNow_, 250);
       });
-      /* v2.371: removed 1000ms setInterval chart polling; charts refresh on events only */
+      /* v2.372: removed 1000ms setInterval chart polling; charts refresh on events only */
 
       if (btnOpenDietSettings) {
         btnOpenDietSettings.addEventListener('click', () => {
@@ -13926,7 +13979,7 @@ const calculateDietKbjuForDate = async () => {
         if (typeof forceDietTextareaRepaint_ === 'function') {
           forceDietTextareaRepaint_();
         }
-        /* v2.371: Local-First date switch — read from in-memory/cache immediately without hitting the network */
+        /* v2.372: Local-First date switch — read from in-memory/cache immediately without hitting the network */
         if (typeof window.__forceDietDomSync_ === 'function') window.__forceDietDomSync_();
         if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
         if (typeof syncDietHighlight_ === 'function') syncDietHighlight_();
@@ -15186,7 +15239,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.371).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.372).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -16181,6 +16234,19 @@ const calculateDietKbjuForDate = async () => {
         }).join('');
 
         bodyEl.innerHTML = `<div class="meas-day-metrics-grid">${metricsHtml}</div>`;
+        const gridEl = bodyEl.querySelector('.meas-day-metrics-grid');
+        if (gridEl) {
+          const syncSingleCol_ = () => {
+            const cols = getComputedStyle(gridEl).gridTemplateColumns || '';
+            const colCount = cols.trim() ? cols.trim().split(/\s+/).length : 1;
+            gridEl.classList.toggle('is-single-col', colCount <= 1);
+          };
+          requestAnimationFrame(syncSingleCol_);
+          if (typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(syncSingleCol_);
+            ro.observe(gridEl);
+          }
+        }
 
         toggleBtn.addEventListener('click', () => {
           const nowExpanded = !expandedMeasurementDayKeys.has(dayKey);
@@ -16761,6 +16827,7 @@ const calculateDietKbjuForDate = async () => {
         }
       }
 
+      setRefreshButtonBusy('btnSaveMeasurement', true);
       try {
         await callApi('saveMeasurement', { row: payloadRow });
         measurementEditUnlockedDateKey = '';
@@ -16783,6 +16850,8 @@ const calculateDietKbjuForDate = async () => {
         }
       } catch (err) {
         logMsg('Ошибка сохранения замера: ' + err.message);
+      } finally {
+        setRefreshButtonBusy('btnSaveMeasurement', false);
       }
     }
 
