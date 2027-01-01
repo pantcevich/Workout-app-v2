@@ -1720,3 +1720,58 @@
         }
       }, true);
     })();
+
+    (function initCopyLogButton() {
+      const btn = document.getElementById('btnCopyLog');
+      const box = document.getElementById('logBox');
+      if (!btn || !box) return;
+      let resetTimer = null;
+
+      async function copyTextFallback(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      btn.addEventListener('click', async () => {
+        const text = String(box.textContent || '');
+        if (!text.trim()) return;
+        let copied = false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_) {
+          copied = false;
+        }
+        if (!copied) {
+          copied = await copyTextFallback(text);
+        }
+        if (resetTimer) clearTimeout(resetTimer);
+        if (copied) {
+          btn.textContent = 'скопировано';
+          logMsg('Журнал событий скопирован в буфер обмена.');
+        } else {
+          btn.textContent = 'ошибка';
+          logMsg('Не удалось скопировать журнал событий.');
+        }
+        resetTimer = setTimeout(() => {
+          btn.textContent = 'скопировать';
+        }, 1600);
+      });
+    })();
