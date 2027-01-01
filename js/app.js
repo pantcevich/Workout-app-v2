@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.392';
+    const APP_VERSION = '2.393';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2554,7 +2554,7 @@ function getUserDataFieldValue(id) {
         } catch (_) {}
         setSyncStatus('Сохранено и пересчитано', 'ok');
         logMsg(`Тренировка сохранена. Обновлено строк: ${res.updatedRows}, столбцов факта: ${res.factColumnsCount}.`);
-        await loadAnalytics();
+        await loadAnalytics({ source: 'after_save_workout' });
         if (wasSwitchedDate && savedDateIso) {
           setFactDateInputFromIso(savedDateIso);
           applyCompletedDateLockState();
@@ -2574,6 +2574,7 @@ function getUserDataFieldValue(id) {
 
     async function loadAnalytics(opts = {}) {
       const force = Boolean(opts && opts.force);
+      const source = (opts && opts.source) ? String(opts.source) : 'unspecified';
       if (!isLoggedIn()) {
         logMsg('Вход не выполнен — загрузка аналитики пропущена.');
         return;
@@ -2607,7 +2608,7 @@ function getUserDataFieldValue(id) {
         localStorage.setItem(STORAGE_KEYS.analytics, JSON.stringify(res));
         renderAnalytics(res);
         applyCompletedDateLockState();
-        logMsg('Аналитика обновлена.');
+        logMsg(`Аналитика обновлена (${source}).`);
       } catch (err) {
         if (reqGen !== state.authGeneration || !isLoggedIn()) return;
         const cached = localStorage.getItem(STORAGE_KEYS.analytics);
@@ -3729,10 +3730,10 @@ function getUserDataFieldValue(id) {
 
       if (activeWorkoutSubtab === 'journal') {
         if (currentAnalyticsPayload) renderWorkoutJournal(currentAnalyticsPayload);
-        if (isLoggedIn()) loadAnalytics();
+        if (isLoggedIn()) loadAnalytics({ source: 'workout_subtab_journal' });
       } else if (activeWorkoutSubtab === 'dynamics') {
         if (currentAnalyticsPayload) renderAnalyticsExerciseCharts(currentAnalyticsPayload);
-        if (isLoggedIn()) loadAnalytics();
+        if (isLoggedIn()) loadAnalytics({ source: 'workout_subtab_dynamics' });
         requestAnimationFrame(() => redrawAnalyticsCharts());
       }
     }
@@ -4909,7 +4910,7 @@ function getUserDataFieldValue(id) {
         logMsg(`Вход выполнен: ${state.username}`);
         await loadNextWorkout();
         await loadProfile();
-        await loadAnalytics();
+        await loadAnalytics({ source: 'login' });
       } catch (err) {
         const msg = err && err.message ? err.message : 'Ошибка входа';
         setAuthModalError(msg);
@@ -8693,7 +8694,7 @@ const calculateDietKbjuForDate = async () => {
       } catch (_) {}
       await Promise.allSettled([
         loadNextWorkout(),
-        loadAnalytics()
+        loadAnalytics({ source: 'strategy_saved' })
       ]);
     });
     let pendingHoldActionKey = null;
@@ -8852,8 +8853,8 @@ const calculateDietKbjuForDate = async () => {
     if (btnMSubHist) btnMSubHist.addEventListener('click', () => setMeasSubtab('history'));
     if (btnMSubCharts) btnMSubCharts.addEventListener('click', () => setMeasSubtab('charts'));
 
-    document.getElementById('btnLoadAnalytics')?.addEventListener('click', () => loadAnalytics({ force: true }));
-    document.getElementById('btnReloadJournal')?.addEventListener('click', () => loadAnalytics({ force: true }));
+    document.getElementById('btnLoadAnalytics')?.addEventListener('click', () => loadAnalytics({ force: true, source: 'btn_load_analytics' }));
+    document.getElementById('btnReloadJournal')?.addEventListener('click', () => loadAnalytics({ force: true, source: 'btn_reload_journal' }));
     document.getElementById('journalWorkoutFilter').addEventListener('change', () => {
       renderWorkoutJournal(currentAnalyticsPayload || {});
     });
@@ -9759,7 +9760,7 @@ const calculateDietKbjuForDate = async () => {
           }
         }).catch(() => {});
         loadProfile();
-        loadAnalytics();
+        loadAnalytics({ source: 'startup' });
         if (typeof loadMeasurements === 'function') {
           loadMeasurements().catch(() => {});
         }
@@ -9791,7 +9792,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.392).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.393).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
