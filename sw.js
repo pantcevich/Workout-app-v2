@@ -1,7 +1,11 @@
-const CACHE_NAME = 'workout-pwa-cache-v2.389';
+const CACHE_NAME = 'workout-pwa-cache-v2.390';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './js/patches.js',
+  './js/app.js',
+  './js/boot.js',
+  './styles.css',
   './manifest.json',
   './sw.js',
   './assets/measurement-guide-m.webp',
