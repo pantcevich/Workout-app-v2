@@ -12801,23 +12801,6 @@
         });
       }
 
-      if (!window.__dietHistorySettingsBound_) {
-        window.__dietHistorySettingsBound_ = true;
-        const btnOpenDietHistSettings = document.getElementById('btnOpenDietHistorySettingsModal');
-        const btnDietHistSortDesc = document.getElementById('btnDietHistSortDesc');
-        const btnDietHistSortAsc = document.getElementById('btnDietHistSortAsc');
-        const dietHistDateFromEl = document.getElementById('dietHistDateFrom');
-        const dietHistDateToEl = document.getElementById('dietHistDateTo');
-        const btnDietHistShowAll = document.getElementById('btnDietHistShowAll');
-        const btnSaveDietHistSettings = document.getElementById('btnSaveDietHistorySettings');
-        let draftDietHistSort_ = dietHistorySettings_.sort;
-
-        const syncDietHistSortButtons_ = (sortMode) => {
-          draftDietHistSort_ = sortMode === 'asc' ? 'asc' : 'desc';
-          if (btnDietHistSortDesc) {
-            btnDietHistSortDesc.className = draftDietHistSort_ === 'desc' ? 'small primary' : 'small secondary';
-      }
-
       if (btnReloadDiet) {
         btnReloadDiet.addEventListener('click', async () => {
           if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', true);
@@ -12837,57 +12820,7 @@
             if (typeof window.forceDietTextareaRepaint_ === 'function') window.forceDietTextareaRepaint_();
             if (typeof window.syncRecipesFromSheet_ === 'function') {
               await window.syncRecipesFromSheet_({ silent: true });
-        }
-        if (btnDietHistSortAsc) {
-          btnDietHistSortAsc.className = draftDietHistSort_ === 'asc' ? 'small primary' : 'small secondary';
-        }
-      };
 
-      const openDietHistorySettingsModal_ = () => {
-        syncDietHistSortButtons_(dietHistorySettings_.sort);
-        if (dietHistDateFromEl) dietHistDateFromEl.value = dietHistorySettings_.dateFrom || '';
-        if (dietHistDateToEl) dietHistDateToEl.value = dietHistorySettings_.dateTo || '';
-        const m = document.getElementById('dietHistorySettingsModal');
-        if (typeof openModal === 'function') {
-          openModal('dietHistorySettingsModal');
-        } else if (m) {
-          m.classList.remove('hidden');
-        }
-      };
-      if (btnOpenDietHistSettings) {
-        btnOpenDietHistSettings.addEventListener('click', openDietHistorySettingsModal_);
-      }
-      document.addEventListener('click', (ev) => {
-        const t = ev.target && ev.target.closest ? ev.target.closest('#btnOpenDietHistorySettingsModal') : null;
-        if (t) {
-          ev.preventDefault();
-          openDietHistorySettingsModal_();
-        }
-      });
-      if (btnDietHistSortDesc) btnDietHistSortDesc.addEventListener('click', () => syncDietHistSortButtons_('desc'));
-      if (btnDietHistSortAsc) btnDietHistSortAsc.addEventListener('click', () => syncDietHistSortButtons_('asc'));
-      if (btnDietHistShowAll) {
-        btnDietHistShowAll.addEventListener('click', () => {
-          syncDietHistSortButtons_('desc');
-          if (dietHistDateFromEl) dietHistDateFromEl.value = '';
-          if (dietHistDateToEl) dietHistDateToEl.value = '';
-          saveDietHistorySettings_({ sort: 'desc', dateFrom: '', dateTo: '' });
-          renderDietHistoryView_();
-          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
-        });
-      }
-      if (btnSaveDietHistSettings) {
-        btnSaveDietHistSettings.addEventListener('click', () => {
-          saveDietHistorySettings_({
-            sort: draftDietHistSort_,
-            dateFrom: dietHistDateFromEl ? dietHistDateFromEl.value : '',
-            dateTo: dietHistDateToEl ? dietHistDateToEl.value : ''
-          });
-          renderDietHistoryView_();
-          if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
-        });
-      }
-            }
             if (activeDietSubtab === 'history') renderDietHistoryView_();
             if (activeDietSubtab === 'charts') renderDietChartsView_(activeDietChartMetric);
             if (typeof refreshDietChartNow_ === 'function') refreshDietChartNow_();
@@ -12895,6 +12828,74 @@
             if (typeof setRefreshButtonBusy === 'function') setRefreshButtonBusy('btnReloadDiet', false);
           }
         });
+      }
+
+      if (!window.__dietHistSettingsBound__) {
+        window.__dietHistSettingsBound__ = true;
+  const btnOpenDietHistSettings = document.getElementById('btnOpenDietHistorySettingsModal');
+  const btnDietHistSortDesc = document.getElementById('btnDietHistSortDesc');
+  const btnDietHistSortAsc = document.getElementById('btnDietHistSortAsc');
+  const dietHistDateFromEl = document.getElementById('dietHistDateFrom');
+  const dietHistDateToEl = document.getElementById('dietHistDateTo');
+  const btnDietHistShowAll = document.getElementById('btnDietHistShowAll');
+  const btnSaveDietHistSettings = document.getElementById('btnSaveDietHistorySettings');
+  let draftDietHistSort_ = dietHistorySettings_.sort;
+
+  const syncDietHistSortButtons_ = (sortMode) => {
+    draftDietHistSort_ = sortMode === 'asc' ? 'asc' : 'desc';
+    if (btnDietHistSortDesc) {
+      btnDietHistSortDesc.className = draftDietHistSort_ === 'desc' ? 'small primary' : 'small secondary';
+    }
+    if (btnDietHistSortAsc) {
+      btnDietHistSortAsc.className = draftDietHistSort_ === 'asc' ? 'small primary' : 'small secondary';
+    }
+  };
+
+  const openDietHistorySettingsModal_ = () => {
+    syncDietHistSortButtons_(dietHistorySettings_.sort);
+    if (dietHistDateFromEl) dietHistDateFromEl.value = dietHistorySettings_.dateFrom || '';
+    if (dietHistDateToEl) dietHistDateToEl.value = dietHistorySettings_.dateTo || '';
+    const m = document.getElementById('dietHistorySettingsModal');
+    if (typeof openModal === 'function') {
+      openModal('dietHistorySettingsModal');
+    } else if (m) {
+      m.classList.remove('hidden');
+    }
+  };
+  if (btnOpenDietHistSettings) {
+    btnOpenDietHistSettings.addEventListener('click', openDietHistorySettingsModal_);
+  }
+  document.addEventListener('click', (ev) => {
+    const t = ev.target && ev.target.closest ? ev.target.closest('#btnOpenDietHistorySettingsModal') : null;
+    if (t) {
+      ev.preventDefault();
+      openDietHistorySettingsModal_();
+    }
+  });
+  if (btnDietHistSortDesc) btnDietHistSortDesc.addEventListener('click', () => syncDietHistSortButtons_('desc'));
+  if (btnDietHistSortAsc) btnDietHistSortAsc.addEventListener('click', () => syncDietHistSortButtons_('asc'));
+  if (btnDietHistShowAll) {
+    btnDietHistShowAll.addEventListener('click', () => {
+      syncDietHistSortButtons_('desc');
+      if (dietHistDateFromEl) dietHistDateFromEl.value = '';
+      if (dietHistDateToEl) dietHistDateToEl.value = '';
+      saveDietHistorySettings_({ sort: 'desc', dateFrom: '', dateTo: '' });
+      renderDietHistoryView_();
+      if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
+    });
+  }
+  if (btnSaveDietHistSettings) {
+    btnSaveDietHistSettings.addEventListener('click', () => {
+      saveDietHistorySettings_({
+        sort: draftDietHistSort_,
+        dateFrom: dietHistDateFromEl ? dietHistDateFromEl.value : '',
+        dateTo: dietHistDateToEl ? dietHistDateToEl.value : ''
+      });
+      renderDietHistoryView_();
+      if (typeof closeModal === 'function') closeModal('dietHistorySettingsModal');
+    });
+  }
+        }
       }
 
       if (btnSaveDietTargets) {
