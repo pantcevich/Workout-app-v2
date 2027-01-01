@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.389';
+    const APP_VERSION = '2.391';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -2568,14 +2568,27 @@ function getUserDataFieldValue(id) {
       }
     }
 
-    async function loadAnalytics() {
+    let _loadAnalyticsInflightPromise_ = null;
+    let _lastAnalyticsCompletedAt_ = 0;
+    const ANALYTICS_MIN_INTERVAL_MS_ = 4000;
+
+    async function loadAnalytics(opts = {}) {
+      const force = Boolean(opts && opts.force);
       if (!isLoggedIn()) {
         logMsg('Вход не выполнен — загрузка аналитики пропущена.');
+        return;
+      }
+      if (_loadAnalyticsInflightPromise_) {
+        return _loadAnalyticsInflightPromise_;
+      }
+      const now = Date.now();
+      if (!force && _lastAnalyticsCompletedAt_ > 0 && (now - _lastAnalyticsCompletedAt_) < ANALYTICS_MIN_INTERVAL_MS_) {
         return;
       }
       const reqGen = state.authGeneration;
       setRefreshButtonBusy('btnLoadAnalytics', true);
       setRefreshButtonBusy('btnReloadJournal', true);
+      const runPromise = (async () => {
       try {
         let res;
         try {
@@ -2605,8 +2618,18 @@ function getUserDataFieldValue(id) {
         }
         logMsg('Ошибка аналитики: ' + err.message);
       } finally {
+        _lastAnalyticsCompletedAt_ = Date.now();
         setRefreshButtonBusy('btnLoadAnalytics', false);
         setRefreshButtonBusy('btnReloadJournal', false);
+      }
+      })();
+      _loadAnalyticsInflightPromise_ = runPromise;
+      try {
+        return await runPromise;
+      } finally {
+        if (_loadAnalyticsInflightPromise_ === runPromise) {
+          _loadAnalyticsInflightPromise_ = null;
+        }
       }
     }
 
@@ -8829,8 +8852,8 @@ const calculateDietKbjuForDate = async () => {
     if (btnMSubHist) btnMSubHist.addEventListener('click', () => setMeasSubtab('history'));
     if (btnMSubCharts) btnMSubCharts.addEventListener('click', () => setMeasSubtab('charts'));
 
-    document.getElementById('btnLoadAnalytics')?.addEventListener('click', loadAnalytics);
-    document.getElementById('btnReloadJournal')?.addEventListener('click', loadAnalytics);
+    document.getElementById('btnLoadAnalytics')?.addEventListener('click', () => loadAnalytics({ force: true }));
+    document.getElementById('btnReloadJournal')?.addEventListener('click', () => loadAnalytics({ force: true }));
     document.getElementById('journalWorkoutFilter').addEventListener('change', () => {
       renderWorkoutJournal(currentAnalyticsPayload || {});
     });
@@ -9768,7 +9791,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.389).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.391).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
