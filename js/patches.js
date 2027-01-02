@@ -1775,3 +1775,29 @@
         }, 1600);
       });
     })();
+
+    (function initHealthSubtabs() {
+      const buttons = document.querySelectorAll('[data-health-subtab]');
+      if (!buttons.length) return;
+      const panels = {
+        today: document.getElementById('healthSubtabToday'),
+        history: document.getElementById('healthSubtabHistory'),
+        charts: document.getElementById('healthSubtabCharts')
+      };
+      function setHealthSubtab(subtab) {
+        const key = panels[subtab] ? subtab : 'today';
+        buttons.forEach((btn) => {
+          const active = btn.getAttribute('data-health-subtab') === key;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        Object.keys(panels).forEach((k) => {
+          if (panels[k]) panels[k].classList.toggle('hidden', k !== key);
+        });
+      }
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setHealthSubtab(btn.getAttribute('data-health-subtab'));
+        });
+      });
+    })();
