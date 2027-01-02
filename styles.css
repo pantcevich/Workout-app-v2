@@ -4067,3 +4067,16 @@
   display: block;
   flex: 0 0 auto;
 }
+
+#healthFieldsChecklist {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+#healthFieldsChecklist .health-field-row {
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+}
+#healthFieldsChecklist .health-field-row + .health-field-row {
+  margin-top: 0 !important;
+}
