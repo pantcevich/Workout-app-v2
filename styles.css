@@ -4277,3 +4277,32 @@ body.health-modal-open {
   justify-content: flex-end;
   margin-top: 12px;
 }
+
+#healthSubtabHistory .health-history-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  margin-bottom: 12px;
+}
+#healthSubtabHistory .health-history-sort {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+#healthSubtabHistory .health-history-cfg-btn {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px;
+  padding: 6px 12px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+}

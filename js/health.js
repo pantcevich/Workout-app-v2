@@ -1144,10 +1144,19 @@
     const sortDir = readHealthHistorySort();
     if (sortSel && sortSel.value !== sortDir) sortSel.value = sortDir;
 
-    const rows = Array.isArray(healthRows) ? healthRows.slice() : [];
+    let rows = Array.isArray(healthRows) ? healthRows.slice() : [];
+    if (!rows.length) rows = readCachedRows();
+    const toSortKey = (row) => {
+      const raw = String(getRowVal(row, ['дата']) || '').trim();
+      const iso = ruToIso(raw);
+      if (iso) return iso;
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      return raw;
+    };
     rows.sort((a, b) => {
-      const ia = ruToIso(getRowVal(a, ['дата'])) || '';
-      const ib = ruToIso(getRowVal(b, ['дата'])) || '';
+      const ia = toSortKey(a);
+      const ib = toSortKey(b);
       return sortDir === 'asc' ? ia.localeCompare(ib) : ib.localeCompare(ia);
     });
 
