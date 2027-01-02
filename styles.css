@@ -4060,3 +4060,10 @@
   flex: 0 0 auto !important;
   cursor: pointer;
 }
+
+.health-gear-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex: 0 0 auto;
+}
