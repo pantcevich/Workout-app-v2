@@ -4649,3 +4649,43 @@ body.health-modal-open {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* === Unified History Sort Select & Gear Button === */
+#measHistorySortSelect,
+#healthSubtabHistory .health-history-sort {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 148px !important;
+  height: 38px !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  font-family: inherit !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  color: var(--text, #e2e8f0) !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-sizing: border-box !important;
+}
+.meas-history-gear-btn,
+#healthSubtabHistory .health-history-cfg-btn {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+.meas-history-gear-btn span,
+.meas-history-gear-btn svg,
+#healthSubtabHistory .health-history-cfg-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+}
