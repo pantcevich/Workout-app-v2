@@ -835,6 +835,105 @@
     });
   }
 
+  const HEALTH_VISIBLE_FIELDS_KEY = 'wm_health_visible_fields_v1';
+  const HEALTH_FIELD_DEFS = [
+    { key: 'date', label: 'Дата', inputId: 'healthDate' },
+    { key: 'sleepDuration', label: 'Сон часов', inputId: 'healthSleepDuration' },
+    { key: 'sleepDeepPct', label: 'Сон % глубокой фазы', inputId: 'healthSleepDeepPct' },
+    { key: 'activeCalories', label: 'Активных калорий за день', inputId: 'healthActiveCalories' },
+    { key: 'steps', label: 'Шагов за день', inputId: 'healthSteps' },
+    { key: 'extraActivity', label: 'Доп. активность', inputId: 'healthExtraActivity' },
+    { key: 'extraDuration', label: 'Доп активность часов', inputId: 'healthExtraDuration' },
+    { key: 'bloodPressure', label: 'Давление', inputId: 'healthBloodPressure' },
+    { key: 'pulse', label: 'Пульс', inputId: 'healthPulse' },
+    { key: 'spo2', label: 'Сатурация', inputId: 'healthSpo2' },
+    { key: 'activityLevel', label: 'Уровень дневной активности', inputId: 'healthActivityLevel' }
+  ];
+
+  function readVisibleFieldsMap() {
+    const defaults = {};
+    HEALTH_FIELD_DEFS.forEach((f) => { defaults[f.key] = true; });
+    try {
+      const raw = localStorage.getItem(HEALTH_VISIBLE_FIELDS_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaults;
+      HEALTH_FIELD_DEFS.forEach((f) => {
+        if (typeof parsed[f.key] === 'boolean') defaults[f.key] = parsed[f.key];
+      });
+      return defaults;
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  function writeVisibleFieldsMap(map) {
+    try {
+      localStorage.setItem(HEALTH_VISIBLE_FIELDS_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function applyHealthFieldVisibility() {
+    const vis = readVisibleFieldsMap();
+    HEALTH_FIELD_DEFS.forEach((f) => {
+      const inputEl = getEl(f.inputId);
+      const line = inputEl ? inputEl.closest('.meas-field-line') : null;
+      if (line) {
+        line.classList.toggle('hidden', vis[f.key] === false);
+      }
+    });
+  }
+
+  function renderHealthFieldsChecklist() {
+    const box = getEl('healthFieldsChecklist');
+    if (!box) return;
+    const vis = readVisibleFieldsMap();
+    box.innerHTML = '';
+    HEALTH_FIELD_DEFS.forEach((f) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'health-field-toggle';
+      const span = document.createElement('span');
+      span.textContent = f.label;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = vis[f.key] !== false;
+      cb.addEventListener('change', () => {
+        const next = readVisibleFieldsMap();
+        next[f.key] = cb.checked;
+        writeVisibleFieldsMap(next);
+        applyHealthFieldVisibility();
+      });
+      lbl.appendChild(span);
+      lbl.appendChild(cb);
+      box.appendChild(lbl);
+    });
+  }
+
+  function initHealthFieldsPopover() {
+    const btn = getEl('btnHealthFieldsSettings');
+    const pop = getEl('healthFieldsPopover');
+    if (!btn || !pop) return;
+    renderHealthFieldsChecklist();
+    applyHealthFieldVisibility();
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = pop.classList.contains('hidden');
+      if (willOpen) renderHealthFieldsChecklist();
+      pop.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target) || btn.contains(e.target)) return;
+      pop.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  initHealthFieldsPopover();
+
   window.loadHealth = loadHealth;
   window.saveHealth = saveHealth;
 })();
