@@ -267,11 +267,20 @@
   function bindDurationInput(inputEl, label, maxHours) {
     if (!inputEl) return;
     const applyAndValidate = () => {
-      const formatted = formatDurationHhMm(inputEl.value);
+      const raw = String(inputEl.value || '').trim();
+      if (!raw) {
+        inputEl.value = '';
+        setFieldValidationError(inputEl, '');
+        saveDraftForCurrentDate();
+        syncSaveButtonState();
+        return;
+      }
+      const formatted = formatDurationHhMm(raw);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
       validateDurationField(inputEl, label, maxHours);
+      saveDraftForCurrentDate();
     };
     inputEl.addEventListener('blur', applyAndValidate);
     inputEl.addEventListener('change', applyAndValidate);
