@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.393';
+    const APP_VERSION = '2.394';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -8643,7 +8643,7 @@ const calculateDietKbjuForDate = async () => {
     })();
 
     function activateTab(tabName, options = {}) {
-      const validTabs = ['profile', 'measurements', 'workout', 'analytics', 'day-report'];
+      const validTabs = ['profile', 'measurements', 'health', 'workout', 'analytics', 'day-report'];
       const tab = validTabs.includes(tabName) ? tabName : 'workout';
       document.querySelectorAll('.tab-btn').forEach(b => {
         const isMatch = b.getAttribute('data-tab') === tab;
@@ -8652,11 +8652,13 @@ const calculateDietKbjuForDate = async () => {
       });
       const elWorkout = document.getElementById('tab-workout');
       const elMeas = document.getElementById('tab-measurements');
+      const elHealth = document.getElementById('tab-health');
       const elProfile = document.getElementById('tab-profile');
       const elAnalytics = document.getElementById('tab-analytics');
       const elDayReport = document.getElementById('tab-day-report');
       if (elWorkout) elWorkout.classList.toggle('hidden', tab !== 'workout');
       if (elMeas) elMeas.classList.toggle('hidden', tab !== 'measurements');
+      if (elHealth) elHealth.classList.toggle('hidden', tab !== 'health');
       if (elProfile) elProfile.classList.toggle('hidden', tab !== 'profile');
       if (elAnalytics) elAnalytics.classList.toggle('hidden', tab !== 'analytics');
       if (elDayReport) elDayReport.classList.toggle('hidden', tab !== 'day-report');
@@ -9792,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.393).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.394).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
