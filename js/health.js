@@ -268,65 +268,21 @@
     if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
     inputEl.dataset.healthDurationBound = '1';
 
-    let pendingClear = false;
-
-    const setCursor = (pos) => {
-      try {
-        const clamped = Math.max(0, Math.min(pos, inputEl.value.length));
-        inputEl.setSelectionRange(clamped, clamped);
-      } catch (_) {}
-    };
-
-    inputEl.addEventListener('keydown', (e) => {
-      if (e.key !== 'Backspace' && e.key !== 'Delete') return;
-      const val = String(inputEl.value || '');
-      if (!val) return;
-      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : val.length;
-      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : val.length;
-
-      // Full selection -> clear completely
-      if (start === 0 && end === val.length) {
-        e.preventDefault();
-        inputEl.value = '';
-        pendingClear = true;
-        setFieldValidationError(inputEl, '');
-        saveDraftForCurrentDate();
-        syncSaveButtonState();
-        return;
-      }
-
-      if (e.key === 'Backspace') {
-        if (start !== end) {
-          e.preventDefault();
-          const nextVal = val.slice(0, start) + val.slice(end);
-          inputEl.value = nextVal;
-          setCursor(start);
-        } else if (start > 0) {
-          e.preventDefault();
-          // If right after ':', delete ':' and preceding digit so cursor moves onto hours
-          const delStart = val[start - 1] === ':' ? Math.max(0, start - 2) : start - 1;
-          const nextVal = val.slice(0, delStart) + val.slice(start);
-          inputEl.value = nextVal;
-          setCursor(delStart);
-        }
-        pendingClear = inputEl.value.trim() === '';
-        if (inputEl.classList.contains('health-input-invalid')) {
-          setFieldValidationError(inputEl, '');
-        }
-        saveDraftForCurrentDate();
-        syncSaveButtonState();
-      }
-    }, true);
+    let clearingFlag = false;
 
     const applyAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
-      if (!raw || pendingClear) {
+      if (!raw) {
         inputEl.value = '';
-        pendingClear = false;
+        clearingFlag = false;
         setFieldValidationError(inputEl, '');
         saveDraftForCurrentDate();
         syncSaveButtonState();
         return;
+      }
+      if (clearingFlag && /^[0-9:]+$/.test(raw) && raw.length <= 2) {
+        // User intentionally cleared most of the field; keep as-is or empty if 0
+        clearingFlag = false;
       }
       const formatted = formatDurationHhMm(raw);
       if (formatted && formatted !== inputEl.value) {
@@ -336,12 +292,21 @@
       saveDraftForCurrentDate();
     };
 
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        clearingFlag = true;
+      }
+    });
+
     inputEl.addEventListener('blur', applyAndValidate);
     inputEl.addEventListener('change', applyAndValidate);
     inputEl.addEventListener('input', () => {
       const val = String(inputEl.value || '').trim();
-      pendingClear = val === '';
-      if (!val || inputEl.classList.contains('health-input-invalid')) {
+      if (!val) {
+        clearingFlag = false;
+        setFieldValidationError(inputEl, '');
+        clearDraftForDate((getEl('healthDate')?.value || '').trim() || todayRu());
+      } else if (inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
       }
       saveDraftForCurrentDate();
