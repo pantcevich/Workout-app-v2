@@ -306,8 +306,8 @@
   }
 
   function bindDurationInput(inputEl, label, maxHours, fieldKey) {
-    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2417') return;
-    inputEl.dataset.healthDurationBound = 'v2417';
+    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2418') return;
+    inputEl.dataset.healthDurationBound = 'v2418';
 
     let isComposing = false;
     inputEl.addEventListener('compositionstart', () => { isComposing = true; });
@@ -363,10 +363,20 @@
         setFieldValidationError(inputEl, '');
       }
 
-      // Live separator insertion only on insert (never on delete), when no ':' yet and 3+ digits
-      if (!isDeleting && val.indexOf(':') === -1) {
+      // Live separator insertion for 3-digit (643 -> 6:43) and 4-digit (1134 -> 11:34, including after 1:13 -> 1:134)
+      if (!isDeleting) {
         const digits = val.replace(/\D+/g, '');
-        if (digits.length === 3 || digits.length === 4) {
+        if (digits.length === 4) {
+          const h4 = parseInt(digits.slice(0, 2), 10);
+          const m4 = parseInt(digits.slice(2), 10);
+          if (h4 >= 0 && h4 <= maxHours && m4 >= 0 && m4 <= 59) {
+            const nextVal = `${h4}:${digits.slice(2)}`;
+            if (nextVal !== val) {
+              inputEl.value = nextVal;
+              try { inputEl.setSelectionRange(nextVal.length, nextVal.length); } catch (_) {}
+            }
+          }
+        } else if (digits.length === 3 && val.indexOf(':') === -1) {
           const nextVal = formatDurationHhMm(digits);
           if (nextVal && nextVal !== val && nextVal.indexOf(':') !== -1) {
             const prevLen = val.length;
