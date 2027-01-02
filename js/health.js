@@ -104,12 +104,12 @@
     if (activeCal) activeCal.value = getRowVal(found, ['активных калорий за день']).replace(/\s+/g, '');
     if (steps) steps.value = getRowVal(found, ['шагов за день']).replace(/\s+/g, '');
     if (extraAct) extraAct.value = getRowVal(found, ['доп. активность', 'доп активность']);
-    if (extraDur) extraDur.value = getRowVal(found, ['доп активность кол-во', 'доп. активность кол-во']);
+    if (extraDur) extraDur.value = getRowVal(found, ['доп активность часов']);
     if (bp) bp.value = getRowVal(found, ['давление']);
     if (pulse) pulse.value = getRowVal(found, ['пульс']);
     if (spo2) spo2.value = getRowVal(found, ['сатурация']);
     if (actLevel) {
-      const lv = getRowVal(found, ['уровень дневной активности', 'урорвень дневной активности']);
+      const lv = getRowVal(found, ['уровень дневной активности']);
       actLevel.value = lv;
     }
     setStatusHint('Запись найдена в таблице');
@@ -122,17 +122,16 @@
     const deepFormatted = deepRaw ? (deepRaw.replace('.', ',') + '%') : '';
     return {
       'дата': dateRu,
-      'сон продолжительность': String(getEl('healthSleepDuration')?.value || '').trim(),
+      'сон часов': String(getEl('healthSleepDuration')?.value || '').trim(),
       'сон % глубокой фазы': deepFormatted,
       'активных калорий за день': String(getEl('healthActiveCalories')?.value || '').trim(),
       'шагов за день': String(getEl('healthSteps')?.value || '').trim(),
       'доп. активность': String(getEl('healthExtraActivity')?.value || '').trim(),
-      'доп активность кол-во': String(getEl('healthExtraDuration')?.value || '').trim(),
+      'доп активность часов': String(getEl('healthExtraDuration')?.value || '').trim(),
       'давление': String(getEl('healthBloodPressure')?.value || '').trim(),
       'пульс': String(getEl('healthPulse')?.value || '').trim(),
       'сатурация': String(getEl('healthSpo2')?.value || '').trim(),
-      'уровень дневной активности': String(getEl('healthActivityLevel')?.value || '').trim(),
-      'урорвень дневной активности': String(getEl('healthActivityLevel')?.value || '').trim()
+      'уровень дневной активности': String(getEl('healthActivityLevel')?.value || '').trim()
     };
   }
 

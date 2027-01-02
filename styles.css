@@ -3805,3 +3805,35 @@
       transform: rotate(180deg);
       display: inline-block;
     }
+
+
+/* v2.397: Health form layout — wide labels, right-aligned inputs */
+#healthSubtabToday .measurements-grid {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+#healthSubtabToday .meas-field-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#healthSubtabToday .meas-name-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#healthSubtabToday .meas-input-row {
+  flex: 0 0 auto;
+  width: min(220px, 52vw);
+  display: flex;
+  justify-content: flex-end;
+}
+#healthSubtabToday .meas-input-row .date-input-wrap,
+#healthSubtabToday .meas-input-row .input-with-suffix,
+#healthSubtabToday .meas-input-row input,
+#healthSubtabToday .meas-input-row select {
+  width: 100%;
+}
