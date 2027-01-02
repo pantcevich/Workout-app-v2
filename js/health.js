@@ -1498,9 +1498,12 @@
     const sortSel = getEl('healthHistorySort');
     const cfgBtn = getEl('btnHealthHistoryOpenFields');
     if (sortSel) {
-      sortSel.value = readHealthHistorySort();
+      const curSettings = getHealthHistorySettings();
+      sortSel.value = curSettings.sort === 'asc' ? 'asc' : 'desc';
       sortSel.addEventListener('change', () => {
-        writeHealthHistorySort(sortSel.value);
+        const nextSort = sortSel.value === 'asc' ? 'asc' : 'desc';
+        const cur = getHealthHistorySettings();
+        saveHealthHistorySettings(Object.assign({}, cur, { sort: nextSort }));
         renderHealthHistory();
       });
     }
