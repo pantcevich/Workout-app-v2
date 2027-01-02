@@ -693,6 +693,7 @@
       const rows = (res && Array.isArray(res.rows)) ? res.rows : [];
       healthRows = rows;
       writeCachedRows(rows);
+      renderHealthHistory();
       const dateVal = getEl('healthDate')?.value.trim() || todayRu();
       const keyIso = ruToIso(dateVal) || dateVal;
       const activeId = document.activeElement ? document.activeElement.id : '';
@@ -740,6 +741,7 @@
       if (idx >= 0) healthRows[idx] = row;
       else healthRows.push(row);
       writeCachedRows(healthRows);
+      renderHealthHistory();
       clearDraftForDate(row['дата']);
       healthEditUnlockedForDate = '';
       setStatusHint('Сохранено в таблицу');
@@ -1045,6 +1047,212 @@
 
   initHealthFieldsPopover();
 
+
+  const HEALTH_HISTORY_SORT_KEY = 'wm_health_history_sort_v1';
+  let healthHistoryExpandedIso = '';
+
+  function getWeekdayRu(dateRu) {
+    const iso = ruToIso(dateRu);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return '';
+    const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (isNaN(dt.getTime())) return '';
+    const names = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+    return names[dt.getDay()] || '';
+  }
+
+  function readHealthHistorySort() {
+    try {
+      const v = localStorage.getItem(HEALTH_HISTORY_SORT_KEY);
+      return v === 'asc' ? 'asc' : 'desc';
+    } catch (_) {
+      return 'desc';
+    }
+  }
+
+  function writeHealthHistorySort(v) {
+    try {
+      localStorage.setItem(HEALTH_HISTORY_SORT_KEY, v === 'asc' ? 'asc' : 'desc');
+    } catch (_) {}
+  }
+
+  function formatHealthHistoryMetricValue(key, rawVal) {
+    const s = String(rawVal == null ? '' : rawVal).trim();
+    if (!s) return '—';
+    if (key === 'sleepDeepPct') {
+      const clean = s.replace('%', '').replace(',', '.').trim();
+      const n = Number(clean);
+      if (s.indexOf('%') !== -1 && !isNaN(n) && n > 0 && n < 1) {
+        return `${Math.round(n * 10000) / 100} %`;
+      }
+      return `${clean.replace('.', ',')} %`;
+    }
+    if (key === 'activeCalories') return `${s} ккал`;
+    if (key === 'pulse') return `${s} уд/мин`;
+    if (key === 'spo2') return `${s} %`;
+    return s;
+  }
+
+  function getRowMetricEntries(row) {
+    const map = readVisibleFieldsMap();
+    const defs = [
+      { key: 'sleepDuration', label: 'Сон часов', aliases: ['сон часов', 'сон продолжительность'] },
+      { key: 'sleepDeepPct', label: 'Сон % глубокой фазы', aliases: ['сон % глубокой фазы'] },
+      { key: 'activeCalories', label: 'Активных калорий за день', aliases: ['активных калорий за день'] },
+      { key: 'steps', label: 'Шагов за день', aliases: ['шагов за день'] },
+      { key: 'extraActivity', label: 'Доп. активность', aliases: ['доп. активность', 'доп активность'] },
+      { key: 'extraDuration', label: 'Доп активность часов', aliases: ['доп активность часов'] },
+      { key: 'bloodPressure', label: 'Давление', aliases: ['давление'] },
+      { key: 'pulse', label: 'Пульс', aliases: ['пульс'] },
+      { key: 'spo2', label: 'Сатурация', aliases: ['сатурация'] },
+      { key: 'activityLevel', label: 'Уровень дневной активности', aliases: ['уровень дневной активности'] }
+    ];
+    const visible = defs.filter((d) => map[d.key] !== false);
+    const items = [];
+    visible.forEach((d) => {
+      const raw = getRowVal(row, d.aliases);
+      if (String(raw || '').trim() !== '') {
+        items.push({ key: d.key, label: d.label, value: formatHealthHistoryMetricValue(d.key, raw) });
+      }
+    });
+    return { items, totalCount: defs.length };
+  }
+
+  function openHealthRowForEdit(dateRu) {
+    const dateInput = getEl('healthDate');
+    const datePicker = getEl('healthDatePicker');
+    const iso = ruToIso(dateRu);
+    if (dateInput) dateInput.value = dateRu;
+    if (datePicker && iso) datePicker.value = iso;
+    healthEditUnlockedForDate = iso || dateRu;
+    applyRowToForm(dateRu);
+    switchHealthSubtab('today');
+    const firstEditable = getEl('healthSleepDuration') || getEl('healthSleepDeepPct') || dateInput;
+    if (firstEditable && typeof firstEditable.focus === 'function') {
+      firstEditable.focus();
+    }
+    if (typeof logMsg === 'function') {
+      logMsg(`Открыто редактирование здоровья за ${dateRu}.`);
+    }
+  }
+
+  function renderHealthHistory() {
+    const box = getEl('healthHistoryList');
+    const sortSel = getEl('healthHistorySort');
+    if (!box) return;
+
+    const sortDir = readHealthHistorySort();
+    if (sortSel && sortSel.value !== sortDir) sortSel.value = sortDir;
+
+    const rows = Array.isArray(healthRows) ? healthRows.slice() : [];
+    rows.sort((a, b) => {
+      const ia = ruToIso(getRowVal(a, ['дата'])) || '';
+      const ib = ruToIso(getRowVal(b, ['дата'])) || '';
+      return sortDir === 'asc' ? ia.localeCompare(ib) : ib.localeCompare(ia);
+    });
+
+    if (!rows.length) {
+      box.innerHTML = '<div class="card muted" style="text-align:center;padding:24px 16px;">Записей здоровья пока нет.</div>';
+      return;
+    }
+
+    if (!healthHistoryExpandedIso) {
+      healthHistoryExpandedIso = ruToIso(getRowVal(rows[0], ['дата'])) || '';
+    }
+
+    box.innerHTML = '';
+    rows.forEach((row) => {
+      const dateRu = formatDateRu(getRowVal(row, ['дата'])) || String(getRowVal(row, ['дата']) || '');
+      const iso = ruToIso(dateRu) || dateRu;
+      const weekday = getWeekdayRu(dateRu);
+      const { items, totalCount } = getRowMetricEntries(row);
+      const isOpen = healthHistoryExpandedIso === iso;
+
+      const card = document.createElement('div');
+      card.className = 'health-history-card' + (isOpen ? ' is-open' : '');
+
+      const header = document.createElement('button');
+      header.type = 'button';
+      header.className = 'health-history-header';
+      header.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+      const left = document.createElement('span');
+      left.className = 'health-history-header-left';
+      left.innerHTML = `<span class="health-history-date">${dateRu}</span>` + (weekday ? `<span class="health-history-weekday">(${weekday})</span>` : '');
+
+      const right = document.createElement('span');
+      right.className = 'health-history-header-right';
+      right.textContent = `${items.length} / ${totalCount} ${isOpen ? '▲' : '▼'}`;
+
+      header.appendChild(left);
+      header.appendChild(right);
+
+      header.addEventListener('click', () => {
+        healthHistoryExpandedIso = (healthHistoryExpandedIso === iso) ? '' : iso;
+        renderHealthHistory();
+      });
+
+      card.appendChild(header);
+
+      if (isOpen) {
+        const body = document.createElement('div');
+        body.className = 'health-history-body';
+
+        const grid = document.createElement('div');
+        grid.className = 'health-history-grid';
+
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'muted';
+          empty.textContent = 'Нет заполненных параметров для отображения.';
+          grid.appendChild(empty);
+        } else {
+          items.forEach((m) => {
+            const cell = document.createElement('div');
+            cell.className = 'health-history-metric';
+            cell.innerHTML = `<div class="health-history-metric-label">${m.label}</div><div class="health-history-metric-value">${m.value}</div>`;
+            grid.appendChild(cell);
+          });
+        }
+
+        body.appendChild(grid);
+
+        const actions = document.createElement('div');
+        actions.className = 'health-history-actions';
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'secondary small';
+        btnEdit.textContent = 'Изменить';
+        btnEdit.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openHealthRowForEdit(dateRu);
+        });
+        actions.appendChild(btnEdit);
+        body.appendChild(actions);
+
+        card.appendChild(body);
+      }
+
+      box.appendChild(card);
+    });
+  }
+
+  (function bindHealthHistoryControls() {
+    const sortSel = getEl('healthHistorySort');
+    const cfgBtn = getEl('btnHealthHistoryOpenFields');
+    if (sortSel) {
+      sortSel.value = readHealthHistorySort();
+      sortSel.addEventListener('change', () => {
+        writeHealthHistorySort(sortSel.value);
+        renderHealthHistory();
+      });
+    }
+    if (cfgBtn) {
+      cfgBtn.addEventListener('click', () => openHealthFieldsModal());
+    }
+  })();
+
+  renderHealthHistory();
   window.loadHealth = loadHealth;
   window.saveHealth = saveHealth;
 

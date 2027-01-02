@@ -4171,3 +4171,109 @@ body.health-modal-open {
   height: 18px !important;
   margin: 0 !important;
 }
+
+.health-history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.health-history-sort {
+  min-width: 170px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text, #e2e8f0);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.9rem;
+}
+.health-history-cfg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.health-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.health-history-card {
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+.health-history-card.is-open {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.health-history-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: transparent;
+  border: 0;
+  color: var(--text, #e2e8f0);
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.95rem;
+}
+.health-history-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.health-history-date {
+  font-weight: 700;
+}
+.health-history-weekday {
+  color: var(--muted, #94a3b8);
+  font-size: 0.88rem;
+}
+.health-history-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted, #94a3b8);
+  font-size: 0.86rem;
+  flex: 0 0 auto;
+}
+.health-history-body {
+  padding: 0 16px 16px;
+}
+.health-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 540px) {
+  .health-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.health-history-metric {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.health-history-metric-label {
+  font-size: 0.78rem;
+  color: var(--muted, #94a3b8);
+  margin-bottom: 4px;
+}
+.health-history-metric-value {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text, #e2e8f0);
+  word-break: break-word;
+}
+.health-history-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
