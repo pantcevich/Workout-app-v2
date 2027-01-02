@@ -265,24 +265,17 @@
   }
 
   function bindDurationInput(inputEl, label, maxHours) {
-    if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
-    inputEl.dataset.healthDurationBound = '1';
+    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2414') return;
+    inputEl.dataset.healthDurationBound = 'v2414';
 
-    let clearingFlag = false;
-
-    const applyAndValidate = () => {
+    const onBlurOrChange = () => {
       const raw = String(inputEl.value || '').trim();
       if (!raw) {
         inputEl.value = '';
-        clearingFlag = false;
         setFieldValidationError(inputEl, '');
-        saveDraftForCurrentDate();
+        clearDraftForDate((getEl('healthDate')?.value || '').trim() || todayRu());
         syncSaveButtonState();
         return;
-      }
-      if (clearingFlag && /^[0-9:]+$/.test(raw) && raw.length <= 2) {
-        // User intentionally cleared most of the field; keep as-is or empty if 0
-        clearingFlag = false;
       }
       const formatted = formatDurationHhMm(raw);
       if (formatted && formatted !== inputEl.value) {
@@ -292,18 +285,11 @@
       saveDraftForCurrentDate();
     };
 
-    inputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Backspace' || e.key === 'Delete') {
-        clearingFlag = true;
-      }
-    });
-
-    inputEl.addEventListener('blur', applyAndValidate);
-    inputEl.addEventListener('change', applyAndValidate);
+    inputEl.addEventListener('blur', onBlurOrChange);
+    inputEl.addEventListener('change', onBlurOrChange);
     inputEl.addEventListener('input', () => {
       const val = String(inputEl.value || '').trim();
       if (!val) {
-        clearingFlag = false;
         setFieldValidationError(inputEl, '');
         clearDraftForDate((getEl('healthDate')?.value || '').trim() || todayRu());
       } else if (inputEl.classList.contains('health-input-invalid')) {
