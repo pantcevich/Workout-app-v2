@@ -3806,7 +3806,7 @@
       display: inline-block;
     }
 
-/* v2.399: Health form layout — always single row, wrapping chips, right-aligned inputs */
+/* v2.400: Health form layout — wider inputs for "средне - высокий", compact wrapping chips */
 #healthSubtabToday .measurements-grid {
   display: flex;
   flex-direction: column;
@@ -3818,7 +3818,7 @@
   flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
 }
@@ -3827,6 +3827,8 @@
   width: auto;
   min-width: 0;
   max-width: none;
+  padding: 5px 8px;
+  font-size: 0.74rem;
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
@@ -3834,8 +3836,8 @@
   word-break: normal;
 }
 #healthSubtabToday .meas-input-row {
-  flex: 0 0 clamp(128px, 46%, 172px);
-  width: clamp(128px, 46%, 172px);
+  flex: 0 0 clamp(152px, 54%, 204px);
+  width: clamp(152px, 54%, 204px);
   min-width: 0;
   display: flex;
   justify-content: flex-end;
@@ -3849,6 +3851,10 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
+}
+#healthSubtabToday .meas-input-row select {
+  padding-right: 22px;
+  font-size: 0.86rem;
 }
 #healthSubtabToday .meas-input-row .input-with-suffix input {
   width: 100%;
