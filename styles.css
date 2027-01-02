@@ -4501,3 +4501,63 @@ body.health-modal-open {
   height: 16px !important;
   margin: 0 !important;
 }
+
+#healthHistorySettingsModal .hist-date-box {
+  background: var(--input-bg, rgba(15, 23, 42, 0.72));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  height: 40px;
+  padding: 0 10px;
+}
+#healthHistorySettingsModal .hist-date-input {
+  font-family: inherit !important;
+  font-size: 0.92rem !important;
+  letter-spacing: 0.02em;
+  color-scheme: dark;
+}
+#healthHistorySettingsModal .hist-date-input::-webkit-calendar-picker-indicator {
+  filter: none !important;
+  opacity: 1 !important;
+  cursor: pointer;
+}
+#healthHistorySettingsModal .health-hist-summary-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  max-height: 260px;
+  overflow-y: auto;
+}
+@media (max-width: 520px) {
+  #healthHistorySettingsModal .health-hist-summary-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+#healthHistorySettingsModal .health-hist-summary-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  cursor: pointer;
+}
+#healthHistorySettingsModal .health-hist-summary-row span {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hist-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
