@@ -268,38 +268,10 @@
     if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
     inputEl.dataset.healthDurationBound = '1';
 
-    let suppressNextBlurFormat = false;
-
-    inputEl.addEventListener('focus', () => {
-      suppressNextBlurFormat = false;
-    });
-
-    inputEl.addEventListener('keydown', (e) => {
-      if (e.key !== 'Backspace' && e.key !== 'Delete') return;
-      const val = String(inputEl.value || '');
-      if (!val) return;
-      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : val.length;
-      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : val.length;
-      if (e.key === 'Backspace' && start === end && start > 0 && val[start - 1] === ':') {
-        e.preventDefault();
-        const nextVal = val.slice(0, Math.max(0, start - 2)) + val.slice(start);
-        inputEl.value = nextVal;
-        const pos = Math.max(0, start - 2);
-        try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
-        suppressNextBlurFormat = nextVal.trim() === '';
-        if (inputEl.classList.contains('health-input-invalid')) {
-          setFieldValidationError(inputEl, '');
-        }
-        saveDraftForCurrentDate();
-        syncSaveButtonState();
-      }
-    });
-
     const applyAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
-      if (!raw || suppressNextBlurFormat) {
+      if (!raw) {
         inputEl.value = '';
-        suppressNextBlurFormat = false;
         setFieldValidationError(inputEl, '');
         saveDraftForCurrentDate();
         syncSaveButtonState();
@@ -316,15 +288,9 @@
     inputEl.addEventListener('blur', applyAndValidate);
     inputEl.addEventListener('change', applyAndValidate);
     inputEl.addEventListener('input', () => {
-      const val = String(inputEl.value || '');
-      if (val.trim() === '') {
-        suppressNextBlurFormat = true;
+      const val = String(inputEl.value || '').trim();
+      if (!val || inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
-      } else {
-        suppressNextBlurFormat = false;
-        if (inputEl.classList.contains('health-input-invalid')) {
-          setFieldValidationError(inputEl, '');
-        }
       }
       saveDraftForCurrentDate();
       syncSaveButtonState();
@@ -388,18 +354,31 @@
   }
 
   function bindBloodPressureInput(inputEl) {
-    if (!inputEl) return;
+    if (!inputEl || inputEl.dataset.healthBpBound === '1') return;
+    inputEl.dataset.healthBpBound = '1';
+
     const applyAndValidate = () => {
-      const formatted = formatBloodPressure(inputEl.value);
+      const raw = String(inputEl.value || '').trim();
+      if (!raw) {
+        inputEl.value = '';
+        setFieldValidationError(inputEl, '');
+        saveDraftForCurrentDate();
+        syncSaveButtonState();
+        return;
+      }
+      const formatted = formatBloodPressure(raw);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
       validateBloodPressureField(inputEl);
+      saveDraftForCurrentDate();
     };
+
     inputEl.addEventListener('blur', applyAndValidate);
     inputEl.addEventListener('change', applyAndValidate);
     inputEl.addEventListener('input', () => {
-      if (inputEl.classList.contains('health-input-invalid')) {
+      const val = String(inputEl.value || '').trim();
+      if (!val || inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
       }
       saveDraftForCurrentDate();
