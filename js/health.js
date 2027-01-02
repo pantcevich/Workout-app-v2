@@ -1118,15 +1118,50 @@
     return { items, totalCount: defs.length };
   }
 
+  function switchToHealthTodayTab() {
+    const btn = document.querySelector('[data-health-subtab="today"]');
+    if (btn) {
+      btn.click();
+    }
+    document.querySelectorAll('[data-health-subtab]').forEach((b) => {
+      const active = b.getAttribute('data-health-subtab') === 'today';
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const panels = {
+      today: getEl('healthSubtabToday'),
+      history: getEl('healthSubtabHistory'),
+      charts: getEl('healthSubtabCharts')
+    };
+    Object.keys(panels).forEach((k) => {
+      if (panels[k]) panels[k].classList.toggle('hidden', k !== 'today');
+    });
+  }
+
+  function unlockHealthFormInputs() {
+    const container = getEl('healthSubtabToday') || document;
+    container.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (el.id === 'healthDate' || el.id === 'healthDatePicker') return;
+      if (el.disabled) el.disabled = false;
+      if (el.readOnly && el.tagName !== 'SELECT') el.readOnly = false;
+    });
+  }
+
   function openHealthRowForEdit(dateRu) {
     const dateInput = getEl('healthDate');
     const datePicker = getEl('healthDatePicker');
     const iso = ruToIso(dateRu);
-    if (dateInput) dateInput.value = dateRu;
-    if (datePicker && iso) datePicker.value = iso;
+    if (dateInput) {
+      dateInput.value = dateRu;
+      dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (datePicker && iso) {
+      datePicker.value = iso;
+    }
     healthEditUnlockedForDate = iso || dateRu;
     applyRowToForm(dateRu);
-    switchHealthSubtab('today');
+    unlockHealthFormInputs();
+    switchToHealthTodayTab();
     const firstEditable = getEl('healthSleepDuration') || getEl('healthSleepDeepPct') || dateInput;
     if (firstEditable && typeof firstEditable.focus === 'function') {
       firstEditable.focus();
