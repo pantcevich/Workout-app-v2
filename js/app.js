@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.429';
+    const APP_VERSION = '2.430';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.429).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.430).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -11856,3 +11856,173 @@ const calculateDietKbjuForDate = async () => {
 
       prefillMeasurementsDefaultsFromProfile();
     })();
+
+(function initDeviceCacheClearModal() {
+  const DRAFT_EXACT_KEYS = new Set([
+    'workout_pwa_measurement_draft_v2_138',
+    'workout_pwa_universal_draft_v2_140',
+    'wm_health_draft_v1',
+    'workout_pwa_diet_notes_v2_190',
+    'workout_pwa_diet_rev_v1',
+    'workout_pwa_diet_saved_dates_v2_353'
+  ]);
+  const DRAFT_PREFIXES = [
+    'workout_pwa_draft_',
+    'workout_pwa_diet_cache_',
+    'workout_pwa_measurements_cache_',
+    'wm_health_cache_',
+    'workout_pwa_analytics_'
+  ];
+  const SETTINGS_EXACT_KEYS = new Set([
+    'wm_health_visible_fields_v1',
+    'workout_pwa_meas_visible_fields_v2_159',
+    'workout_pwa_user_data_visibility_v2_150',
+    'workout_pwa_meas_field_schedules_v1',
+    'workout_pwa_meas_chart_series_v2_164',
+    'workout_pwa_meas_custom_charts_v2_168',
+    'workout_pwa_meas_history_range_v1',
+    'workout_pwa_meas_history_sort_v1',
+    'workout_pwa_meas_history_weekdays_v1',
+    'workout_pwa_meas_summary_pills_v1',
+    'workout_pwa_diet_chart_metrics_v1',
+    'workout_pwa_diet_history_settings_v1',
+    'workout_pwa_diet_targets_v1',
+    'workout_pwa_day_report_config_v2_186',
+    'workout_pwa_active_tab_v2_138'
+  ]);
+  const SETTINGS_PREFIXES = [
+    'workout_pwa_diet_last_date_',
+    'wm_health_fields_modal_state_'
+  ];
+
+  function getSelectedMode() {
+    const checked = document.querySelector('input[name="deviceCacheMode"]:checked');
+    return checked ? checked.value : 'drafts_only';
+  }
+
+  function renderWarning() {
+    const box = document.getElementById('deviceCacheWarningBox');
+    if (!box) return;
+    const mode = getSelectedMode();
+    if (mode === 'drafts_and_settings') {
+      box.innerHTML =
+        '<strong>Внимание — будет удалено:</strong>' +
+        '<ul>' +
+        '<li>все локальные черновики и кэшированные списки (тренировки, замеры, здоровье, рацион);</li>' +
+        '<li>настройки видимости полей (включая «Здоровье» и «Замеры»), расписания, графики, цели КБЖУ и активная вкладка;</li>' +
+        '<li>кэш файлов Service Worker на этом устройстве (страница перезагрузится).</li>' +
+        '</ul>' +
+        '<div style="margin-top: 8px;"><strong>Будет сохранено:</strong> записи в Google Таблице и авторизация сессии.</div>';
+    } else {
+      box.innerHTML =
+        '<strong>Внимание — будет удалено:</strong>' +
+        '<ul>' +
+        '<li>только локальные черновики и кэшированные списки (тренировки, замеры, здоровье, рацион).</li>' +
+        '</ul>' +
+        '<div style="margin-top: 8px;"><strong>Будет сохранено:</strong> настройки видимости полей, графиков, расписаний, цели КБЖУ, записи в Google Таблице и авторизация сессии.</div>';
+    }
+  }
+
+  function clearKeysByRules(exactSet, prefixes) {
+    let removed = 0;
+    try {
+      const keys = Object.keys(localStorage);
+      keys.forEach((k) => {
+        const match = exactSet.has(k) || prefixes.some((p) => k.indexOf(p) === 0);
+        if (match) {
+          localStorage.removeItem(k);
+          removed += 1;
+        }
+      });
+    } catch (_) {}
+    return removed;
+  }
+
+  async function runCleanup() {
+    const statusEl = document.getElementById('deviceCacheClearStatus');
+    const btn = document.getElementById('btnConfirmDeviceCacheClear');
+    const mode = getSelectedMode();
+    if (btn) btn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Очистка...';
+
+    const draftsRemoved = clearKeysByRules(DRAFT_EXACT_KEYS, DRAFT_PREFIXES);
+    let settingsRemoved = 0;
+    let swCachesRemoved = 0;
+
+    if (mode === 'drafts_and_settings') {
+      settingsRemoved = clearKeysByRules(SETTINGS_EXACT_KEYS, SETTINGS_PREFIXES);
+      try {
+        sessionStorage.clear();
+      } catch (_) {}
+      if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+        try {
+          const cacheKeys = await caches.keys();
+          await Promise.all(cacheKeys.map((k) => caches.delete(k)));
+          swCachesRemoved = cacheKeys.length;
+        } catch (_) {}
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update().catch(() => {})));
+        } catch (_) {}
+      }
+    }
+
+    if (typeof logMsg === 'function') {
+      logMsg(
+        mode === 'drafts_and_settings'
+          ? `Очистка кэша: черновиков ${draftsRemoved}, настроек ${settingsRemoved}, кэшей SW ${swCachesRemoved}.`
+          : `Очистка черновиков: удалено ключей ${draftsRemoved}, настройки сохранены.`
+      );
+    }
+
+    if (mode === 'drafts_and_settings') {
+      if (statusEl) statusEl.textContent = 'Готово, перезагрузка...';
+      setTimeout(() => {
+        window.location.reload();
+      }, 350);
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `Удалено черновиков/кэшей: ${draftsRemoved}. Настройки сохранены.`;
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  function bind() {
+    const openBtn = document.getElementById('btnClearDeviceCache');
+    const modal = document.getElementById('deviceCacheClearModal');
+    const confirmBtn = document.getElementById('btnConfirmDeviceCacheClear');
+    const statusEl = document.getElementById('deviceCacheClearStatus');
+
+    if (openBtn && modal) {
+      openBtn.addEventListener('click', () => {
+        if (statusEl) statusEl.textContent = '';
+        renderWarning();
+        if (typeof openModal === 'function') {
+          openModal('deviceCacheClearModal');
+        } else {
+          modal.classList.remove('hidden');
+        }
+      });
+    }
+
+    document.querySelectorAll('input[name="deviceCacheMode"]').forEach((r) => {
+      r.addEventListener('change', renderWarning);
+    });
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        runCleanup();
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind, { once: true });
+  } else {
+    bind();
+  }
+})();
