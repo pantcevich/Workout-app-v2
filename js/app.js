@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.452';
+    const APP_VERSION = '2.453';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5484,12 +5484,12 @@ function getUserDataFieldValue(id) {
           if (dietEntry.protein) kbjuParts.push(`Б: ${dietEntry.protein}`);
           if (dietEntry.fat) kbjuParts.push(`Ж: ${dietEntry.fat}`);
           if (dietEntry.carbs) kbjuParts.push(`У: ${dietEntry.carbs}`);
-          if (kbjuParts.length) {
-            htmlOut += `<div class="day-report-item"><span class="day-report-item-label">КБЖУ</span><span class="day-report-item-val">${escapeHtml(kbjuParts.join(' • '))}</span></div>`;
-          }
           if (dietEntry.text) {
             const formattedDietText = String(dietEntry.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
             htmlOut += `<div class="day-report-item" style="flex-direction: column; align-items: stretch; gap: 6px;"><span class="day-report-item-label">Состав</span><div class="day-report-item-val" style="white-space: pre-wrap; text-align: left; line-height: 1.45; font-weight: 500;">${escapeHtml(formattedDietText)}</div></div>`;
+          }
+          if (kbjuParts.length) {
+            htmlOut += `<div class="day-report-item" style="border-top: 1px solid rgba(148,163,184,0.28); padding-top: 8px; margin-top: 4px;"><span class="day-report-item-label" style="font-weight: 600;">Итого КБЖУ</span><span class="day-report-item-val" style="font-weight: 700;">${escapeHtml(kbjuParts.join(' • '))}</span></div>`;
           }
         } else {
           htmlOut += '<div class="meta-line">— нет данных по рациону</div>';
@@ -5964,12 +5964,12 @@ function getUserDataFieldValue(id) {
           if (d.protein) kbjuParts.push(`Б: ${d.protein}`);
           if (d.fat) kbjuParts.push(`Ж: ${d.fat}`);
           if (d.carbs) kbjuParts.push(`У: ${d.carbs}`);
-          if (kbjuParts.length) {
-            lines.push(`• КБЖУ: ${kbjuParts.join(' / ')}`);
-          }
           if (d.text) {
             const cleanDiet = String(d.text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
             lines.push(cleanDiet);
+          }
+          if (kbjuParts.length) {
+            lines.push(`• Итого КБЖУ: ${kbjuParts.join(' / ')}`);
           }
         } else {
           lines.push('— нет данных по рациону');
@@ -9902,7 +9902,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.452).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.453).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
