@@ -63,6 +63,71 @@
     } catch (_) {}
   }
 
+
+  const HEALTH_DRAFT_KEY = 'wm_health_draft_v1';
+
+  function readDraftMap() {
+    try {
+      const raw = localStorage.getItem(HEALTH_DRAFT_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDraftForCurrentDate() {
+    const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
+    const keyIso = ruToIso(dateRu) || dateRu;
+    const map = readDraftMap();
+    map[keyIso] = {
+      date: dateRu,
+      sleepDuration: String(getEl('healthSleepDuration')?.value || ''),
+      sleepDeepPct: String(getEl('healthSleepDeepPct')?.value || ''),
+      activeCalories: String(getEl('healthActiveCalories')?.value || ''),
+      steps: String(getEl('healthSteps')?.value || ''),
+      extraActivity: String(getEl('healthExtraActivity')?.value || ''),
+      extraDuration: String(getEl('healthExtraDuration')?.value || ''),
+      bloodPressure: String(getEl('healthBloodPressure')?.value || ''),
+      pulse: String(getEl('healthPulse')?.value || ''),
+      spo2: String(getEl('healthSpo2')?.value || ''),
+      activityLevel: String(getEl('healthActivityLevel')?.value || '')
+    };
+    try {
+      localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function applyDraftIfExists(dateRu) {
+    const keyIso = ruToIso(dateRu) || dateRu;
+    const map = readDraftMap();
+    const d = map[keyIso];
+    if (!d) return false;
+    if (getEl('healthSleepDuration')) getEl('healthSleepDuration').value = d.sleepDuration || '';
+    if (getEl('healthSleepDeepPct')) getEl('healthSleepDeepPct').value = d.sleepDeepPct || '';
+    if (getEl('healthActiveCalories')) getEl('healthActiveCalories').value = d.activeCalories || '';
+    if (getEl('healthSteps')) getEl('healthSteps').value = d.steps || '';
+    if (getEl('healthExtraActivity')) getEl('healthExtraActivity').value = d.extraActivity || '';
+    if (getEl('healthExtraDuration')) getEl('healthExtraDuration').value = d.extraDuration || '';
+    if (getEl('healthBloodPressure')) getEl('healthBloodPressure').value = d.bloodPressure || '';
+    if (getEl('healthPulse')) getEl('healthPulse').value = d.pulse || '';
+    if (getEl('healthSpo2')) getEl('healthSpo2').value = d.spo2 || '';
+    if (getEl('healthActivityLevel')) getEl('healthActivityLevel').value = d.activityLevel || '';
+    return true;
+  }
+
+  function clearDraftForDate(dateRu) {
+    const keyIso = ruToIso(dateRu) || dateRu;
+    const map = readDraftMap();
+    if (Object.prototype.hasOwnProperty.call(map, keyIso)) {
+      delete map[keyIso];
+      try {
+        localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+  }
+
   function applyRowToForm(dateRu) {
     const keyIso = ruToIso(dateRu);
     const found = healthRows.find((r) => {
@@ -81,6 +146,11 @@
     const spo2 = getEl('healthSpo2');
     const actLevel = getEl('healthActivityLevel');
 
+    if (applyDraftIfExists(dateRu)) {
+      setStatusHint(found ? 'Черновик (не сохранено)' : 'Новая запись (черновик)');
+      validateHealthForm();
+      return;
+    }
     if (!found) {
       if (sleepDur) sleepDur.value = '';
       if (sleepDeep) sleepDeep.value = '';
@@ -95,6 +165,7 @@
       setFieldValidationError(sleepDur, '');
       setFieldValidationError(extraDur, '');
       setFieldValidationError(bp, '');
+      syncSaveButtonState(true);
       setStatusHint('Новая запись');
       return;
     }
@@ -116,6 +187,7 @@
       actLevel.value = lv;
     }
     setStatusHint('Запись найдена в таблице');
+    validateHealthForm();
   }
 
 
@@ -207,6 +279,8 @@
       if (inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
       }
+      saveDraftForCurrentDate();
+      syncSaveButtonState();
     });
   }
 
@@ -257,7 +331,7 @@
       return { ok: false, value: formatted, error: msg };
     }
     if (sys <= dia || (sys - dia) < 10) {
-      const msg = `Давление ${sys}/${dia}: верхнее должно быть выше нижнего минимум на 10`;
+      const msg = `давление ${sys}/${dia} свидетельствует об ошибке измерения. Систолическое должно быть мингимум на 10 едениц выше диастолического`;
       setFieldValidationError(inputEl, msg);
       return { ok: false, value: formatted, error: msg };
     }
@@ -281,6 +355,8 @@
       if (inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
       }
+      saveDraftForCurrentDate();
+      syncSaveButtonState();
     });
   }
 
@@ -292,13 +368,30 @@
     if (!sleepRes.ok && sleepRes.error) errors.push(sleepRes.error);
     if (!extraRes.ok && extraRes.error) errors.push(extraRes.error);
     if (!bpRes.ok && bpRes.error) errors.push(bpRes.error);
+    const ok = errors.length === 0;
+    syncSaveButtonState(ok);
     return {
-      ok: errors.length === 0,
+      ok,
       errors,
       sleepValue: sleepRes.value,
       extraValue: extraRes.value,
       bpValue: bpRes.value
     };
+  }
+
+  function syncSaveButtonState(isValid) {
+    const btnSave = getEl('btnSaveHealth');
+    if (!btnSave) return;
+    const valid = typeof isValid === 'boolean'
+      ? isValid
+      : (
+          validateDurationField(getEl('healthSleepDuration'), 'Сон часов', 24).ok &&
+          validateDurationField(getEl('healthExtraDuration'), 'Доп активность часов', 24).ok &&
+          validateBloodPressureField(getEl('healthBloodPressure')).ok
+        );
+    btnSave.disabled = !valid;
+    btnSave.classList.toggle('is-disabled', !valid);
+    btnSave.setAttribute('aria-disabled', String(!valid));
   }
 
   function collectFormRow() {
@@ -374,6 +467,7 @@
       if (idx >= 0) healthRows[idx] = row;
       else healthRows.push(row);
       writeCachedRows(healthRows);
+      clearDraftForDate(row['дата']);
       setStatusHint('Сохранено в таблицу');
       if (typeof logMsg === 'function') {
         logMsg(`Здоровье сохранено за ${row['дата']}.`);
@@ -436,6 +530,13 @@
   bindDurationInput(getEl('healthSleepDuration'), 'Сон часов', 24);
   bindDurationInput(getEl('healthExtraDuration'), 'Доп активность часов', 24);
   bindBloodPressureInput(getEl('healthBloodPressure'));
+  ['healthSleepDeepPct', 'healthActiveCalories', 'healthSteps', 'healthExtraActivity', 'healthPulse', 'healthSpo2', 'healthActivityLevel'].forEach((id) => {
+    const el = getEl(id);
+    if (!el) return;
+    el.addEventListener('input', saveDraftForCurrentDate);
+    el.addEventListener('change', saveDraftForCurrentDate);
+  });
+  syncSaveButtonState();
   if (btnReload) btnReload.addEventListener('click', loadHealth);
   if (btnSave) btnSave.addEventListener('click', saveHealth);
 
