@@ -908,6 +908,7 @@
       cb.addEventListener('change', () => {
         if (!healthFieldsDraftMap) healthFieldsDraftMap = readVisibleFieldsMap();
         healthFieldsDraftMap[f.key] = cb.checked;
+        persistHealthFieldsModalState(true);
       });
       lbl.appendChild(span);
       lbl.appendChild(cb);
@@ -915,14 +916,39 @@
     });
   }
 
-  function openHealthFieldsModal() {
+  const HEALTH_MODAL_STATE_KEY = 'wm_health_fields_modal_state_v1';
+
+  function persistHealthFieldsModalState(isOpen) {
+    try {
+      if (!isOpen) {
+        sessionStorage.removeItem(HEALTH_MODAL_STATE_KEY);
+        return;
+      }
+      sessionStorage.setItem(HEALTH_MODAL_STATE_KEY, JSON.stringify({
+        open: true,
+        draft: healthFieldsDraftMap || readVisibleFieldsMap()
+      }));
+    } catch (_) {}
+  }
+
+  function openHealthFieldsModal(restoreDraft) {
     const modal = getEl('healthFieldsModal');
     const btn = getEl('btnHealthFieldsSettings');
     if (!modal) return;
-    healthFieldsDraftMap = readVisibleFieldsMap();
+    if (restoreDraft && typeof restoreDraft === 'object') {
+      healthFieldsDraftMap = Object.assign({}, readVisibleFieldsMap(), restoreDraft);
+    } else {
+      healthFieldsDraftMap = readVisibleFieldsMap();
+    }
     renderHealthFieldsChecklist();
+    if (typeof openModal === 'function') {
+      try { openModal('healthFieldsModal'); } catch (_) { modal.classList.remove('hidden'); }
+    } else {
+      modal.classList.remove('hidden');
+    }
     modal.classList.remove('hidden');
     if (btn) btn.setAttribute('aria-expanded', 'true');
+    persistHealthFieldsModalState(true);
   }
 
   function closeHealthFieldsModal() {
@@ -932,6 +958,7 @@
     healthFieldsDraftMap = null;
     modal.classList.add('hidden');
     if (btn) btn.setAttribute('aria-expanded', 'false');
+    persistHealthFieldsModalState(false);
   }
 
   // Guard healthFieldsModal against Escape / external close helpers
@@ -985,6 +1012,7 @@
         HEALTH_FIELD_DEFS.forEach((f) => { all[f.key] = true; });
         healthFieldsDraftMap = all;
         renderHealthFieldsChecklist();
+        persistHealthFieldsModalState(true);
       });
     }
     if (btnReset) {
@@ -993,6 +1021,7 @@
         HEALTH_FIELD_DEFS.forEach((f) => { cleared[f.key] = false; });
         healthFieldsDraftMap = cleared;
         renderHealthFieldsChecklist();
+        persistHealthFieldsModalState(true);
       });
     }
     if (btnSave) {
@@ -1010,3 +1039,18 @@
   window.loadHealth = loadHealth;
   window.saveHealth = saveHealth;
 })();
+
+  try {
+    const rawState = sessionStorage.getItem(HEALTH_MODAL_STATE_KEY);
+    if (rawState) {
+      const parsed = JSON.parse(rawState);
+      if (parsed && parsed.open) {
+        const restoreNow = () => openHealthFieldsModal(parsed.draft || null);
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(restoreNow, 120), { once: true });
+        } else {
+          setTimeout(restoreNow, 120);
+        }
+      }
+    }
+  } catch (_) {}
