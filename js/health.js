@@ -1150,12 +1150,178 @@
     return s;
   }
 
+
+  const HEALTH_HISTORY_SETTINGS_KEY = 'wm_health_history_settings_v1';
+  const HEALTH_SUMMARY_DEFS = [
+    { key: 'sleepDuration', label: 'Сон часов', aliases: ['сон часов', 'сон продолжительность'] },
+    { key: 'sleepDeepPct', label: 'Сон % глубокой фазы', aliases: ['сон % глубокой фазы'] },
+    { key: 'activeCalories', label: 'Активных калорий за день', aliases: ['активных калорий за день'] },
+    { key: 'steps', label: 'Шагов за день', aliases: ['шагов за день'] },
+    { key: 'extraActivity', label: 'Доп. активность', aliases: ['доп. активность', 'доп активность'] },
+    { key: 'extraDuration', label: 'Доп активность часов', aliases: ['доп активность часов'] },
+    { key: 'bloodPressure', label: 'Давление', aliases: ['давление'] },
+    { key: 'pulse', label: 'Пульс', aliases: ['пульс'] },
+    { key: 'spo2', label: 'Сатурация', aliases: ['сатурация'] },
+    { key: 'activityLevel', label: 'Уровень дневной активности', aliases: ['уровень дневной активности'] }
+  ];
+  let healthHistoryDraftSettings = null;
+
+  function getHealthHistorySettings() {
+    const std = window.HistorySettingsStandard;
+    const defaultKeys = HEALTH_SUMMARY_DEFS.slice(0, 3).map((d) => d.key);
+    const fallback = {
+      sort: readHealthHistorySort(),
+      dateFrom: '',
+      dateTo: '',
+      weekdays: [0, 1, 2, 3, 4, 5, 6],
+      summaryKeys: defaultKeys
+    };
+    if (std) {
+      const loaded = std.load(HEALTH_HISTORY_SETTINGS_KEY, fallback);
+      if (!Array.isArray(loaded.summaryKeys)) loaded.summaryKeys = defaultKeys;
+      return loaded;
+    }
+    return fallback;
+  }
+
+  function saveHealthHistorySettings(cfg) {
+    const std = window.HistorySettingsStandard;
+    const norm = std ? std.save(HEALTH_HISTORY_SETTINGS_KEY, cfg) : cfg;
+    writeHealthHistorySort(norm.sort === 'asc' ? 'asc' : 'desc');
+    return norm;
+  }
+
+  function renderHealthHistorySummaryChecklist(selectedKeys) {
+    const box = getEl('healthHistSummaryChecklist');
+    if (!box) return;
+    const set = new Set(Array.isArray(selectedKeys) ? selectedKeys : []);
+    box.innerHTML = '';
+    HEALTH_SUMMARY_DEFS.forEach((d) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'health-hist-summary-row';
+      const span = document.createElement('span');
+      span.textContent = d.label;
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = set.has(d.key);
+      cb.addEventListener('change', () => {
+        if (!healthHistoryDraftSettings) return;
+        const next = new Set(healthHistoryDraftSettings.summaryKeys || []);
+        if (cb.checked) next.add(d.key);
+        else next.delete(d.key);
+        healthHistoryDraftSettings.summaryKeys = Array.from(next);
+      });
+      lbl.appendChild(span);
+      lbl.appendChild(cb);
+      box.appendChild(lbl);
+    });
+  }
+
+  function openHealthHistorySettingsModal() {
+    const modal = getEl('healthHistorySettingsModal');
+    if (!modal) return;
+    const cur = getHealthHistorySettings();
+    healthHistoryDraftSettings = Object.assign({}, cur, {
+      weekdays: (cur.weekdays || []).slice(),
+      summaryKeys: (cur.summaryKeys || []).slice()
+    });
+    const fromEl = getEl('healthHistDateFrom');
+    const toEl = getEl('healthHistDateTo');
+    if (fromEl) fromEl.value = healthHistoryDraftSettings.dateFrom || '';
+    if (toEl) toEl.value = healthHistoryDraftSettings.dateTo || '';
+
+    const wdSet = new Set(healthHistoryDraftSettings.weekdays || []);
+    modal.querySelectorAll('input[data-health-hist-wd]').forEach((cb) => {
+      const day = Number(cb.getAttribute('data-health-hist-wd'));
+      cb.checked = wdSet.has(day);
+    });
+    renderHealthHistorySummaryChecklist(healthHistoryDraftSettings.summaryKeys);
+
+    if (typeof openModal === 'function') {
+      try { openModal('healthHistorySettingsModal'); } catch (_) { modal.classList.remove('hidden'); }
+    } else {
+      modal.classList.remove('hidden');
+    }
+    modal.classList.remove('hidden');
+  }
+
+  function closeHealthHistorySettingsModal() {
+    const modal = getEl('healthHistorySettingsModal');
+    if (!modal) return;
+    healthHistoryDraftSettings = null;
+    modal.classList.add('hidden');
+  }
+
+  (function initHealthHistorySettingsModal() {
+    const btnAllTime = getEl('btnHealthHistoryAllTime');
+    const btnSumAll = getEl('btnHealthHistSummaryAll');
+    const btnSumNone = getEl('btnHealthHistSummaryNone');
+    const btnSave = getEl('btnSaveHealthHistorySettings');
+    const modal = getEl('healthHistorySettingsModal');
+
+    if (btnAllTime) {
+      btnAllTime.addEventListener('click', () => {
+        const fromEl = getEl('healthHistDateFrom');
+        const toEl = getEl('healthHistDateTo');
+        if (fromEl) fromEl.value = '';
+        if (toEl) toEl.value = '';
+        if (healthHistoryDraftSettings) {
+          healthHistoryDraftSettings.dateFrom = '';
+          healthHistoryDraftSettings.dateTo = '';
+          healthHistoryDraftSettings.weekdays = [0, 1, 2, 3, 4, 5, 6];
+        }
+        if (modal) {
+          modal.querySelectorAll('input[data-health-hist-wd]').forEach((cb) => { cb.checked = true; });
+        }
+      });
+    }
+    if (btnSumAll) {
+      btnSumAll.addEventListener('click', () => {
+        const allKeys = HEALTH_SUMMARY_DEFS.map((d) => d.key);
+        if (healthHistoryDraftSettings) healthHistoryDraftSettings.summaryKeys = allKeys.slice();
+        renderHealthHistorySummaryChecklist(allKeys);
+      });
+    }
+    if (btnSumNone) {
+      btnSumNone.addEventListener('click', () => {
+        if (healthHistoryDraftSettings) healthHistoryDraftSettings.summaryKeys = [];
+        renderHealthHistorySummaryChecklist([]);
+      });
+    }
+    if (btnSave) {
+      btnSave.addEventListener('click', () => {
+        const cur = getHealthHistorySettings();
+        const fromEl = getEl('healthHistDateFrom');
+        const toEl = getEl('healthHistDateTo');
+        const wds = [];
+        if (modal) {
+          modal.querySelectorAll('input[data-health-hist-wd]').forEach((cb) => {
+            if (cb.checked) wds.push(Number(cb.getAttribute('data-health-hist-wd')));
+          });
+        }
+        const draftKeys = (healthHistoryDraftSettings && Array.isArray(healthHistoryDraftSettings.summaryKeys))
+          ? healthHistoryDraftSettings.summaryKeys
+          : cur.summaryKeys;
+        saveHealthHistorySettings({
+          sort: cur.sort,
+          dateFrom: fromEl ? fromEl.value : '',
+          dateTo: toEl ? toEl.value : '',
+          weekdays: wds.length ? wds : [0, 1, 2, 3, 4, 5, 6],
+          summaryKeys: draftKeys
+        });
+        closeHealthHistorySettingsModal();
+        renderHealthHistory();
+      });
+    }
+  })();
+
   function renderHealthHistory() {
     const box = getEl('healthHistoryList');
     const sortSel = getEl('healthHistorySort');
     if (!box) return;
 
-    const sortDir = readHealthHistorySort();
+    const histSettings = getHealthHistorySettings();
+    const sortDir = histSettings.sort === 'asc' ? 'asc' : 'desc';
     if (sortSel && sortSel.value !== sortDir) sortSel.value = sortDir;
 
     let rows = Array.isArray(healthRows) ? healthRows.slice() : [];
@@ -1168,6 +1334,9 @@
       if (m) return `${m[1]}-${m[2]}-${m[3]}`;
       return raw;
     };
+    if (window.HistorySettingsStandard) {
+      rows = window.HistorySettingsStandard.filterRows(rows, histSettings, toSortKey);
+    }
     rows.sort((a, b) => {
       const ia = toSortKey(a);
       const ib = toSortKey(b);
@@ -1214,6 +1383,29 @@
       });
 
       card.appendChild(header);
+
+      if (!isOpen && Array.isArray(histSettings.summaryKeys) && histSettings.summaryKeys.length) {
+        const sumSet = new Set(histSettings.summaryKeys);
+        const pills = [];
+        HEALTH_SUMMARY_DEFS.forEach((d) => {
+          if (!sumSet.has(d.key)) return;
+          const raw = getRowVal(row, d.aliases);
+          if (String(raw || '').trim() !== '') {
+            pills.push(`${d.label}: ${formatHealthHistoryMetricValue(d.key, raw)}`);
+          }
+        });
+        if (pills.length) {
+          const pillsEl = document.createElement('div');
+          pillsEl.className = 'health-history-summary-pills';
+          pills.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'health-history-summary-pill';
+            pill.textContent = txt;
+            pillsEl.appendChild(pill);
+          });
+          card.appendChild(pillsEl);
+        }
+      }
 
       if (isOpen) {
         const body = document.createElement('div');
@@ -1269,7 +1461,7 @@
       });
     }
     if (cfgBtn) {
-      cfgBtn.addEventListener('click', () => openHealthFieldsModal());
+      cfgBtn.addEventListener('click', () => openHealthHistorySettingsModal());
     }
   })();
 

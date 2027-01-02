@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.435';
+    const APP_VERSION = '2.436';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.435).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.436).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12025,4 +12025,58 @@ const calculateDietKbjuForDate = async () => {
   } else {
     bind();
   }
+})();
+
+(function registerHistorySettingsStandard() {
+  if (window.HistorySettingsStandard) return;
+  function normalize(cfg) {
+    const src = (cfg && typeof cfg === 'object') ? cfg : {};
+    const weekdays = Array.isArray(src.weekdays)
+      ? Array.from(new Set(src.weekdays.map(Number).filter((d) => d >= 0 && d <= 6)))
+      : [0, 1, 2, 3, 4, 5, 6];
+    const summaryKeys = Array.isArray(src.summaryKeys)
+      ? Array.from(new Set(src.summaryKeys.map(String)))
+      : null;
+    return {
+      sort: src.sort === 'asc' ? 'asc' : 'desc',
+      dateFrom: String(src.dateFrom || '').trim(),
+      dateTo: String(src.dateTo || '').trim(),
+      weekdays: weekdays.length ? weekdays : [0, 1, 2, 3, 4, 5, 6],
+      summaryKeys
+    };
+  }
+  function load(storageKey, fallbackCfg) {
+    const base = normalize(fallbackCfg);
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return base;
+      return normalize(Object.assign({}, base, JSON.parse(raw)));
+    } catch (_) {
+      return base;
+    }
+  }
+  function save(storageKey, cfg) {
+    const norm = normalize(cfg);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(norm));
+    } catch (_) {}
+    return norm;
+  }
+  function filterRows(rows, cfg, getIsoDate) {
+    const norm = normalize(cfg);
+    const wdSet = new Set(norm.weekdays);
+    return (Array.isArray(rows) ? rows : []).filter((row) => {
+      const iso = String(getIsoDate(row) || '').trim();
+      if (!iso) return true;
+      if (norm.dateFrom && iso < norm.dateFrom) return false;
+      if (norm.dateTo && iso > norm.dateTo) return false;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+      if (m) {
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        if (!isNaN(dt.getTime()) && !wdSet.has(dt.getDay())) return false;
+      }
+      return true;
+    });
+  }
+  window.HistorySettingsStandard = { normalize, load, save, filterRows };
 })();
