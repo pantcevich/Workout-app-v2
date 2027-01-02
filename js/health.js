@@ -265,15 +265,46 @@
   }
 
   function bindDurationInput(inputEl, label, maxHours) {
-    if (!inputEl) return;
-    const applyAndValidate = () => {
-      const raw = String(inputEl.value || '').trim();
-      if (!raw) {
-        inputEl.value = '';
-        setFieldValidationError(inputEl, '');
+    if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
+    inputEl.dataset.healthDurationBound = '1';
+
+    let isClearing = false;
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
+      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
+      const val = String(inputEl.value || '');
+      // Full selection -> allow clean empty clear
+      if (start === 0 && end === val.length && val.length > 0) {
+        isClearing = true;
+      }
+      // Backspace right after ':' -> delete ':' and preceding digit so user isn't stuck on minutes
+      if (e.key === 'Backspace' && start === end && start > 0 && val[start - 1] === ':') {
+        e.preventDefault();
+        const nextVal = val.slice(0, Math.max(0, start - 2)) + val.slice(start);
+        inputEl.value = nextVal;
+        const pos = Math.max(0, start - 2);
+        inputEl.setSelectionRange(pos, pos);
+        if (inputEl.classList.contains('health-input-invalid')) {
+          setFieldValidationError(inputEl, '');
+        }
         saveDraftForCurrentDate();
         syncSaveButtonState();
-        return;
+      }
+    });
+
+    const applyAndValidate = () => {
+      const raw = String(inputEl.value || '').trim();
+      if (!raw || isClearing) {
+        isClearing = false;
+        if (!raw) {
+          inputEl.value = '';
+          setFieldValidationError(inputEl, '');
+          saveDraftForCurrentDate();
+          syncSaveButtonState();
+          return;
+        }
       }
       const formatted = formatDurationHhMm(raw);
       if (formatted && formatted !== inputEl.value) {
@@ -282,9 +313,11 @@
       validateDurationField(inputEl, label, maxHours);
       saveDraftForCurrentDate();
     };
+
     inputEl.addEventListener('blur', applyAndValidate);
     inputEl.addEventListener('change', applyAndValidate);
     inputEl.addEventListener('input', () => {
+      isClearing = false;
       if (inputEl.classList.contains('health-input-invalid')) {
         setFieldValidationError(inputEl, '');
       }
