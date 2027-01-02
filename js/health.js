@@ -268,44 +268,30 @@
     if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
     inputEl.dataset.healthDurationBound = '1';
 
-    let isEditingDigits = false;
     let suppressNextBlurFormat = false;
-
-    const clearAll = () => {
-      inputEl.value = '';
-      isEditingDigits = true;
-      suppressNextBlurFormat = true;
-      setFieldValidationError(inputEl, '');
-      saveDraftForCurrentDate();
-      syncSaveButtonState();
-    };
 
     inputEl.addEventListener('focus', () => {
       suppressNextBlurFormat = false;
-    });
-
-    inputEl.addEventListener('beforeinput', (e) => {
-      const t = e.inputType || '';
-      if (t === 'deleteContentBackward' || t === 'deleteContentForward' || t === 'deleteByCut' || t === 'deleteByDrag') {
-        const val = String(inputEl.value || '');
-        const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
-        const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
-        if (val.length > 0 && (start === 0 && end === val.length || val.includes(':'))) {
-          e.preventDefault();
-          clearAll();
-        }
-      }
     });
 
     inputEl.addEventListener('keydown', (e) => {
       if (e.key !== 'Backspace' && e.key !== 'Delete') return;
       const val = String(inputEl.value || '');
       if (!val) return;
-      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
-      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
-      if (start === 0 && end === val.length || val.includes(':')) {
+      const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : val.length;
+      const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : val.length;
+      if (e.key === 'Backspace' && start === end && start > 0 && val[start - 1] === ':') {
         e.preventDefault();
-        clearAll();
+        const nextVal = val.slice(0, Math.max(0, start - 2)) + val.slice(start);
+        inputEl.value = nextVal;
+        const pos = Math.max(0, start - 2);
+        try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
+        suppressNextBlurFormat = nextVal.trim() === '';
+        if (inputEl.classList.contains('health-input-invalid')) {
+          setFieldValidationError(inputEl, '');
+        }
+        saveDraftForCurrentDate();
+        syncSaveButtonState();
       }
     });
 
@@ -313,7 +299,6 @@
       const raw = String(inputEl.value || '').trim();
       if (!raw || suppressNextBlurFormat) {
         inputEl.value = '';
-        isEditingDigits = false;
         suppressNextBlurFormat = false;
         setFieldValidationError(inputEl, '');
         saveDraftForCurrentDate();
@@ -324,7 +309,6 @@
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
-      isEditingDigits = false;
       validateDurationField(inputEl, label, maxHours);
       saveDraftForCurrentDate();
     };
@@ -489,7 +473,9 @@
       healthRows = rows;
       writeCachedRows(rows);
       const dateVal = getEl('healthDate')?.value.trim() || todayRu();
-      if (document.activeElement !== getEl('healthSleepDuration') && document.activeElement !== getEl('healthExtraDuration')) {
+      const keyIso = ruToIso(dateVal) || dateVal;
+      const hasDraft = Object.prototype.hasOwnProperty.call(readDraftMap(), keyIso);
+      if (!hasDraft && document.activeElement !== getEl('healthSleepDuration') && document.activeElement !== getEl('healthExtraDuration')) {
         applyRowToForm(dateVal);
       }
       if (typeof logMsg === 'function') {
