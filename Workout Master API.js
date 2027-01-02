@@ -1,4 +1,4 @@
-const APP_VERSION = '2.395';
+const APP_VERSION = '2.396';
 
 const CONFIG = {
   USERS_SHEET_NAME: 'Пользователи',
@@ -6,7 +6,8 @@ const CONFIG = {
   USER_PROFILE_SHEET_NAME: 'Пользователь',
   STRATEGY_SHEET_NAME: 'стратегия',
   WORKOUTS_SHEET_NAME: 'данные тренировок',
-  MEASUREMENTS_SHEET_NAME: 'Замеры'
+  MEASUREMENTS_SHEET_NAME: 'Замеры',
+  HEALTH_SHEET_NAME: 'здоровье'
 };
 
 const USER_REGISTRY_HEADERS = [
@@ -34,7 +35,7 @@ function handleRequest(e, method) {
   const action = String(params.action || '').trim();
   const READ_ONLY_ACTIONS = new Set([
     'getProfile', 'getWorkout', 'getTodayWorkout', 'getAnalytics',
-    'getMeasurements', 'getDiet', 'getRecipes', 'getStrategy', 'getMeta'
+    'getMeasurements', 'getHealth', 'getDiet', 'getRecipes', 'getStrategy', 'getMeta'
   ]);
   const isReadOnly = READ_ONLY_ACTIONS.has(action);
   const lock = isReadOnly ? null : LockService.getScriptLock();
@@ -112,6 +113,14 @@ function handleRequest(e, method) {
       }
       case 'saveMeasurement': {
         const data = handleSaveMeasurement(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'getHealth': {
+        const data = handleGetHealth(userSpreadsheet, params, auth);
+        return jsonResponse({ ok: true, version: APP_VERSION, ...data });
+      }
+      case 'saveHealth': {
+        const data = handleSaveHealth(userSpreadsheet, params, auth);
         return jsonResponse({ ok: true, version: APP_VERSION, ...data });
       }
       case 'getDiet': {
@@ -2338,4 +2347,127 @@ function handleDeleteRecipe(userSpreadsheet, params, auth) {
   sheet.deleteRow(targetRow);
   invalidateDietCache_(auth, true);
   return { user: auth.username, deleted: true, row: targetRow, title };
+}
+
+
+function getHealthSheetFlexible(userSpreadsheet) {
+  return (
+    userSpreadsheet.getSheetByName(CONFIG.HEALTH_SHEET_NAME) ||
+    userSpreadsheet.getSheetByName('Здоровье') ||
+    userSpreadsheet.getSheetByName('здоровье') ||
+    null
+  );
+}
+
+function formatHealthCellValue_(headerName, val) {
+  const norm = normalizeHeader(headerName);
+  if (val === '' || val === null || val === undefined) return '';
+  if (norm === 'дата') {
+    return formatDateRu(val);
+  }
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    const h = val.getHours();
+    const m = val.getMinutes();
+    return h + ':' + ('0' + m).slice(-2);
+  }
+  return String(val).trim();
+}
+
+function resolveHealthHeaderValue_(item, headerName) {
+  if (!item || typeof item !== 'object') return '';
+  const norm = normalizeHeader(headerName);
+  if (Object.prototype.hasOwnProperty.call(item, headerName)) return item[headerName];
+  const aliases = {
+    'урорвень дневной активности': ['уровень дневной активности', 'урорвень дневной активности', 'активность'],
+    'уровень дневной активности': ['уровень дневной активности', 'урорвень дневной активности', 'активность'],
+    'доп активность кол-во': ['доп. активность кол-во', 'доп активность кол-во', 'доп активность длительность'],
+    'доп. активность': ['доп. активность', 'доп активность']
+  };
+  const list = aliases[norm] || [];
+  for (let i = 0; i < list.length; i++) {
+    const key = list[i];
+    if (Object.prototype.hasOwnProperty.call(item, key)) return item[key];
+  }
+  const keys = Object.keys(item);
+  for (let i = 0; i < keys.length; i++) {
+    if (normalizeHeader(keys[i]) === norm) return item[keys[i]];
+  }
+  return '';
+}
+
+function handleGetHealth(userSpreadsheet, params, auth) {
+  const sheet = getHealthSheetFlexible(userSpreadsheet);
+  if (!sheet) {
+    throw new Error('Лист "' + CONFIG.HEALTH_SHEET_NAME + '" не найден');
+  }
+  const lastRow = sheet.getLastRow();
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  if (lastRow < 2) {
+    return { user: auth.username, rows: [] };
+  }
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  const rawRows = sheet.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  const rows = [];
+
+  rawRows.forEach(r => {
+    const obj = {};
+    let hasData = false;
+    headers.forEach((h, idx) => {
+      if (!h) return;
+      const val = formatHealthCellValue_(h, r[idx]);
+      if (val !== '') hasData = true;
+      obj[h] = val;
+    });
+    if (hasData) rows.push(obj);
+  });
+
+  return { user: auth.username, rows };
+}
+
+function handleSaveHealth(userSpreadsheet, params, auth) {
+  const sheet = getHealthSheetFlexible(userSpreadsheet);
+  if (!sheet) {
+    throw new Error('Лист "' + CONFIG.HEALTH_SHEET_NAME + '" не найден');
+  }
+  const item = (params && params.row && typeof params.row === 'object') ? params.row : params;
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || '').trim());
+  let dateColIdx = -1;
+  headers.forEach((h, idx) => {
+    if (normalizeHeader(h) === 'дата' && dateColIdx === -1) dateColIdx = idx + 1;
+  });
+
+  const incomingDateRaw = resolveHealthHeaderValue_(item, 'дата');
+  const incomingDateKey = normalizeDateComparable(incomingDateRaw);
+
+  let targetRow = -1;
+  const currentLastRow = sheet.getLastRow();
+  if (currentLastRow >= 2 && dateColIdx !== -1 && incomingDateKey) {
+    const dateVals = sheet.getRange(2, dateColIdx, currentLastRow - 1, 1).getValues();
+    for (let i = 0; i < dateVals.length; i++) {
+      if (normalizeDateComparable(dateVals[i][0]) === incomingDateKey) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (targetRow === -1) {
+    const lastFilledRow = findLastFilledMeasurementRowIndex(sheet, headers, -1);
+    targetRow = Math.max(2, lastFilledRow + 1);
+  }
+
+  if (targetRow > sheet.getMaxRows()) {
+    sheet.insertRowAfter(sheet.getMaxRows());
+  }
+
+  for (let col = 1; col <= headers.length; col++) {
+    const h = headers[col - 1];
+    if (!h) continue;
+    const val = resolveHealthHeaderValue_(item, h);
+    sheet.getRange(targetRow, col).setValue(val === undefined || val === null ? '' : val);
+  }
+
+  SpreadsheetApp.flush();
+  return { user: auth.username, saved: true, rowIndex: targetRow };
 }
