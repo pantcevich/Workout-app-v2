@@ -4148,3 +4148,26 @@ body.health-modal-open {
   margin: 6px 0 0 18px;
   padding: 0;
 }
+
+#deviceCacheClearModal .cache-mode-option {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 11px 14px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+#deviceCacheClearModal .cache-mode-option span {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+#deviceCacheClearModal .cache-mode-option input[type="radio"] {
+  flex: 0 0 auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+}
