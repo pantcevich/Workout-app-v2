@@ -931,6 +931,13 @@
     } catch (_) {}
   }
 
+  function setHealthModalScrollLock(locked) {
+    try {
+      document.documentElement.classList.toggle('health-modal-open', !!locked);
+      document.body.classList.toggle('health-modal-open', !!locked);
+    } catch (_) {}
+  }
+
   function openHealthFieldsModal(restoreDraft) {
     const modal = getEl('healthFieldsModal');
     const btn = getEl('btnHealthFieldsSettings');
@@ -947,6 +954,7 @@
       modal.classList.remove('hidden');
     }
     modal.classList.remove('hidden');
+    setHealthModalScrollLock(true);
     if (btn) btn.setAttribute('aria-expanded', 'true');
     persistHealthFieldsModalState(true);
   }
@@ -957,6 +965,7 @@
     if (!modal) return;
     healthFieldsDraftMap = null;
     modal.classList.add('hidden');
+    setHealthModalScrollLock(false);
     if (btn) btn.setAttribute('aria-expanded', 'false');
     persistHealthFieldsModalState(false);
   }
@@ -1038,6 +1047,31 @@
 
   window.loadHealth = loadHealth;
   window.saveHealth = saveHealth;
+
+  (function bindHealthModalSwipeGuard() {
+    let startY = 0;
+    document.addEventListener('touchstart', (e) => {
+      const modal = getEl('healthFieldsModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.touches && e.touches.length) startY = e.touches[0].clientY;
+    }, { passive: true, capture: true });
+
+    document.addEventListener('touchmove', (e) => {
+      const modal = getEl('healthFieldsModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (!e.touches || !e.touches.length) return;
+      const dy = e.touches[0].clientY - startY;
+      const checklist = getEl('healthFieldsChecklist');
+      const target = e.target;
+      const insideChecklist = !!(checklist && target && checklist.contains(target));
+      const atTop = !insideChecklist || checklist.scrollTop <= 0;
+      if (dy > 0 && atTop) {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false, capture: true });
+  })();
+
 })();
 
   try {

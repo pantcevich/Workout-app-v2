@@ -4086,3 +4086,22 @@
 #healthFieldsChecklist {
   overscroll-behavior: contain;
 }
+
+html.health-modal-open,
+body.health-modal-open {
+  overscroll-behavior: none !important;
+  overscroll-behavior-y: none !important;
+}
+#healthFieldsModal {
+  overscroll-behavior: none !important;
+  touch-action: none;
+}
+#healthFieldsModal .modal-window {
+  overscroll-behavior: contain !important;
+  touch-action: pan-y;
+}
+#healthFieldsChecklist {
+  overscroll-behavior: contain !important;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
