@@ -934,6 +934,16 @@
     if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
+  // Guard healthFieldsModal against Escape / external close helpers
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = getEl('healthFieldsModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        e.stopImmediatePropagation();
+      }
+    }
+  }, true);
+
   function initHealthFieldsPopover() {
     const btn = getEl('btnHealthFieldsSettings');
     const modal = getEl('healthFieldsModal');
@@ -953,8 +963,21 @@
     if (btnClose) btnClose.addEventListener('click', closeHealthFieldsModal);
     if (modal) {
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeHealthFieldsModal();
+        e.stopPropagation();
       });
+      let touchStartY = 0;
+      modal.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length) touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      modal.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const dy = e.touches[0].clientY - touchStartY;
+        const checklist = getEl('healthFieldsChecklist');
+        const atTop = !checklist || checklist.scrollTop <= 0;
+        if (dy > 0 && atTop && e.cancelable) {
+          e.preventDefault();
+        }
+      }, { passive: false });
     }
     if (btnAll) {
       btnAll.addEventListener('click', () => {
@@ -966,9 +989,9 @@
     }
     if (btnReset) {
       btnReset.addEventListener('click', () => {
-        const defaults = {};
-        HEALTH_FIELD_DEFS.forEach((f) => { defaults[f.key] = true; });
-        healthFieldsDraftMap = defaults;
+        const cleared = {};
+        HEALTH_FIELD_DEFS.forEach((f) => { cleared[f.key] = false; });
+        healthFieldsDraftMap = cleared;
         renderHealthFieldsChecklist();
       });
     }

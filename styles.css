@@ -4080,3 +4080,9 @@
 #healthFieldsChecklist .health-field-row + .health-field-row {
   margin-top: 0 !important;
 }
+
+#healthFieldsModal,
+#healthFieldsModal .modal-window,
+#healthFieldsChecklist {
+  overscroll-behavior: contain;
+}
