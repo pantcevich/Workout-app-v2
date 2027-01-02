@@ -267,9 +267,13 @@
     const spo2 = getEl('healthSpo2');
     const actLevel = getEl('healthActivityLevel');
 
-    if (applyDraftIfExists(dateRu)) {
+    const isEditingThisDate = !!(found && healthEditUnlockedForDate === keyIso);
+    if (found && !isEditingThisDate) {
+      clearDraftForDate(dateRu);
+    } else if (applyDraftIfExists(dateRu)) {
       setStatusHint(found ? 'Черновик (не сохранено)' : 'Новая запись (черновик)');
       validateHealthForm();
+      syncHealthLockState(dateRu);
       return;
     }
     if (!found) {
@@ -688,8 +692,11 @@
       const keyIso = ruToIso(dateVal) || dateVal;
       const activeId = document.activeElement ? document.activeElement.id : '';
       const isEditingHealth = ['healthSleepDuration', 'healthExtraDuration', 'healthBloodPressure'].includes(activeId);
-      if (!isEditingHealth) {
+      const isUnlockedForDate = healthEditUnlockedForDate === keyIso;
+      if (!isEditingHealth && !isUnlockedForDate) {
         applyRowToForm(dateVal);
+      } else {
+        syncHealthLockState(dateVal);
       }
       if (typeof logMsg === 'function') {
         const draftSnap = readDraftMap()[keyIso] || null;
