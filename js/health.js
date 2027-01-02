@@ -480,15 +480,41 @@
     };
   }
 
+  function isDurationValueValid(raw, maxHours) {
+    const s = String(raw || '').trim();
+    if (!s) return true;
+    const formatted = formatDurationHhMm(s);
+    const m = formatted.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return false;
+    const hours = parseInt(m[1], 10);
+    const mins = parseInt(m[2], 10);
+    if (mins < 0 || mins > 59) return false;
+    if (hours < 0 || hours > maxHours) return false;
+    return true;
+  }
+
+  function isBloodPressureValueValid(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return true;
+    const formatted = formatBloodPressure(s);
+    const m = formatted.match(/^(\d{2,3})\/(\d{1,3})$/);
+    if (!m) return false;
+    const sys = parseInt(m[1], 10);
+    const dia = parseInt(m[2], 10);
+    if (sys < 60 || sys > 260 || dia < 30 || dia > 160) return false;
+    if (sys <= dia || (sys - dia) < 10) return false;
+    return true;
+  }
+
   function syncSaveButtonState(isValid) {
     const btnSave = getEl('btnSaveHealth');
     if (!btnSave) return;
     const valid = typeof isValid === 'boolean'
       ? isValid
       : (
-          validateDurationField(getEl('healthSleepDuration'), 'Сон часов', 24).ok &&
-          validateDurationField(getEl('healthExtraDuration'), 'Доп активность часов', 24).ok &&
-          validateBloodPressureField(getEl('healthBloodPressure')).ok
+          isDurationValueValid(getEl('healthSleepDuration')?.value || '', 24) &&
+          isDurationValueValid(getEl('healthExtraDuration')?.value || '', 24) &&
+          isBloodPressureValueValid(getEl('healthBloodPressure')?.value || '')
         );
     btnSave.disabled = !valid;
     btnSave.classList.toggle('is-disabled', !valid);
@@ -533,7 +559,8 @@
         applyRowToForm(dateVal);
       }
       if (typeof logMsg === 'function') {
-        logMsg(`Загружено записей здоровья: ${rows.length}.`);
+        const draftSnap = readDraftMap()[keyIso] || null;
+        logMsg(`Загружено записей здоровья: ${rows.length}. draft=${draftSnap ? JSON.stringify(draftSnap) : 'null'}`);
       }
     } catch (err) {
       if (typeof logMsg === 'function') {
