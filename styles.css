@@ -3806,34 +3806,70 @@
       display: inline-block;
     }
 
-
-/* v2.397: Health form layout — wide labels, right-aligned inputs */
+/* v2.398: Health form layout — compact inputs for "средне - высокий", wrapping labels */
 #healthSubtabToday .measurements-grid {
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 #healthSubtabToday .meas-field-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 #healthSubtabToday .meas-name-chip {
   flex: 1 1 auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: auto;
+  min-width: 110px;
+  max-width: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 #healthSubtabToday .meas-input-row {
   flex: 0 0 auto;
-  width: min(220px, 52vw);
+  width: auto;
   display: flex;
   justify-content: flex-end;
+  gap: 0;
+  grid-template-columns: none;
 }
 #healthSubtabToday .meas-input-row .date-input-wrap,
 #healthSubtabToday .meas-input-row .input-with-suffix,
 #healthSubtabToday .meas-input-row input,
 #healthSubtabToday .meas-input-row select {
+  width: 168px;
+  max-width: 168px;
+  min-width: 0;
+}
+#healthSubtabToday .meas-input-row .input-with-suffix input {
   width: 100%;
+  max-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+@media (max-width: 400px) {
+  #healthSubtabToday .meas-field-line {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  #healthSubtabToday .meas-name-chip {
+    flex: 1 1 100%;
+  }
+  #healthSubtabToday .meas-input-row {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  #healthSubtabToday .meas-input-row .date-input-wrap,
+  #healthSubtabToday .meas-input-row .input-with-suffix,
+  #healthSubtabToday .meas-input-row input,
+  #healthSubtabToday .meas-input-row select {
+    width: 100%;
+    max-width: 220px;
+  }
 }
