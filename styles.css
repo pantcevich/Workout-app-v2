@@ -4427,3 +4427,77 @@ body.health-modal-open {
   border: 1px solid rgba(56, 189, 248, 0.28);
   color: var(--text, #e2e8f0);
 }
+
+.hist-date-field {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.hist-date-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.72);
+  padding: 0 10px;
+  height: 38px;
+}
+.hist-date-input {
+  width: 100%;
+  height: 100%;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  padding: 0 !important;
+  outline: none;
+}
+.hist-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.75) sepia(1) saturate(3) hue-rotate(165deg);
+  opacity: 0.95;
+  cursor: pointer;
+}
+#healthHistorySettingsModal .health-hist-summary-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  max-height: 260px;
+  overflow-y: auto;
+}
+@media (max-width: 480px) {
+  #healthHistorySettingsModal .health-hist-summary-list {
+    grid-template-columns: 1fr !important;
+  }
+}
+#healthHistorySettingsModal .health-hist-summary-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-width: 0;
+}
+#healthHistorySettingsModal .health-hist-summary-row span {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#healthHistorySettingsModal .health-hist-summary-row input[type="checkbox"] {
+  flex: 0 0 auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}

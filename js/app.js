@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.436';
+    const APP_VERSION = '2.437';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.436).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.437).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12079,4 +12079,26 @@ const calculateDietKbjuForDate = async () => {
     });
   }
   window.HistorySettingsStandard = { normalize, load, save, filterRows };
+})();
+
+(function bindMeasSummarySelectAll() {
+  function attach() {
+    const btn = document.getElementById('btnMeasSummarySelectAll');
+    if (!btn || btn.dataset.boundSelectAll) return;
+    btn.dataset.boundSelectAll = '1';
+    btn.addEventListener('click', () => {
+      const modal = document.getElementById('measSummarySettingsModal');
+      if (!modal) return;
+      const cbs = modal.querySelectorAll('input[type="checkbox"]:not([data-meas-history-weekday]):not([data-meas-history-day-id])');
+      cbs.forEach((cb) => {
+        cb.checked = true;
+        cb.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attach, { once: true });
+  } else {
+    attach();
+  }
 })();
