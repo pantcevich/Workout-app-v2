@@ -1229,6 +1229,11 @@
     const toEl = getEl('healthHistDateTo');
     if (fromEl) fromEl.value = healthHistoryDraftSettings.dateFrom || '';
     if (toEl) toEl.value = healthHistoryDraftSettings.dateTo || '';
+    const fromTxt = getEl('healthHistDateFromText');
+    const toTxt = getEl('healthHistDateToText');
+    const toRu = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+    if (fromTxt) fromTxt.value = toRu(healthHistoryDraftSettings.dateFrom || '');
+    if (toTxt) toTxt.value = toRu(healthHistoryDraftSettings.dateTo || '');
 
     const wdSet = new Set(healthHistoryDraftSettings.weekdays || []);
     modal.querySelectorAll('input[data-health-hist-wd]').forEach((cb) => {
@@ -1265,6 +1270,10 @@
         const toEl = getEl('healthHistDateTo');
         if (fromEl) fromEl.value = '';
         if (toEl) toEl.value = '';
+        const fromTxt = getEl('healthHistDateFromText');
+        const toTxt = getEl('healthHistDateToText');
+        if (fromTxt) fromTxt.value = '';
+        if (toTxt) toTxt.value = '';
         if (healthHistoryDraftSettings) {
           healthHistoryDraftSettings.dateFrom = '';
           healthHistoryDraftSettings.dateTo = '';

@@ -4561,3 +4561,91 @@ body.health-modal-open {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* === Shared History Settings Style Module (.history-settings-modal) === */
+.history-settings-modal .modal-window {
+  max-width: 460px;
+  padding: 14px 16px;
+}
+.history-settings-modal .hist-date-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--input-bg, rgba(15, 23, 42, 0.72));
+  padding-right: 34px;
+  box-sizing: border-box;
+}
+.history-settings-modal .hist-date-text,
+.history-settings-modal .date-text-input {
+  width: 100%;
+  height: 38px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-family: inherit !important;
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  padding: 0 10px !important;
+  outline: none;
+}
+.history-settings-modal .calendar-trigger-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 6px 0 0 !important;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.history-settings-modal .health-hist-summary-list,
+.history-settings-modal #measSummaryChecklist {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  max-height: 260px;
+  overflow-y: auto;
+}
+@media (max-width: 520px) {
+  .history-settings-modal .health-hist-summary-list,
+  .history-settings-modal #measSummaryChecklist {
+    grid-template-columns: 1fr !important;
+  }
+}
+.history-settings-modal .health-hist-summary-row,
+.history-settings-modal .meas-summary-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+  font-family: inherit !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  color: var(--text) !important;
+  cursor: pointer;
+}
+.history-settings-modal .health-hist-summary-row span,
+.history-settings-modal .meas-summary-row span {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-settings-modal .hist-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}

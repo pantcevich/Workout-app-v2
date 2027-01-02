@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.438';
+    const APP_VERSION = '2.439';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.438).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.439).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12113,4 +12113,50 @@ const calculateDietKbjuForDate = async () => {
       else m.classList.remove('hidden');
     }
   };
+})();
+
+(function registerHistorySettingsStyleModule() {
+  if (window.HistorySettingsStyleModule) return;
+  function isoToRu(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+  }
+  function ruToIsoLocal(ru) {
+    const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(ru || '').trim());
+    if (!m) return '';
+    return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+  function bindDatePair(textId, dateId, btnId) {
+    const txt = document.getElementById(textId);
+    const dt = document.getElementById(dateId);
+    const btn = document.getElementById(btnId);
+    if (!txt || !dt) return;
+    if (dt.value) txt.value = isoToRu(dt.value);
+    dt.addEventListener('change', () => {
+      txt.value = dt.value ? isoToRu(dt.value) : '';
+    });
+    txt.addEventListener('change', () => {
+      const iso = ruToIsoLocal(txt.value);
+      if (iso) dt.value = iso;
+    });
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (typeof dt.showPicker === 'function') {
+          try { dt.showPicker(); return; } catch (_) {}
+        }
+        dt.focus();
+        dt.click();
+      });
+    }
+  }
+  function init() {
+    bindDatePair('healthHistDateFromText', 'healthHistDateFrom', 'btnPickHealthHistDateFrom');
+    bindDatePair('healthHistDateToText', 'healthHistDateTo', 'btnPickHealthHistDateTo');
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+  window.HistorySettingsStyleModule = { className: 'history-settings-modal', bindDatePair, isoToRu, ruToIsoLocal };
 })();

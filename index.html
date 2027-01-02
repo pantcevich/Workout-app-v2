@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.438</title>
+  <title>LifeLog — v2.439</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -20,7 +20,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.438</span>
+      <span class="top-status-version">v2.439</span>
     </div>
 
     <header class="topbar">
@@ -894,7 +894,7 @@
             <h3 style="margin: 0;">Журнал событий</h3>
             <button id="btnCopyLog" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">скопировать</button>
           </div>
-          <div id="logBox" class="log-box">Приложение v2.438 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.439 готово к работе.</div>
           <div style="margin-top: 10px;">
             <button id="btnClearDeviceCache" type="button" class="secondary device-cache-btn">очистка кэша устройства</button>
           </div>
@@ -1400,7 +1400,7 @@
   </div>
 
   <!-- Модальное окно: настройка истории здоровья (стандарт истории) -->
-  <div id="healthHistorySettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="healthHistorySettingsTitle">
+  <div id="healthHistorySettingsModal" class="modal-backdrop history-settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="healthHistorySettingsTitle">
     <div class="modal-window" style="max-width: 460px; padding: 14px 16px;">
       <div class="modal-header" style="margin-bottom: 8px;">
         <h3 id="healthHistorySettingsTitle">Настройка истории здоровья</h3>
@@ -1415,13 +1415,17 @@
           <label class="hist-date-field">
             <span>С даты</span>
             <span class="hist-date-box">
-              <input id="healthHistDateFrom" type="date" class="hist-date-input" />
+              <input id="healthHistDateFromText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input hist-date-text" aria-label="С даты" style="height: 38px;" />
+              <button id="btnPickHealthHistDateFrom" type="button" class="calendar-trigger-btn" title="Выбрать начальную дату в календаре" aria-label="Выбрать начальную дату в календаре">📅</button>
+              <input id="healthHistDateFrom" type="date" aria-label="Календарь начальной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
             </span>
           </label>
           <label class="hist-date-field">
             <span>По дату</span>
             <span class="hist-date-box">
-              <input id="healthHistDateTo" type="date" class="hist-date-input" />
+              <input id="healthHistDateToText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input hist-date-text" aria-label="По дату" style="height: 38px;" />
+              <button id="btnPickHealthHistDateTo" type="button" class="calendar-trigger-btn" title="Выбрать конечную дату в календаре" aria-label="Выбрать конечную дату в календаре">📅</button>
+              <input id="healthHistDateTo" type="date" aria-label="Календарь конечной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
             </span>
           </label>
         </div>
@@ -1626,7 +1630,7 @@
 
 
   <!-- Модальное окно: Настройка показателей на свёрнутых плашках замеров -->
-  <div id="measSummarySettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="measSummarySettingsTitle">
+  <div id="measSummarySettingsModal" class="modal-backdrop history-settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="measSummarySettingsTitle">
     <div class="modal-window" style="max-width: 440px; padding: 14px 16px;">
       <div class="modal-header" style="margin-bottom: 8px;">
         <h3 id="measSummarySettingsTitle">Настройка истории замеров</h3>
