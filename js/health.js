@@ -92,6 +92,9 @@
       if (pulse) pulse.value = '';
       if (spo2) spo2.value = '';
       if (actLevel) actLevel.value = '';
+      setFieldValidationError(sleepDur, '');
+      setFieldValidationError(extraDur, '');
+      setFieldValidationError(bp, '');
       setStatusHint('Новая запись');
       return;
     }
@@ -116,6 +119,28 @@
   }
 
 
+  function setFieldValidationError(inputEl, message) {
+    if (!inputEl) return;
+    const line = inputEl.closest('.meas-field-line');
+    const errId = inputEl.id + 'Error';
+    let errEl = document.getElementById(errId);
+    if (message) {
+      inputEl.classList.add('health-input-invalid');
+      inputEl.setAttribute('aria-invalid', 'true');
+      if (!errEl && line) {
+        errEl = document.createElement('div');
+        errEl.id = errId;
+        errEl.className = 'health-field-error';
+        line.insertAdjacentElement('afterend', errEl);
+      }
+      if (errEl) errEl.textContent = message;
+    } else {
+      inputEl.classList.remove('health-input-invalid');
+      inputEl.removeAttribute('aria-invalid');
+      if (errEl) errEl.remove();
+    }
+  }
+
   function formatDurationHhMm(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
@@ -135,55 +160,145 @@
     return s;
   }
 
-  function bindDurationInput(inputEl) {
+  function validateDurationField(inputEl, label, maxHours) {
+    if (!inputEl) return { ok: true, value: '' };
+    const raw = String(inputEl.value || '').trim();
+    if (!raw) {
+      setFieldValidationError(inputEl, '');
+      return { ok: true, value: '' };
+    }
+    const formatted = formatDurationHhMm(raw);
+    const m = formatted.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) {
+      const msg = `${label}: введите время в формате Ч:ММ (например, 7:40 или 0740)`;
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    const hours = parseInt(m[1], 10);
+    const mins = parseInt(m[2], 10);
+    if (mins < 0 || mins > 59) {
+      const msg = `${label}: минуты должны быть от 00 до 59`;
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    if (hours < 0 || hours > maxHours) {
+      const msg = `${label}: часы должны быть от 0 до ${maxHours}`;
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    const normalized = `${hours}:${String(mins).padStart(2, '0')}`;
+    if (inputEl.value !== normalized) inputEl.value = normalized;
+    setFieldValidationError(inputEl, '');
+    return { ok: true, value: normalized };
+  }
+
+  function bindDurationInput(inputEl, label, maxHours) {
     if (!inputEl) return;
-    const applyFormat = () => {
+    const applyAndValidate = () => {
       const formatted = formatDurationHhMm(inputEl.value);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
+      validateDurationField(inputEl, label, maxHours);
     };
-    inputEl.addEventListener('blur', applyFormat);
-    inputEl.addEventListener('change', applyFormat);
+    inputEl.addEventListener('blur', applyAndValidate);
+    inputEl.addEventListener('change', applyAndValidate);
+    inputEl.addEventListener('input', () => {
+      if (inputEl.classList.contains('health-input-invalid')) {
+        setFieldValidationError(inputEl, '');
+      }
+    });
   }
-
 
   function formatBloodPressure(raw) {
     const s = String(raw || '').trim();
     if (!s) return '';
-    const slashMatch = s.match(/^(\d{2,3})\s*[/\\-]\s*(\d{2,3})$/);
+    const slashMatch = s.match(/^(\d{1,3})\s*[/\\-]\s*(\d{1,3})$/);
     if (slashMatch) {
       return `${parseInt(slashMatch[1], 10)}/${parseInt(slashMatch[2], 10)}`;
     }
     const digits = s.replace(/\D+/g, '');
-    if (digits.length === 5) {
-      // e.g. 980 -> no, 12078 -> 120/78, 98075 -> 98/075 (rare)
-      const sys = parseInt(digits.slice(0, 3), 10);
-      if (sys >= 130 && digits[2] === '7' || digits[2] === '8' || digits[2] === '9') {
-        return `${parseInt(digits.slice(0, 2), 10)}/${parseInt(digits.slice(2), 10)}`;
-      }
-      return `${sys}/${parseInt(digits.slice(3), 10)}`;
-    }
     if (digits.length === 6) {
       return `${parseInt(digits.slice(0, 3), 10)}/${parseInt(digits.slice(3), 10)}`;
     }
+    if (digits.length === 5) {
+      const sys3 = parseInt(digits.slice(0, 3), 10);
+      const dia2 = parseInt(digits.slice(3), 10);
+      if (sys3 >= 90 && sys3 <= 240 && dia2 >= 40 && dia2 <= 140) {
+        return `${sys3}/${dia2}`;
+      }
+      return `${parseInt(digits.slice(0, 2), 10)}/${parseInt(digits.slice(2), 10)}`;
+    }
     if (digits.length === 4) {
-      // e.g. 1278 -> 120/78? No, safer to split 2/2 or 3/1 only if unambiguous; 9875 -> 98/75
       return `${parseInt(digits.slice(0, 2), 10)}/${parseInt(digits.slice(2), 10)}`;
     }
     return s;
   }
 
+  function validateBloodPressureField(inputEl) {
+    if (!inputEl) return { ok: true, value: '' };
+    const raw = String(inputEl.value || '').trim();
+    if (!raw) {
+      setFieldValidationError(inputEl, '');
+      return { ok: true, value: '' };
+    }
+    const formatted = formatBloodPressure(raw);
+    const m = formatted.match(/^(\d{2,3})\/(\d{1,3})$/);
+    if (!m) {
+      const msg = 'Давление: введите в формате 125/78 (или 125078)';
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    const sys = parseInt(m[1], 10);
+    const dia = parseInt(m[2], 10);
+    if (sys < 60 || sys > 260 || dia < 30 || dia > 160) {
+      const msg = `Давление ${sys}/${dia} вне допустимого диапазона (60–260 / 30–160)`;
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    if (sys <= dia || (sys - dia) < 10) {
+      const msg = `Давление ${sys}/${dia}: верхнее должно быть выше нижнего минимум на 10`;
+      setFieldValidationError(inputEl, msg);
+      return { ok: false, value: formatted, error: msg };
+    }
+    if (inputEl.value !== formatted) inputEl.value = formatted;
+    setFieldValidationError(inputEl, '');
+    return { ok: true, value: formatted };
+  }
+
   function bindBloodPressureInput(inputEl) {
     if (!inputEl) return;
-    const applyFormat = () => {
+    const applyAndValidate = () => {
       const formatted = formatBloodPressure(inputEl.value);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
+      validateBloodPressureField(inputEl);
     };
-    inputEl.addEventListener('blur', applyFormat);
-    inputEl.addEventListener('change', applyFormat);
+    inputEl.addEventListener('blur', applyAndValidate);
+    inputEl.addEventListener('change', applyAndValidate);
+    inputEl.addEventListener('input', () => {
+      if (inputEl.classList.contains('health-input-invalid')) {
+        setFieldValidationError(inputEl, '');
+      }
+    });
+  }
+
+  function validateHealthForm() {
+    const sleepRes = validateDurationField(getEl('healthSleepDuration'), 'Сон часов', 24);
+    const extraRes = validateDurationField(getEl('healthExtraDuration'), 'Доп активность часов', 24);
+    const bpRes = validateBloodPressureField(getEl('healthBloodPressure'));
+    const errors = [];
+    if (!sleepRes.ok && sleepRes.error) errors.push(sleepRes.error);
+    if (!extraRes.ok && extraRes.error) errors.push(extraRes.error);
+    if (!bpRes.ok && bpRes.error) errors.push(bpRes.error);
+    return {
+      ok: errors.length === 0,
+      errors,
+      sleepValue: sleepRes.value,
+      extraValue: extraRes.value,
+      bpValue: bpRes.value
+    };
   }
 
   function collectFormRow() {
@@ -236,6 +351,14 @@
   async function saveHealth() {
     if (typeof isLoggedIn === 'function' && !isLoggedIn()) {
       if (typeof logMsg === 'function') logMsg('Сначала выполните вход.');
+      return;
+    }
+    const check = validateHealthForm();
+    if (!check.ok) {
+      setStatusHint('Ошибка ввода');
+      if (typeof logMsg === 'function') {
+        logMsg('Ошибка валидации здоровья: ' + check.errors.join('; '));
+      }
       return;
     }
     const row = collectFormRow();
@@ -310,8 +433,8 @@
     });
   }
 
-  bindDurationInput(getEl('healthSleepDuration'));
-  bindDurationInput(getEl('healthExtraDuration'));
+  bindDurationInput(getEl('healthSleepDuration'), 'Сон часов', 24);
+  bindDurationInput(getEl('healthExtraDuration'), 'Доп активность часов', 24);
   bindBloodPressureInput(getEl('healthBloodPressure'));
   if (btnReload) btnReload.addEventListener('click', loadHealth);
   if (btnSave) btnSave.addEventListener('click', saveHealth);

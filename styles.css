@@ -3806,7 +3806,7 @@
       display: inline-block;
     }
 
-/* v2.402: Health form layout — wider inputs for "средне - высокий", compact wrapping chips */
+/* v2.403: Health form layout — wider inputs for "средне - высокий", compact wrapping chips */
 #healthSubtabToday .measurements-grid {
   display: flex;
   flex-direction: column;
@@ -3861,4 +3861,20 @@
   max-width: none;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+
+/* v2.403: Health input validation states */
+#healthSubtabToday .health-input-invalid,
+#healthSubtabToday .health-input-invalid:focus {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.22) !important;
+}
+#healthSubtabToday .health-field-error {
+  margin-top: -4px;
+  margin-bottom: 4px;
+  padding: 0 4px;
+  font-size: 0.76rem;
+  color: #f87171;
+  text-align: right;
 }
