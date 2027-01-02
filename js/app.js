@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.448';
+    const APP_VERSION = '2.449';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3369,8 +3369,17 @@ function getUserDataFieldValue(id) {
         });
       });
 
+      window.__lastWorkoutJournalNames = workoutNames.slice();
+      window.__lastWorkoutJournalPayload = data;
+      let savedWorkoutFilter = '__all__';
+      try {
+        const rawHist = JSON.parse(localStorage.getItem('wm_workout_history_settings_v2') || '{}');
+        if (rawHist && rawHist.workoutFilter) savedWorkoutFilter = String(rawHist.workoutFilter);
+      } catch (_) {}
       if (workoutFilterEl) {
-        const prevFilter = workoutFilterEl.value || '__all__';
+        const prevFilter = (workoutFilterEl.value && workoutFilterEl.value !== '__all__')
+          ? workoutFilterEl.value
+          : savedWorkoutFilter;
         const optionsHtml = ['<option value="__all__">Все тренировки</option>']
           .concat(workoutNames.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`))
           .join('');
@@ -9794,7 +9803,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.448).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.449).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12199,6 +12208,12 @@ const calculateDietKbjuForDate = async () => {
     if (!sel) return;
     const cfg = getCfg();
     const names = new Set();
+    if (Array.isArray(window.__lastWorkoutJournalNames)) {
+      window.__lastWorkoutJournalNames.forEach((n) => {
+        const t = String(n || '').trim();
+        if (t) names.add(t);
+      });
+    }
     const list = document.querySelector('#journalContainer .journal-sessions-list');
     if (list) {
       Array.from(list.children).forEach((card) => {
@@ -12315,6 +12330,9 @@ const calculateDietKbjuForDate = async () => {
         });
         if (typeof closeModal === 'function') closeModal('workoutHistorySettingsModal');
         if (modal) modal.classList.add('hidden');
+        if (typeof renderWorkoutJournal === 'function' && window.__lastWorkoutJournalPayload) {
+          try { renderWorkoutJournal(window.__lastWorkoutJournalPayload); } catch (_) {}
+        }
         applyWorkoutJournalFilters();
       });
     }
