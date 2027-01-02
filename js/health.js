@@ -1179,9 +1179,7 @@
       return;
     }
 
-    if (!healthHistoryExpandedIso) {
-      healthHistoryExpandedIso = ruToIso(getRowVal(rows[0], ['дата'])) || '';
-    }
+
 
     box.innerHTML = '';
     rows.forEach((row) => {
