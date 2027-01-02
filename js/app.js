@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.445';
+    const APP_VERSION = '2.446';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.445).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.446).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12363,23 +12363,13 @@ const calculateDietKbjuForDate = async () => {
         applyWorkoutJournalFilters();
       });
     }
-    const journalBox = document.getElementById('journalContainer');
-    if (journalBox && !journalBox.dataset.obsHist) {
-      journalBox.dataset.obsHist = '1';
-      let applyingHist = false;
-      const obs = new MutationObserver(() => {
-        if (applyingHist) return;
-        applyingHist = true;
-        obs.disconnect();
-        try {
-          applyWorkoutJournalFilters();
-        } finally {
-          obs.observe(journalBox, { childList: true, subtree: true });
-          setTimeout(() => { applyingHist = false; }, 0);
-        }
-      });
-      obs.observe(journalBox, { childList: true, subtree: true });
-    }
+    document.querySelectorAll('[data-workout-subtab="journal"], #btnRefreshWorkout, #journalWorkoutFilter, #journalSortSelect').forEach((el) => {
+      if (!el.dataset.boundHistRefresh) {
+        el.dataset.boundHistRefresh = '1';
+        el.addEventListener('click', () => setTimeout(applyWorkoutJournalFilters, 120));
+        el.addEventListener('change', () => setTimeout(applyWorkoutJournalFilters, 60));
+      }
+    });
     applyWorkoutJournalFilters();
   }
 
