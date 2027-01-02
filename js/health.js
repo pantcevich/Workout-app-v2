@@ -308,7 +308,7 @@
       return rowVal;
     };
 
-    if (sleepDur) sleepDur.value = pickVal('sleepDuration', getRowVal(found, ['сон продолжительность']));
+    if (sleepDur) sleepDur.value = pickVal('sleepDuration', getRowVal(found, ['сон часов', 'сон продолжительность']));
     if (sleepDeep) {
       const rawPct = getRowVal(found, ['сон % глубокой фазы']).replace('%', '').replace(',', '.').trim();
       sleepDeep.value = pickVal('sleepDeepPct', rawPct);
