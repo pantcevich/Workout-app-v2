@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.447';
+    const APP_VERSION = '2.448';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3334,7 +3334,7 @@ function getUserDataFieldValue(id) {
     function renderWorkoutJournal(data) {
       const container = document.getElementById('journalContainer');
       const countBadge = document.getElementById('journalCountBadge');
-      const workoutFilterEl = document.getElementById('journalWorkoutFilter');
+      const workoutFilterEl = document.getElementById('journalWorkoutFilter') || document.getElementById('workoutHistWorkoutFilter');
       const sortEl = document.getElementById('journalSortSelect');
       if (!container) return;
 
@@ -8857,13 +8857,13 @@ const calculateDietKbjuForDate = async () => {
 
     document.getElementById('btnLoadAnalytics')?.addEventListener('click', () => loadAnalytics({ force: true, source: 'btn_load_analytics' }));
     document.getElementById('btnReloadJournal')?.addEventListener('click', () => loadAnalytics({ force: true, source: 'btn_reload_journal' }));
-    document.getElementById('journalWorkoutFilter').addEventListener('change', () => {
+    document.getElementById('journalWorkoutFilter')?.addEventListener('change', () => {
       renderWorkoutJournal(currentAnalyticsPayload || {});
     });
-    document.getElementById('journalSortSelect').addEventListener('change', () => {
+    document.getElementById('journalSortSelect')?.addEventListener('change', () => {
       renderWorkoutJournal(currentAnalyticsPayload || {});
     });
-    document.getElementById('btnLoadProfile').addEventListener('click', loadProfile);
+    document.getElementById('btnLoadProfile')?.addEventListener('click', loadProfile);
     document.getElementById('btnSaveProfile')?.addEventListener('click', saveProfile);
     function getUserDataStorageKey() {
       const uname = (state && state.username) ? String(state.username).trim().toLowerCase() : 'guest';
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.447).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.448).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
