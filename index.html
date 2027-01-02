@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LifeLog — v2.443</title>
+  <title>LifeLog — v2.444</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20512%20512%27%3E%3Crect%20width=%27512%27%20height=%27512%27%20rx=%27112%27%20fill=%27%230f172a%27/%3E%3Cdefs%3E%3ClinearGradient%20id=%27gL%27%20x1=%270%27%20y1=%270%27%20x2=%271%27%20y2=%271%27%3E%3Cstop%20offset=%270%25%27%20stop-color=%27%2322d3ee%27/%3E%3Cstop%20offset=%27100%25%27%20stop-color=%27%232563eb%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M104%20104v304h304%27%20fill=%27none%27%20stroke=%27%2322d3ee%27%20stroke-width=%2720%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M186%20144v160h136v-48h-88v-112z%27%20fill=%27url%28%23gL%29%27/%3E%3Cpolygon%20points=%27152%2C324%20156%2C317%20242%2C243%20294%2C274%20378%2C158%20386%2C164%20296%2C286%20242%2C253%27%20fill=%27%2338bdf8%27/%3E%3Ccircle%20cx=%27382%27%20cy=%27162%27%20r=%2724%27%20fill=%27%2367e8f9%27/%3E%3C/svg%3E" />
@@ -20,7 +20,7 @@
       <div class="top-status-viewport">
         <div id="syncStatus" class="top-status-marquee">Оффлайн / Локально</div>
       </div>
-      <span class="top-status-version">v2.443</span>
+      <span class="top-status-version">v2.444</span>
     </div>
 
     <header class="topbar">
@@ -164,8 +164,8 @@
             <h2 style="margin: 0;">Журнал тренировок</h2>
             <span id="journalCountBadge" class="badge">Записей: 0</span>
           </div>
-          <div class="journal-toolbar">
-            <div class="journal-filters" style="flex-wrap: nowrap; flex: 1 1 auto; min-width: 0;">
+          <div class="journal-toolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;">
+            <div class="journal-filters" style="flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; gap: 8px;">
               <select id="journalWorkoutFilter" aria-label="Фильтр по тренировке" style="flex: 1 1 0; min-width: 0; width: 100%;">
                 <option value="__all__">Все тренировки</option>
               </select>
@@ -174,6 +174,9 @@
                 <option value="desc">Сначала последние</option>
               </select>
             </div>
+            <button id="btnOpenWorkoutHistorySettings" type="button" class="meas-fullscreen-btn meas-history-gear-btn" title="Настройка истории тренировок" aria-label="Настройка истории тренировок">
+              <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>
+            </button>
           </div>
           <div id="journalContainer"></div>
           </div>
@@ -891,7 +894,7 @@
             <h3 style="margin: 0;">Журнал событий</h3>
             <button id="btnCopyLog" type="button" class="secondary" style="padding: 6px 12px; font-size: 13px;">скопировать</button>
           </div>
-          <div id="logBox" class="log-box">Приложение v2.443 готово к работе.</div>
+          <div id="logBox" class="log-box">Приложение v2.444 готово к работе.</div>
           <div style="margin-top: 10px;">
             <button id="btnClearDeviceCache" type="button" class="secondary device-cache-btn">очистка кэша устройства</button>
           </div>
@@ -1450,6 +1453,64 @@
           <button id="btnHealthHistSummaryNone" type="button" class="secondary small">Скрыть все</button>
         </div>
         <button id="btnSaveHealthHistorySettings" type="button" class="primary small">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: настройка истории тренировок (единый стандарт) -->
+  <div id="workoutHistorySettingsModal" class="modal-backdrop history-settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="workoutHistorySettingsTitle">
+    <div class="modal-window" style="max-width: 460px; padding: 14px 16px;">
+      <div class="modal-header" style="margin-bottom: 8px;">
+        <h3 id="workoutHistorySettingsTitle">Настройка истории тренировок</h3>
+        <button id="btnCloseWorkoutHistorySettings" type="button" class="small" data-close-modal="workoutHistorySettingsModal">Закрыть</button>
+      </div>
+      <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="meta-line" style="margin:0;font-weight:700;color:var(--text);">Диапазон дат истории</span>
+          <button id="btnWorkoutHistoryAllTime" type="button" class="secondary small">Вся история</button>
+        </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;">
+          <label class="hist-date-field">
+            <span>Показывать историю с:</span>
+            <span class="hist-date-box">
+              <input id="workoutHistDateFromText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input hist-date-text" aria-label="Показывать историю с" style="height: 38px;" />
+              <button id="btnPickWorkoutHistDateFrom" type="button" class="calendar-trigger-btn" title="Выбрать начальную дату в календаре" aria-label="Выбрать начальную дату в календаре">📅</button>
+              <input id="workoutHistDateFrom" type="date" aria-label="Календарь начальной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
+            </span>
+          </label>
+          <label class="hist-date-field">
+            <span>До:</span>
+            <span class="hist-date-box">
+              <input id="workoutHistDateToText" type="text" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" class="date-text-input hist-date-text" aria-label="До" style="height: 38px;" />
+              <button id="btnPickWorkoutHistDateTo" type="button" class="calendar-trigger-btn" title="Выбрать конечную дату в календаре" aria-label="Выбрать конечную дату в календаре">📅</button>
+              <input id="workoutHistDateTo" type="date" aria-label="Календарь конечной даты" style="position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 2;" />
+            </span>
+          </label>
+        </div>
+      </div>
+      <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:6px;">Дни недели</div>
+        <div id="workoutHistWeekdaysGrid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;">
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="1" /><span>Пн</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="2" /><span>Вт</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="3" /><span>Ср</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="4" /><span>Чт</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="5" /><span>Пт</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="6" /><span>Сб</span></label>
+          <label class="hist-wd-pill"><input type="checkbox" data-workout-hist-wd="0" /><span>Вс</span></label>
+        </div>
+      </div>
+      <div style="margin-bottom: 12px;">
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:4px;">Показатели на свёрнутых плашках</div>
+        <p class="meta-line" style="margin:0 0 8px;font-size:0.8rem;line-height:1.35;">Выберите показатели, которые будут отображаться в плашках рядом с датой в свёрнутой карточке тренировки. По умолчанию плашки скрыты.</p>
+        <div id="workoutHistSummaryChecklist" class="health-hist-summary-list"></div>
+      </div>
+      <div class="hist-settings-footer">
+        <div class="row" style="gap:6px;flex-wrap:wrap;">
+          <button id="btnWorkoutHistSummaryAll" type="button" class="secondary small">Выбрать все</button>
+          <button id="btnWorkoutHistSummaryNone" type="button" class="secondary small">Скрыть все</button>
+        </div>
+        <button id="btnSaveWorkoutHistorySettings" type="button" class="primary small">Применить</button>
       </div>
     </div>
   </div>
