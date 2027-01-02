@@ -310,7 +310,12 @@
 
     if (sleepDur) sleepDur.value = pickVal('sleepDuration', getRowVal(found, ['сон часов', 'сон продолжительность']));
     if (sleepDeep) {
-      const rawPct = getRowVal(found, ['сон % глубокой фазы']).replace('%', '').replace(',', '.').trim();
+      const rawCell = String(getRowVal(found, ['сон % глубокой фазы']) || '').trim();
+      let rawPct = rawCell.replace('%', '').replace(',', '.').trim();
+      if (rawCell.indexOf('%') !== -1 && rawPct !== '' && !isNaN(Number(rawPct))) {
+        const n = Number(rawPct);
+        if (n > 0 && n < 1) rawPct = String(Math.round(n * 10000) / 100);
+      }
       sleepDeep.value = pickVal('sleepDeepPct', rawPct);
     }
     if (activeCal) activeCal.value = pickVal('activeCalories', getRowVal(found, ['активных калорий за день']).replace(/\s+/g, ''));
@@ -660,8 +665,8 @@
   function collectFormRow() {
     const dateInput = getEl('healthDate');
     const dateRu = (dateInput && dateInput.value.trim()) || todayRu();
-    const deepRaw = String(getEl('healthSleepDeepPct')?.value || '').trim();
-    const deepFormatted = deepRaw ? (deepRaw.replace('.', ',') + '%') : '';
+    const deepRaw = String(getEl('healthSleepDeepPct')?.value || '').trim().replace('%', '').replace(',', '.');
+    const deepFormatted = deepRaw ? deepRaw : '';
     return {
       'дата': dateRu,
       'сон часов': formatDurationHhMm(getEl('healthSleepDuration')?.value || ''),

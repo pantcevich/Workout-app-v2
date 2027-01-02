@@ -4005,3 +4005,58 @@
   flex: 0 0 auto;
   cursor: pointer;
 }
+
+.health-gear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.health-gear-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex: 0 0 auto;
+}
+#healthFieldsChecklist .health-field-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 11px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  cursor: pointer;
+  user-select: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+#healthFieldsChecklist .health-field-row + .health-field-row {
+  margin-top: 8px;
+}
+#healthFieldsChecklist .health-field-row-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text, #e2e8f0);
+  text-align: left;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#healthFieldsChecklist .health-field-row input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  accent-color: var(--accent, #22d3ee);
+  flex: 0 0 auto !important;
+  cursor: pointer;
+}
