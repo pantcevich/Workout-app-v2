@@ -4306,3 +4306,19 @@ body.health-modal-open {
   white-space: nowrap !important;
   overflow: visible !important;
 }
+
+#healthSubtabHistory .health-history-cfg-btn {
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+#healthSubtabHistory .health-history-cfg-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  display: block !important;
+}

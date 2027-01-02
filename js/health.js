@@ -1136,6 +1136,20 @@
     }
   }
 
+  function formatDateRuSafe(val) {
+    if (typeof formatDateRu === 'function') {
+      const out = formatDateRu(val);
+      if (out) return out;
+    }
+    const s = String(val == null ? '' : val).trim();
+    if (!s) return '';
+    const mRu = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);
+    if (mRu) return `${mRu[1].padStart(2, '0')}.${mRu[2].padStart(2, '0')}.${mRu[3]}`;
+    const mIso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (mIso) return `${mIso[3]}.${mIso[2]}.${mIso[1]}`;
+    return s;
+  }
+
   function renderHealthHistory() {
     const box = getEl('healthHistoryList');
     const sortSel = getEl('healthHistorySort');
@@ -1171,7 +1185,7 @@
 
     box.innerHTML = '';
     rows.forEach((row) => {
-      const dateRu = formatDateRu(getRowVal(row, ['дата'])) || String(getRowVal(row, ['дата']) || '');
+      const dateRu = formatDateRuSafe(getRowVal(row, ['дата'])) || String(getRowVal(row, ['дата']) || '');
       const iso = ruToIso(dateRu) || dateRu;
       const weekday = getWeekdayRu(dateRu);
       const { items, totalCount } = getRowMetricEntries(row);
