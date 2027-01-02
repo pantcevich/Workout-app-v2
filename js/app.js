@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.446';
+    const APP_VERSION = '2.447';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.446).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.447).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12162,15 +12162,7 @@ const calculateDietKbjuForDate = async () => {
 })();
 
 (function initWorkoutHistorySettingsModule() {
-  const WORKOUT_HIST_KEY = 'wm_workout_history_settings_v1';
-  const WORKOUT_SUMMARY_FIELDS = [
-    { key: 'workoutName', label: 'Название тренировки' },
-    { key: 'planDate', label: 'Плановая дата' },
-    { key: 'exercisesCount', label: 'Количество упражнений' },
-    { key: 'totalSets', label: 'Всего подходов' },
-    { key: 'totalVolume', label: 'Объём (кг)' }
-  ];
-  let draftCfg = null;
+  const WORKOUT_HIST_KEY = 'wm_workout_history_settings_v2';
 
   function getCfg() {
     const std = window.HistorySettingsStandard;
@@ -12179,50 +12171,57 @@ const calculateDietKbjuForDate = async () => {
       dateFrom: '',
       dateTo: '',
       weekdays: [0, 1, 2, 3, 4, 5, 6],
-      summaryKeys: ['workoutName', 'exercisesCount']
+      workoutFilter: '__all__'
     };
-    return std ? std.load(WORKOUT_HIST_KEY, fallback) : fallback;
+    const loaded = std ? std.load(WORKOUT_HIST_KEY, fallback) : fallback;
+    try {
+      const raw = JSON.parse(localStorage.getItem(WORKOUT_HIST_KEY) || '{}');
+      loaded.workoutFilter = raw && raw.workoutFilter ? String(raw.workoutFilter) : '__all__';
+    } catch (_) {
+      loaded.workoutFilter = '__all__';
+    }
+    return loaded;
   }
 
   function saveCfg(cfg) {
     const std = window.HistorySettingsStandard;
-    return std ? std.save(WORKOUT_HIST_KEY, cfg) : cfg;
+    const norm = std ? std.save(WORKOUT_HIST_KEY, cfg) : cfg;
+    try {
+      const cur = JSON.parse(localStorage.getItem(WORKOUT_HIST_KEY) || '{}');
+      cur.workoutFilter = cfg.workoutFilter || '__all__';
+      localStorage.setItem(WORKOUT_HIST_KEY, JSON.stringify(cur));
+    } catch (_) {}
+    return norm;
   }
 
-  function renderChecklist(selectedKeys) {
-    const box = document.getElementById('workoutHistSummaryChecklist');
-    if (!box) return;
-    const set = new Set(Array.isArray(selectedKeys) ? selectedKeys : []);
-    box.innerHTML = '';
-    WORKOUT_SUMMARY_FIELDS.forEach((f) => {
-      const lbl = document.createElement('label');
-      lbl.className = 'health-hist-summary-row';
-      const span = document.createElement('span');
-      span.textContent = f.label;
-      const cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = set.has(f.key);
-      cb.addEventListener('change', () => {
-        if (!draftCfg) return;
-        const next = new Set(draftCfg.summaryKeys || []);
-        if (cb.checked) next.add(f.key);
-        else next.delete(f.key);
-        draftCfg.summaryKeys = Array.from(next);
+  function syncWorkoutFilterOptions() {
+    const sel = document.getElementById('workoutHistWorkoutFilter');
+    if (!sel) return;
+    const cfg = getCfg();
+    const names = new Set();
+    const list = document.querySelector('#journalContainer .journal-sessions-list');
+    if (list) {
+      Array.from(list.children).forEach((card) => {
+        const badge = card.querySelector('.badge, .workout-badge, .session-title');
+        const txt = badge ? badge.textContent.trim() : '';
+        if (txt) names.add(txt);
       });
-      lbl.appendChild(span);
-      lbl.appendChild(cb);
-      box.appendChild(lbl);
+    }
+    const prev = cfg.workoutFilter || '__all__';
+    sel.innerHTML = '<option value="__all__">Все тренировки</option>';
+    Array.from(names).sort((a, b) => a.localeCompare(b, 'ru')).forEach((name) => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sel.appendChild(opt);
     });
+    sel.value = (prev === '__all__' || names.has(prev)) ? prev : '__all__';
   }
 
   function openModalBox() {
     const modal = document.getElementById('workoutHistorySettingsModal');
     if (!modal) return;
     const cur = getCfg();
-    draftCfg = Object.assign({}, cur, {
-      weekdays: (cur.weekdays || []).slice(),
-      summaryKeys: (cur.summaryKeys || []).slice()
-    });
     const fromDt = document.getElementById('workoutHistDateFrom');
     const toDt = document.getElementById('workoutHistDateTo');
     const fromTxt = document.getElementById('workoutHistDateFromText');
@@ -12231,17 +12230,11 @@ const calculateDietKbjuForDate = async () => {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
       return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
     };
-    if (fromDt) fromDt.value = draftCfg.dateFrom || '';
-    if (toDt) toDt.value = draftCfg.dateTo || '';
-    if (fromTxt) fromTxt.value = toRu(draftCfg.dateFrom || '');
-    if (toTxt) toTxt.value = toRu(draftCfg.dateTo || '');
-
-    const wdSet = new Set(draftCfg.weekdays || []);
-    modal.querySelectorAll('input[data-workout-hist-wd]').forEach((cb) => {
-      cb.checked = wdSet.has(Number(cb.getAttribute('data-workout-hist-wd')));
-    });
-    renderChecklist(draftCfg.summaryKeys);
-
+    if (fromDt) fromDt.value = cur.dateFrom || '';
+    if (toDt) toDt.value = cur.dateTo || '';
+    if (fromTxt) fromTxt.value = toRu(cur.dateFrom || '');
+    if (toTxt) toTxt.value = toRu(cur.dateTo || '');
+    syncWorkoutFilterOptions();
     if (typeof openModal === 'function') {
       try { openModal('workoutHistorySettingsModal'); } catch (_) { modal.classList.remove('hidden'); }
     }
@@ -12253,8 +12246,8 @@ const calculateDietKbjuForDate = async () => {
     const list = document.querySelector('#journalContainer .journal-sessions-list');
     if (!list) return;
     const cards = Array.from(list.children);
-    const wdSet = new Set(cfg.weekdays || [0, 1, 2, 3, 4, 5, 6]);
-    const sumSet = new Set(cfg.summaryKeys || []);
+    const filterVal = cfg.workoutFilter || '__all__';
+    let visibleCount = 0;
 
     cards.forEach((card) => {
       const dateEl = card.querySelector('.journal-session-date, .session-date, [data-date]') || card.querySelector('strong, b');
@@ -12265,36 +12258,20 @@ const calculateDietKbjuForDate = async () => {
         const iso = `${mRu[3]}-${mRu[2]}-${mRu[1]}`;
         if (cfg.dateFrom && iso < cfg.dateFrom) visible = false;
         if (cfg.dateTo && iso > cfg.dateTo) visible = false;
-        const dt = new Date(Number(mRu[3]), Number(mRu[2]) - 1, Number(mRu[1]));
-        if (!isNaN(dt.getTime()) && !wdSet.has(dt.getDay())) visible = false;
+      }
+      if (visible && filterVal !== '__all__') {
+        const badge = card.querySelector('.badge, .workout-badge, .session-title');
+        const workoutName = badge ? badge.textContent.trim() : '';
+        if (workoutName !== filterVal) visible = false;
       }
       card.style.display = visible ? '' : 'none';
-
-      let pillsBox = card.querySelector('.workout-hist-summary-pills');
-      if (!pillsBox) {
-        pillsBox = document.createElement('div');
-        pillsBox.className = 'health-history-summary-pills workout-hist-summary-pills';
-        card.appendChild(pillsBox);
-      }
-      pillsBox.innerHTML = '';
-      if (!sumSet.size) return;
-      const pills = [];
-      if (sumSet.has('workoutName')) {
-        const badge = card.querySelector('.badge, .workout-badge, .session-title');
-        const t = badge ? badge.textContent.trim() : '';
-        if (t) pills.push(t);
-      }
-      if (sumSet.has('exercisesCount')) {
-        const mEx = /Упражнений:\s*(\d+)/i.exec(rawText);
-        if (mEx) pills.push(`Упражнений: ${mEx[1]}`);
-      }
-      pills.forEach((txt) => {
-        const s = document.createElement('span');
-        s.className = 'health-history-summary-pill';
-        s.textContent = txt;
-        pillsBox.appendChild(s);
-      });
+      if (visible) visibleCount += 1;
     });
+
+    const badgeEl = document.getElementById('journalCountBadge');
+    if (badgeEl) {
+      badgeEl.textContent = `Тренировок: ${visibleCount}`;
+    }
   }
 
   function bind() {
@@ -12316,25 +12293,8 @@ const calculateDietKbjuForDate = async () => {
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
-        const modal = document.getElementById('workoutHistorySettingsModal');
-        if (modal) modal.querySelectorAll('input[data-workout-hist-wd]').forEach((cb) => { cb.checked = true; });
-      });
-    }
-    const btnSumAll = document.getElementById('btnWorkoutHistSummaryAll');
-    if (btnSumAll && !btnSumAll.dataset.boundHist) {
-      btnSumAll.dataset.boundHist = '1';
-      btnSumAll.addEventListener('click', () => {
-        const all = WORKOUT_SUMMARY_FIELDS.map((f) => f.key);
-        if (draftCfg) draftCfg.summaryKeys = all.slice();
-        renderChecklist(all);
-      });
-    }
-    const btnSumNone = document.getElementById('btnWorkoutHistSummaryNone');
-    if (btnSumNone && !btnSumNone.dataset.boundHist) {
-      btnSumNone.dataset.boundHist = '1';
-      btnSumNone.addEventListener('click', () => {
-        if (draftCfg) draftCfg.summaryKeys = [];
-        renderChecklist([]);
+        const sel = document.getElementById('workoutHistWorkoutFilter');
+        if (sel) sel.value = '__all__';
       });
     }
     const btnSave = document.getElementById('btnSaveWorkoutHistorySettings');
@@ -12344,32 +12304,28 @@ const calculateDietKbjuForDate = async () => {
         const modal = document.getElementById('workoutHistorySettingsModal');
         const fromDt = document.getElementById('workoutHistDateFrom');
         const toDt = document.getElementById('workoutHistDateTo');
-        const wds = [];
-        if (modal) {
-          modal.querySelectorAll('input[data-workout-hist-wd]').forEach((cb) => {
-            if (cb.checked) wds.push(Number(cb.getAttribute('data-workout-hist-wd')));
-          });
-        }
+        const sel = document.getElementById('workoutHistWorkoutFilter');
         const cur = getCfg();
         saveCfg({
           sort: cur.sort,
           dateFrom: fromDt ? fromDt.value : '',
           dateTo: toDt ? toDt.value : '',
-          weekdays: wds.length ? wds : [0, 1, 2, 3, 4, 5, 6],
-          summaryKeys: (draftCfg && Array.isArray(draftCfg.summaryKeys)) ? draftCfg.summaryKeys : cur.summaryKeys
+          weekdays: [0, 1, 2, 3, 4, 5, 6],
+          workoutFilter: sel ? sel.value : '__all__'
         });
         if (typeof closeModal === 'function') closeModal('workoutHistorySettingsModal');
         if (modal) modal.classList.add('hidden');
         applyWorkoutJournalFilters();
       });
     }
-    document.querySelectorAll('[data-workout-subtab="journal"], #btnRefreshWorkout, #journalWorkoutFilter, #journalSortSelect').forEach((el) => {
+    document.querySelectorAll('[data-workout-subtab="journal"], #btnRefreshWorkout, #journalSortSelect').forEach((el) => {
       if (!el.dataset.boundHistRefresh) {
         el.dataset.boundHistRefresh = '1';
-        el.addEventListener('click', () => setTimeout(applyWorkoutJournalFilters, 120));
-        el.addEventListener('change', () => setTimeout(applyWorkoutJournalFilters, 60));
+        el.addEventListener('click', () => setTimeout(() => { syncWorkoutFilterOptions(); applyWorkoutJournalFilters(); }, 120));
+        el.addEventListener('change', () => setTimeout(() => { syncWorkoutFilterOptions(); applyWorkoutJournalFilters(); }, 60));
       }
     });
+    syncWorkoutFilterOptions();
     applyWorkoutJournalFilters();
   }
 

@@ -4653,6 +4653,7 @@ body.health-modal-open {
 /* === Unified History Sort Select & Gear Button === */
 #measHistorySortSelect,
 #journalWorkoutFilter,
+#workoutHistWorkoutFilter,
 #journalSortSelect,
 #healthSubtabHistory .health-history-sort {
   flex: 1 1 auto !important;
@@ -4695,6 +4696,7 @@ body.health-modal-open {
 /* === Dark PWA Theme for History Sort Dropdowns === */
 #measHistorySortSelect,
 #journalWorkoutFilter,
+#workoutHistWorkoutFilter,
 #journalSortSelect,
 #healthSubtabHistory .health-history-sort {
   color-scheme: dark;
