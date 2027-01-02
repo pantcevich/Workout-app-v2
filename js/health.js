@@ -147,6 +147,45 @@
     inputEl.addEventListener('change', applyFormat);
   }
 
+
+  function formatBloodPressure(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const slashMatch = s.match(/^(\d{2,3})\s*[/\\-]\s*(\d{2,3})$/);
+    if (slashMatch) {
+      return `${parseInt(slashMatch[1], 10)}/${parseInt(slashMatch[2], 10)}`;
+    }
+    const digits = s.replace(/\D+/g, '');
+    if (digits.length === 5) {
+      // e.g. 980 -> no, 12078 -> 120/78, 98075 -> 98/075 (rare)
+      const sys = parseInt(digits.slice(0, 3), 10);
+      if (sys >= 130 && digits[2] === '7' || digits[2] === '8' || digits[2] === '9') {
+        return `${parseInt(digits.slice(0, 2), 10)}/${parseInt(digits.slice(2), 10)}`;
+      }
+      return `${sys}/${parseInt(digits.slice(3), 10)}`;
+    }
+    if (digits.length === 6) {
+      return `${parseInt(digits.slice(0, 3), 10)}/${parseInt(digits.slice(3), 10)}`;
+    }
+    if (digits.length === 4) {
+      // e.g. 1278 -> 120/78? No, safer to split 2/2 or 3/1 only if unambiguous; 9875 -> 98/75
+      return `${parseInt(digits.slice(0, 2), 10)}/${parseInt(digits.slice(2), 10)}`;
+    }
+    return s;
+  }
+
+  function bindBloodPressureInput(inputEl) {
+    if (!inputEl) return;
+    const applyFormat = () => {
+      const formatted = formatBloodPressure(inputEl.value);
+      if (formatted && formatted !== inputEl.value) {
+        inputEl.value = formatted;
+      }
+    };
+    inputEl.addEventListener('blur', applyFormat);
+    inputEl.addEventListener('change', applyFormat);
+  }
+
   function collectFormRow() {
     const dateInput = getEl('healthDate');
     const dateRu = (dateInput && dateInput.value.trim()) || todayRu();
@@ -160,7 +199,7 @@
       'шагов за день': String(getEl('healthSteps')?.value || '').trim(),
       'доп. активность': String(getEl('healthExtraActivity')?.value || '').trim(),
       'доп активность часов': formatDurationHhMm(getEl('healthExtraDuration')?.value || ''),
-      'давление': String(getEl('healthBloodPressure')?.value || '').trim(),
+      'давление': formatBloodPressure(getEl('healthBloodPressure')?.value || ''),
       'пульс': String(getEl('healthPulse')?.value || '').trim(),
       'сатурация': String(getEl('healthSpo2')?.value || '').trim(),
       'уровень дневной активности': String(getEl('healthActivityLevel')?.value || '').trim()
@@ -273,6 +312,7 @@
 
   bindDurationInput(getEl('healthSleepDuration'));
   bindDurationInput(getEl('healthExtraDuration'));
+  bindBloodPressureInput(getEl('healthBloodPressure'));
   if (btnReload) btnReload.addEventListener('click', loadHealth);
   if (btnSave) btnSave.addEventListener('click', saveHealth);
 
