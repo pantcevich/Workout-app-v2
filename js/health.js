@@ -268,59 +268,53 @@
     if (!inputEl || inputEl.dataset.healthDurationBound === '1') return;
     inputEl.dataset.healthDurationBound = '1';
 
-    let userClearedValue = false;
+    let isEditingDigits = false;
+    let suppressNextBlurFormat = false;
 
-    const clearToEmpty = () => {
+    const clearAll = () => {
       inputEl.value = '';
-      userClearedValue = true;
+      isEditingDigits = true;
+      suppressNextBlurFormat = true;
       setFieldValidationError(inputEl, '');
       saveDraftForCurrentDate();
       syncSaveButtonState();
     };
 
+    inputEl.addEventListener('focus', () => {
+      suppressNextBlurFormat = false;
+    });
+
     inputEl.addEventListener('beforeinput', (e) => {
       const t = e.inputType || '';
-      if (t === 'deleteContentBackward' || t === 'deleteContentForward' || t === 'deleteByCut') {
+      if (t === 'deleteContentBackward' || t === 'deleteContentForward' || t === 'deleteByCut' || t === 'deleteByDrag') {
+        const val = String(inputEl.value || '');
         const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
         const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
-        const val = String(inputEl.value || '');
-        if (val.length > 0 && start === 0 && end === val.length) {
+        if (val.length > 0 && (start === 0 && end === val.length || val.includes(':'))) {
           e.preventDefault();
-          clearToEmpty();
+          clearAll();
         }
       }
     });
 
     inputEl.addEventListener('keydown', (e) => {
       if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+      const val = String(inputEl.value || '');
+      if (!val) return;
       const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
       const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
-      const val = String(inputEl.value || '');
-      if (val.length > 0 && start === 0 && end === val.length) {
+      if (start === 0 && end === val.length || val.includes(':')) {
         e.preventDefault();
-        clearToEmpty();
-        return;
-      }
-      if (e.key === 'Backspace' && start === end && start > 0 && val[start - 1] === ':') {
-        e.preventDefault();
-        const nextVal = val.slice(0, Math.max(0, start - 2)) + val.slice(start);
-        inputEl.value = nextVal;
-        userClearedValue = nextVal.trim() === '';
-        const pos = Math.max(0, start - 2);
-        try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
-        if (inputEl.classList.contains('health-input-invalid')) {
-          setFieldValidationError(inputEl, '');
-        }
-        saveDraftForCurrentDate();
-        syncSaveButtonState();
+        clearAll();
       }
     });
 
     const applyAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
-      if (!raw || userClearedValue) {
+      if (!raw || suppressNextBlurFormat) {
         inputEl.value = '';
-        userClearedValue = false;
+        isEditingDigits = false;
+        suppressNextBlurFormat = false;
         setFieldValidationError(inputEl, '');
         saveDraftForCurrentDate();
         syncSaveButtonState();
@@ -330,6 +324,7 @@
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
       }
+      isEditingDigits = false;
       validateDurationField(inputEl, label, maxHours);
       saveDraftForCurrentDate();
     };
@@ -338,9 +333,14 @@
     inputEl.addEventListener('change', applyAndValidate);
     inputEl.addEventListener('input', () => {
       const val = String(inputEl.value || '');
-      userClearedValue = val.trim() === '';
-      if (inputEl.classList.contains('health-input-invalid')) {
+      if (val.trim() === '') {
+        suppressNextBlurFormat = true;
         setFieldValidationError(inputEl, '');
+      } else {
+        suppressNextBlurFormat = false;
+        if (inputEl.classList.contains('health-input-invalid')) {
+          setFieldValidationError(inputEl, '');
+        }
       }
       saveDraftForCurrentDate();
       syncSaveButtonState();
@@ -489,7 +489,9 @@
       healthRows = rows;
       writeCachedRows(rows);
       const dateVal = getEl('healthDate')?.value.trim() || todayRu();
-      applyRowToForm(dateVal);
+      if (document.activeElement !== getEl('healthSleepDuration') && document.activeElement !== getEl('healthExtraDuration')) {
+        applyRowToForm(dateVal);
+      }
       if (typeof logMsg === 'function') {
         logMsg(`Загружено записей здоровья: ${rows.length}.`);
       }
