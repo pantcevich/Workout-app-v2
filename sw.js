@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-pwa-cache-v2.406';
+const CACHE_NAME = 'workout-pwa-cache-v2.407';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
