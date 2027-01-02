@@ -3887,3 +3887,25 @@
   cursor: not-allowed;
   filter: grayscale(0.4);
 }
+
+.health-lock-banner {
+  margin-bottom: 12px;
+}
+#btnSaveHealth.is-saving {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.health-btn-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: healthBtnSpin 0.75s linear infinite;
+  flex: 0 0 auto;
+}
+@keyframes healthBtnSpin {
+  to { transform: rotate(360deg); }
+}

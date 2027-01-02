@@ -157,6 +157,98 @@
     } catch (_) {}
   }
 
+  let healthEditUnlockedForDate = '';
+  let isSavingHealth = false;
+
+  const HEALTH_FORM_FIELD_IDS = [
+    'healthSleepDuration',
+    'healthSleepDeepPct',
+    'healthActiveCalories',
+    'healthSteps',
+    'healthExtraActivity',
+    'healthExtraDuration',
+    'healthBloodPressure',
+    'healthPulse',
+    'healthSpo2',
+    'healthActivityLevel'
+  ];
+
+  function hasSavedRowForDate(dateRu) {
+    const keyIso = ruToIso(dateRu);
+    if (!keyIso) return false;
+    return healthRows.some((r) => ruToIso(getRowVal(r, ['дата'])) === keyIso);
+  }
+
+  function setSaveButtonSaving(saving) {
+    const btnSave = getEl('btnSaveHealth');
+    if (!btnSave) return;
+    isSavingHealth = !!saving;
+    if (saving) {
+      btnSave.disabled = true;
+      btnSave.classList.add('is-saving', 'is-disabled');
+      btnSave.setAttribute('aria-disabled', 'true');
+      btnSave.setAttribute('aria-busy', 'true');
+      btnSave.innerHTML = '<span class="health-btn-spinner" aria-hidden="true"></span><span>Сохранение...</span>';
+    } else {
+      btnSave.classList.remove('is-saving');
+      btnSave.removeAttribute('aria-busy');
+      btnSave.textContent = 'Сохранить';
+      syncSaveButtonState();
+    }
+  }
+
+  function syncHealthLockState(dateRu) {
+    const dispDate = (dateRu || getEl('healthDate')?.value || todayRu()).trim();
+    const keyIso = ruToIso(dispDate) || dispDate;
+    const exists = hasSavedRowForDate(dispDate);
+    const isEditing = exists && healthEditUnlockedForDate === keyIso;
+    const locked = exists && !isEditing;
+
+    HEALTH_FORM_FIELD_IDS.forEach((id) => {
+      const el = getEl(id);
+      if (!el) return;
+      el.disabled = locked || isSavingHealth;
+    });
+
+    const banner = getEl('healthLockBanner');
+    const bannerText = getEl('healthLockBannerText');
+    const btnEdit = getEl('btnEditHealth');
+    const btnCancel = getEl('btnCancelEditHealth');
+
+    if (banner && bannerText) {
+      if (!exists) {
+        banner.classList.add('hidden');
+        banner.classList.remove('editing-mode');
+        bannerText.textContent = '';
+        if (btnEdit) btnEdit.classList.add('hidden');
+        if (btnCancel) btnCancel.classList.add('hidden');
+      } else if (isEditing) {
+        banner.classList.remove('hidden');
+        banner.classList.add('editing-mode');
+        bannerText.textContent = `Режим редактирования записи за ${dispDate}. После правок нажмите «Сохранить».`;
+        if (btnEdit) btnEdit.classList.add('hidden');
+        if (btnCancel) btnCancel.classList.remove('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        banner.classList.remove('editing-mode');
+        bannerText.textContent = `За ${dispDate} уже есть сохранённая запись здоровья. Поля заблокированы для защиты от случайного перезаписывания.`;
+        if (btnEdit) btnEdit.classList.remove('hidden');
+        if (btnCancel) btnCancel.classList.add('hidden');
+      }
+    }
+
+    const btnSave = getEl('btnSaveHealth');
+    if (btnSave && !isSavingHealth) {
+      if (locked) {
+        btnSave.disabled = true;
+        btnSave.classList.add('is-disabled');
+        btnSave.setAttribute('aria-disabled', 'true');
+      } else {
+        syncSaveButtonState();
+      }
+    }
+  }
+
   function applyRowToForm(dateRu) {
     const keyIso = ruToIso(dateRu);
     const found = healthRows.find((r) => {
@@ -196,6 +288,7 @@
       setFieldValidationError(bp, '');
       syncSaveButtonState(true);
       setStatusHint('Новая запись');
+      syncHealthLockState(dateRu);
       return;
     }
 
@@ -229,6 +322,7 @@
     }
     setStatusHint('Запись найдена в таблице');
     validateHealthForm();
+    syncHealthLockState(dateRu);
   }
 
 
@@ -626,11 +720,7 @@
       return;
     }
     const row = collectFormRow();
-    const btnSave = getEl('btnSaveHealth');
-    if (btnSave) {
-      btnSave.disabled = true;
-      btnSave.textContent = 'Сохранение...';
-    }
+    setSaveButtonSaving(true);
     try {
       await callApi('saveHealth', { row });
       const keyIso = ruToIso(row['дата']);
@@ -639,6 +729,7 @@
       else healthRows.push(row);
       writeCachedRows(healthRows);
       clearDraftForDate(row['дата']);
+      healthEditUnlockedForDate = '';
       setStatusHint('Сохранено в таблицу');
       if (typeof logMsg === 'function') {
         logMsg(`Здоровье сохранено за ${row['дата']}.`);
@@ -648,10 +739,8 @@
         logMsg(`Ошибка сохранения здоровья: ${err && err.message ? err.message : err}`);
       }
     } finally {
-      if (btnSave) {
-        btnSave.disabled = false;
-        btnSave.textContent = 'Сохранить';
-      }
+      setSaveButtonSaving(false);
+      syncHealthLockState(row['дата']);
     }
   }
 
@@ -710,6 +799,24 @@
   syncSaveButtonState();
   if (btnReload) btnReload.addEventListener('click', loadHealth);
   if (btnSave) btnSave.addEventListener('click', saveHealth);
+  const btnEditHealth = getEl('btnEditHealth');
+  const btnCancelEditHealth = getEl('btnCancelEditHealth');
+  if (btnEditHealth) {
+    btnEditHealth.addEventListener('click', () => {
+      const dispDate = (dateInput?.value || '').trim() || todayRu();
+      healthEditUnlockedForDate = ruToIso(dispDate) || dispDate;
+      syncHealthLockState(dispDate);
+      getEl('healthSleepDuration')?.focus();
+    });
+  }
+  if (btnCancelEditHealth) {
+    btnCancelEditHealth.addEventListener('click', () => {
+      const dispDate = (dateInput?.value || '').trim() || todayRu();
+      healthEditUnlockedForDate = '';
+      clearDraftForDate(dispDate);
+      applyRowToForm(dispDate);
+    });
+  }
 
   let loadedOnce = false;
   if (tabHealthBtn) {
