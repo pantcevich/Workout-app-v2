@@ -115,6 +115,38 @@
     setStatusHint('Запись найдена в таблице');
   }
 
+
+  function formatDurationHhMm(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const colonMatch = s.match(/^(\d{1,3})\s*:\s*(\d{1,2})$/);
+    if (colonMatch) {
+      const h = String(parseInt(colonMatch[1], 10));
+      const m = colonMatch[2].padStart(2, '0');
+      return `${h}:${m}`;
+    }
+    const digits = s.replace(/\D+/g, '');
+    if (digits.length === 3) {
+      return `${parseInt(digits.slice(0, 1), 10)}:${digits.slice(1)}`;
+    }
+    if (digits.length === 4) {
+      return `${parseInt(digits.slice(0, 2), 10)}:${digits.slice(2)}`;
+    }
+    return s;
+  }
+
+  function bindDurationInput(inputEl) {
+    if (!inputEl) return;
+    const applyFormat = () => {
+      const formatted = formatDurationHhMm(inputEl.value);
+      if (formatted && formatted !== inputEl.value) {
+        inputEl.value = formatted;
+      }
+    };
+    inputEl.addEventListener('blur', applyFormat);
+    inputEl.addEventListener('change', applyFormat);
+  }
+
   function collectFormRow() {
     const dateInput = getEl('healthDate');
     const dateRu = (dateInput && dateInput.value.trim()) || todayRu();
@@ -122,12 +154,12 @@
     const deepFormatted = deepRaw ? (deepRaw.replace('.', ',') + '%') : '';
     return {
       'дата': dateRu,
-      'сон часов': String(getEl('healthSleepDuration')?.value || '').trim(),
+      'сон часов': formatDurationHhMm(getEl('healthSleepDuration')?.value || ''),
       'сон % глубокой фазы': deepFormatted,
       'активных калорий за день': String(getEl('healthActiveCalories')?.value || '').trim(),
       'шагов за день': String(getEl('healthSteps')?.value || '').trim(),
       'доп. активность': String(getEl('healthExtraActivity')?.value || '').trim(),
-      'доп активность часов': String(getEl('healthExtraDuration')?.value || '').trim(),
+      'доп активность часов': formatDurationHhMm(getEl('healthExtraDuration')?.value || ''),
       'давление': String(getEl('healthBloodPressure')?.value || '').trim(),
       'пульс': String(getEl('healthPulse')?.value || '').trim(),
       'сатурация': String(getEl('healthSpo2')?.value || '').trim(),
@@ -239,6 +271,8 @@
     });
   }
 
+  bindDurationInput(getEl('healthSleepDuration'));
+  bindDurationInput(getEl('healthExtraDuration'));
   if (btnReload) btnReload.addEventListener('click', loadHealth);
   if (btnSave) btnSave.addEventListener('click', saveHealth);
 

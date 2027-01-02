@@ -3806,7 +3806,7 @@
       display: inline-block;
     }
 
-/* v2.400: Health form layout — wider inputs for "средне - высокий", compact wrapping chips */
+/* v2.401: Health form layout — wider inputs for "средне - высокий", compact wrapping chips */
 #healthSubtabToday .measurements-grid {
   display: flex;
   flex-direction: column;
