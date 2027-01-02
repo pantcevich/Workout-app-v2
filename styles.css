@@ -4717,3 +4717,12 @@ body.health-modal-open {
   background-color: #0284c7;
   color: #f8fafc;
 }
+
+#workoutHistorySettingsModal .health-hist-summary-list {
+  grid-template-columns: 1fr !important;
+}
+#workoutHistorySettingsModal .health-hist-summary-row span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}

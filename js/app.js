@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.444';
+    const APP_VERSION = '2.445';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -9794,7 +9794,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.444).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.445).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12366,7 +12366,18 @@ const calculateDietKbjuForDate = async () => {
     const journalBox = document.getElementById('journalContainer');
     if (journalBox && !journalBox.dataset.obsHist) {
       journalBox.dataset.obsHist = '1';
-      const obs = new MutationObserver(() => applyWorkoutJournalFilters());
+      let applyingHist = false;
+      const obs = new MutationObserver(() => {
+        if (applyingHist) return;
+        applyingHist = true;
+        obs.disconnect();
+        try {
+          applyWorkoutJournalFilters();
+        } finally {
+          obs.observe(journalBox, { childList: true, subtree: true });
+          setTimeout(() => { applyingHist = false; }, 0);
+        }
+      });
       obs.observe(journalBox, { childList: true, subtree: true });
     }
     applyWorkoutJournalFilters();
