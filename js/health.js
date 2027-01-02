@@ -850,6 +850,8 @@
     { key: 'activityLevel', label: 'Уровень дневной активности', inputId: 'healthActivityLevel' }
   ];
 
+  let healthFieldsDraftMap = null;
+
   function readVisibleFieldsMap() {
     const defaults = {};
     HEALTH_FIELD_DEFS.forEach((f) => { defaults[f.key] = true; });
@@ -887,21 +889,20 @@
   function renderHealthFieldsChecklist() {
     const box = getEl('healthFieldsChecklist');
     if (!box) return;
-    const vis = readVisibleFieldsMap();
+    const vis = healthFieldsDraftMap || readVisibleFieldsMap();
     box.innerHTML = '';
     HEALTH_FIELD_DEFS.forEach((f) => {
       const lbl = document.createElement('label');
-      lbl.className = 'health-field-toggle';
+      lbl.className = 'health-field-row';
       const span = document.createElement('span');
+      span.className = 'health-field-row-label';
       span.textContent = f.label;
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = vis[f.key] !== false;
       cb.addEventListener('change', () => {
-        const next = readVisibleFieldsMap();
-        next[f.key] = cb.checked;
-        writeVisibleFieldsMap(next);
-        applyHealthFieldVisibility();
+        if (!healthFieldsDraftMap) healthFieldsDraftMap = readVisibleFieldsMap();
+        healthFieldsDraftMap[f.key] = cb.checked;
       });
       lbl.appendChild(span);
       lbl.appendChild(cb);
@@ -909,27 +910,71 @@
     });
   }
 
+  function openHealthFieldsModal() {
+    const modal = getEl('healthFieldsModal');
+    const btn = getEl('btnHealthFieldsSettings');
+    if (!modal) return;
+    healthFieldsDraftMap = readVisibleFieldsMap();
+    renderHealthFieldsChecklist();
+    modal.classList.remove('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeHealthFieldsModal() {
+    const modal = getEl('healthFieldsModal');
+    const btn = getEl('btnHealthFieldsSettings');
+    if (!modal) return;
+    healthFieldsDraftMap = null;
+    modal.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
   function initHealthFieldsPopover() {
     const btn = getEl('btnHealthFieldsSettings');
-    const pop = getEl('healthFieldsPopover');
-    if (!btn || !pop) return;
-    renderHealthFieldsChecklist();
+    const modal = getEl('healthFieldsModal');
+    const btnClose = getEl('btnCloseHealthFieldsModal');
+    const btnAll = getEl('btnHealthFieldsSelectAll');
+    const btnReset = getEl('btnHealthFieldsResetDefault');
+    const btnSave = getEl('btnSaveHealthFields');
+
     applyHealthFieldVisibility();
 
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = pop.classList.contains('hidden');
-      if (willOpen) renderHealthFieldsChecklist();
-      pop.classList.toggle('hidden', !willOpen);
-      btn.setAttribute('aria-expanded', String(willOpen));
-    });
-
-    document.addEventListener('click', (e) => {
-      if (pop.classList.contains('hidden')) return;
-      if (pop.contains(e.target) || btn.contains(e.target)) return;
-      pop.classList.add('hidden');
-      btn.setAttribute('aria-expanded', 'false');
-    });
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHealthFieldsModal();
+      });
+    }
+    if (btnClose) btnClose.addEventListener('click', closeHealthFieldsModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeHealthFieldsModal();
+      });
+    }
+    if (btnAll) {
+      btnAll.addEventListener('click', () => {
+        const all = {};
+        HEALTH_FIELD_DEFS.forEach((f) => { all[f.key] = true; });
+        healthFieldsDraftMap = all;
+        renderHealthFieldsChecklist();
+      });
+    }
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        const defaults = {};
+        HEALTH_FIELD_DEFS.forEach((f) => { defaults[f.key] = true; });
+        healthFieldsDraftMap = defaults;
+        renderHealthFieldsChecklist();
+      });
+    }
+    if (btnSave) {
+      btnSave.addEventListener('click', () => {
+        const next = healthFieldsDraftMap || readVisibleFieldsMap();
+        writeVisibleFieldsMap(next);
+        applyHealthFieldVisibility();
+        closeHealthFieldsModal();
+      });
+    }
   }
 
   initHealthFieldsPopover();
