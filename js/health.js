@@ -81,8 +81,9 @@
     const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
     const keyIso = ruToIso(dateRu) || dateRu;
     const map = readDraftMap();
-    map[keyIso] = {
-      date: dateRu,
+    const prev = (map[keyIso] && typeof map[keyIso] === 'object') ? map[keyIso] : {};
+    const prevCleared = Array.isArray(prev.clearedFields) ? prev.clearedFields : [];
+    const fields = {
       sleepDuration: String(getEl('healthSleepDuration')?.value || ''),
       sleepDeepPct: String(getEl('healthSleepDeepPct')?.value || ''),
       activeCalories: String(getEl('healthActiveCalories')?.value || ''),
@@ -94,6 +95,8 @@
       spo2: String(getEl('healthSpo2')?.value || ''),
       activityLevel: String(getEl('healthActivityLevel')?.value || '')
     };
+    const clearedSet = new Set(prevCleared.filter((k) => fields[k] === ''));
+    map[keyIso] = Object.assign({ date: dateRu }, fields, { clearedFields: Array.from(clearedSet) });
     try {
       localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
     } catch (_) {}
@@ -126,6 +129,32 @@
         localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
       } catch (_) {}
     }
+  }
+
+  function markFieldClearedForDate(dateRu, fieldKey) {
+    const keyIso = ruToIso(dateRu) || dateRu;
+    const map = readDraftMap();
+    const existing = (map[keyIso] && typeof map[keyIso] === 'object') ? map[keyIso] : { date: dateRu };
+    const cleared = Array.isArray(existing.clearedFields) ? existing.clearedFields.slice() : [];
+    if (!cleared.includes(fieldKey)) cleared.push(fieldKey);
+    existing[fieldKey] = '';
+    existing.clearedFields = cleared;
+    map[keyIso] = existing;
+    try {
+      localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function unmarkFieldClearedForDate(dateRu, fieldKey) {
+    const keyIso = ruToIso(dateRu) || dateRu;
+    const map = readDraftMap();
+    const existing = map[keyIso];
+    if (!existing || !Array.isArray(existing.clearedFields)) return;
+    existing.clearedFields = existing.clearedFields.filter((k) => k !== fieldKey);
+    map[keyIso] = existing;
+    try {
+      localStorage.setItem(HEALTH_DRAFT_KEY, JSON.stringify(map));
+    } catch (_) {}
   }
 
   function applyRowToForm(dateRu) {
@@ -170,21 +199,33 @@
       return;
     }
 
-    if (sleepDur) sleepDur.value = getRowVal(found, ['сон продолжительность']);
+    const draftMap = readDraftMap();
+    const draftObj = (draftMap[keyIso] && typeof draftMap[keyIso] === 'object') ? draftMap[keyIso] : null;
+    const clearedSet = new Set(Array.isArray(draftObj?.clearedFields) ? draftObj.clearedFields : []);
+
+    const pickVal = (fieldKey, rowVal) => {
+      if (draftObj && Object.prototype.hasOwnProperty.call(draftObj, fieldKey) && draftObj[fieldKey] !== '') {
+        return draftObj[fieldKey];
+      }
+      if (clearedSet.has(fieldKey)) return '';
+      return rowVal;
+    };
+
+    if (sleepDur) sleepDur.value = pickVal('sleepDuration', getRowVal(found, ['сон продолжительность']));
     if (sleepDeep) {
       const rawPct = getRowVal(found, ['сон % глубокой фазы']).replace('%', '').replace(',', '.').trim();
-      sleepDeep.value = rawPct;
+      sleepDeep.value = pickVal('sleepDeepPct', rawPct);
     }
-    if (activeCal) activeCal.value = getRowVal(found, ['активных калорий за день']).replace(/\s+/g, '');
-    if (steps) steps.value = getRowVal(found, ['шагов за день']).replace(/\s+/g, '');
-    if (extraAct) extraAct.value = getRowVal(found, ['доп. активность', 'доп активность']);
-    if (extraDur) extraDur.value = getRowVal(found, ['доп активность часов']);
-    if (bp) bp.value = getRowVal(found, ['давление']);
-    if (pulse) pulse.value = getRowVal(found, ['пульс']);
-    if (spo2) spo2.value = getRowVal(found, ['сатурация']);
+    if (activeCal) activeCal.value = pickVal('activeCalories', getRowVal(found, ['активных калорий за день']).replace(/\s+/g, ''));
+    if (steps) steps.value = pickVal('steps', getRowVal(found, ['шагов за день']).replace(/\s+/g, ''));
+    if (extraAct) extraAct.value = pickVal('extraActivity', getRowVal(found, ['доп. активность', 'доп активность']));
+    if (extraDur) extraDur.value = pickVal('extraDuration', getRowVal(found, ['доп активность часов']));
+    if (bp) bp.value = pickVal('bloodPressure', getRowVal(found, ['давление']));
+    if (pulse) pulse.value = pickVal('pulse', getRowVal(found, ['пульс']));
+    if (spo2) spo2.value = pickVal('spo2', getRowVal(found, ['сатурация']));
     if (actLevel) {
       const lv = getRowVal(found, ['уровень дневной активности']);
-      actLevel.value = lv;
+      actLevel.value = pickVal('activityLevel', lv);
     }
     setStatusHint('Запись найдена в таблице');
     validateHealthForm();
@@ -264,19 +305,22 @@
     return { ok: true, value: normalized };
   }
 
-  function bindDurationInput(inputEl, label, maxHours) {
-    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2414') return;
-    inputEl.dataset.healthDurationBound = 'v2414';
+  function bindDurationInput(inputEl, label, maxHours, fieldKey) {
+    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2415') return;
+    inputEl.dataset.healthDurationBound = 'v2415';
 
-    const onBlurOrChange = () => {
+    const commitFormatAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
+      const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
       if (!raw) {
         inputEl.value = '';
         setFieldValidationError(inputEl, '');
-        clearDraftForDate((getEl('healthDate')?.value || '').trim() || todayRu());
+        if (fieldKey) markFieldClearedForDate(dateRu, fieldKey);
+        saveDraftForCurrentDate();
         syncSaveButtonState();
         return;
       }
+      if (fieldKey) unmarkFieldClearedForDate(dateRu, fieldKey);
       const formatted = formatDurationHhMm(raw);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
@@ -285,15 +329,26 @@
       saveDraftForCurrentDate();
     };
 
-    inputEl.addEventListener('blur', onBlurOrChange);
-    inputEl.addEventListener('change', onBlurOrChange);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitFormatAndValidate();
+        inputEl.blur();
+      }
+    });
+    inputEl.addEventListener('blur', commitFormatAndValidate);
+    inputEl.addEventListener('change', commitFormatAndValidate);
     inputEl.addEventListener('input', () => {
       const val = String(inputEl.value || '').trim();
+      const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
       if (!val) {
         setFieldValidationError(inputEl, '');
-        clearDraftForDate((getEl('healthDate')?.value || '').trim() || todayRu());
-      } else if (inputEl.classList.contains('health-input-invalid')) {
-        setFieldValidationError(inputEl, '');
+        if (fieldKey) markFieldClearedForDate(dateRu, fieldKey);
+      } else {
+        if (fieldKey) unmarkFieldClearedForDate(dateRu, fieldKey);
+        if (inputEl.classList.contains('health-input-invalid')) {
+          setFieldValidationError(inputEl, '');
+        }
       }
       saveDraftForCurrentDate();
       syncSaveButtonState();
@@ -357,18 +412,21 @@
   }
 
   function bindBloodPressureInput(inputEl) {
-    if (!inputEl || inputEl.dataset.healthBpBound === '1') return;
-    inputEl.dataset.healthBpBound = '1';
+    if (!inputEl || inputEl.dataset.healthBpBound === 'v2415') return;
+    inputEl.dataset.healthBpBound = 'v2415';
 
-    const applyAndValidate = () => {
+    const commitFormatAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
+      const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
       if (!raw) {
         inputEl.value = '';
         setFieldValidationError(inputEl, '');
+        markFieldClearedForDate(dateRu, 'bloodPressure');
         saveDraftForCurrentDate();
         syncSaveButtonState();
         return;
       }
+      unmarkFieldClearedForDate(dateRu, 'bloodPressure');
       const formatted = formatBloodPressure(raw);
       if (formatted && formatted !== inputEl.value) {
         inputEl.value = formatted;
@@ -377,12 +435,26 @@
       saveDraftForCurrentDate();
     };
 
-    inputEl.addEventListener('blur', applyAndValidate);
-    inputEl.addEventListener('change', applyAndValidate);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitFormatAndValidate();
+        inputEl.blur();
+      }
+    });
+    inputEl.addEventListener('blur', commitFormatAndValidate);
+    inputEl.addEventListener('change', commitFormatAndValidate);
     inputEl.addEventListener('input', () => {
       const val = String(inputEl.value || '').trim();
-      if (!val || inputEl.classList.contains('health-input-invalid')) {
+      const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
+      if (!val) {
         setFieldValidationError(inputEl, '');
+        markFieldClearedForDate(dateRu, 'bloodPressure');
+      } else {
+        unmarkFieldClearedForDate(dateRu, 'bloodPressure');
+        if (inputEl.classList.contains('health-input-invalid')) {
+          setFieldValidationError(inputEl, '');
+        }
       }
       saveDraftForCurrentDate();
       syncSaveButtonState();
@@ -455,9 +527,9 @@
       healthRows = rows;
       writeCachedRows(rows);
       const dateVal = getEl('healthDate')?.value.trim() || todayRu();
-      const keyIso = ruToIso(dateVal) || dateVal;
-      const hasDraft = Object.prototype.hasOwnProperty.call(readDraftMap(), keyIso);
-      if (!hasDraft && document.activeElement !== getEl('healthSleepDuration') && document.activeElement !== getEl('healthExtraDuration')) {
+      const activeId = document.activeElement ? document.activeElement.id : '';
+      const isEditingHealth = ['healthSleepDuration', 'healthExtraDuration', 'healthBloodPressure'].includes(activeId);
+      if (!isEditingHealth) {
         applyRowToForm(dateVal);
       }
       if (typeof logMsg === 'function') {
@@ -560,8 +632,8 @@
     });
   }
 
-  bindDurationInput(getEl('healthSleepDuration'), 'Сон часов', 24);
-  bindDurationInput(getEl('healthExtraDuration'), 'Доп активность часов', 24);
+  bindDurationInput(getEl('healthSleepDuration'), 'Сон часов', 24, 'sleepDuration');
+  bindDurationInput(getEl('healthExtraDuration'), 'Доп активность часов', 24, 'extraDuration');
   bindBloodPressureInput(getEl('healthBloodPressure'));
   ['healthSleepDeepPct', 'healthActiveCalories', 'healthSteps', 'healthExtraActivity', 'healthPulse', 'healthSpo2', 'healthActivityLevel'].forEach((id) => {
     const el = getEl(id);
