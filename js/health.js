@@ -306,8 +306,12 @@
   }
 
   function bindDurationInput(inputEl, label, maxHours, fieldKey) {
-    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2415') return;
-    inputEl.dataset.healthDurationBound = 'v2415';
+    if (!inputEl || inputEl.dataset.healthDurationBound === 'v2417') return;
+    inputEl.dataset.healthDurationBound = 'v2417';
+
+    let isComposing = false;
+    inputEl.addEventListener('compositionstart', () => { isComposing = true; });
+    inputEl.addEventListener('compositionend', () => { isComposing = false; });
 
     const commitFormatAndValidate = () => {
       const raw = String(inputEl.value || '').trim();
@@ -338,18 +342,42 @@
     });
     inputEl.addEventListener('blur', commitFormatAndValidate);
     inputEl.addEventListener('change', commitFormatAndValidate);
-    inputEl.addEventListener('input', () => {
-      const val = String(inputEl.value || '').trim();
+    inputEl.addEventListener('input', (e) => {
+      if (isComposing) return;
+      const val = String(inputEl.value || '');
+      const trimmed = val.trim();
       const dateRu = (getEl('healthDate')?.value || '').trim() || todayRu();
-      if (!val) {
+      const inputType = e && e.inputType ? e.inputType : '';
+      const isDeleting = inputType.indexOf('delete') === 0;
+
+      if (!trimmed) {
         setFieldValidationError(inputEl, '');
         if (fieldKey) markFieldClearedForDate(dateRu, fieldKey);
-      } else {
-        if (fieldKey) unmarkFieldClearedForDate(dateRu, fieldKey);
-        if (inputEl.classList.contains('health-input-invalid')) {
-          setFieldValidationError(inputEl, '');
+        saveDraftForCurrentDate();
+        syncSaveButtonState();
+        return;
+      }
+
+      if (fieldKey) unmarkFieldClearedForDate(dateRu, fieldKey);
+      if (inputEl.classList.contains('health-input-invalid')) {
+        setFieldValidationError(inputEl, '');
+      }
+
+      // Live separator insertion only on insert (never on delete), when no ':' yet and 3+ digits
+      if (!isDeleting && val.indexOf(':') === -1) {
+        const digits = val.replace(/\D+/g, '');
+        if (digits.length === 3 || digits.length === 4) {
+          const nextVal = formatDurationHhMm(digits);
+          if (nextVal && nextVal !== val && nextVal.indexOf(':') !== -1) {
+            const prevLen = val.length;
+            const selStart = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : prevLen;
+            inputEl.value = nextVal;
+            const nextPos = Math.max(0, Math.min(nextVal.length, selStart + (nextVal.length - prevLen)));
+            try { inputEl.setSelectionRange(nextPos, nextPos); } catch (_) {}
+          }
         }
       }
+
       saveDraftForCurrentDate();
       syncSaveButtonState();
     });
@@ -553,6 +581,7 @@
       healthRows = rows;
       writeCachedRows(rows);
       const dateVal = getEl('healthDate')?.value.trim() || todayRu();
+      const keyIso = ruToIso(dateVal) || dateVal;
       const activeId = document.activeElement ? document.activeElement.id : '';
       const isEditingHealth = ['healthSleepDuration', 'healthExtraDuration', 'healthBloodPressure'].includes(activeId);
       if (!isEditingHealth) {
