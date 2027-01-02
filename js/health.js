@@ -270,27 +270,44 @@
 
     let userClearedValue = false;
 
+    const clearToEmpty = () => {
+      inputEl.value = '';
+      userClearedValue = true;
+      setFieldValidationError(inputEl, '');
+      saveDraftForCurrentDate();
+      syncSaveButtonState();
+    };
+
+    inputEl.addEventListener('beforeinput', (e) => {
+      const t = e.inputType || '';
+      if (t === 'deleteContentBackward' || t === 'deleteContentForward' || t === 'deleteByCut') {
+        const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
+        const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
+        const val = String(inputEl.value || '');
+        if (val.length > 0 && start === 0 && end === val.length) {
+          e.preventDefault();
+          clearToEmpty();
+        }
+      }
+    });
+
     inputEl.addEventListener('keydown', (e) => {
       if (e.key !== 'Backspace' && e.key !== 'Delete') return;
       const start = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : 0;
       const end = typeof inputEl.selectionEnd === 'number' ? inputEl.selectionEnd : 0;
       const val = String(inputEl.value || '');
-      if (start === 0 && end === val.length && val.length > 0) {
+      if (val.length > 0 && start === 0 && end === val.length) {
         e.preventDefault();
-        inputEl.value = '';
-        userClearedValue = true;
-        setFieldValidationError(inputEl, '');
-        saveDraftForCurrentDate();
-        syncSaveButtonState();
+        clearToEmpty();
         return;
       }
       if (e.key === 'Backspace' && start === end && start > 0 && val[start - 1] === ':') {
         e.preventDefault();
         const nextVal = val.slice(0, Math.max(0, start - 2)) + val.slice(start);
         inputEl.value = nextVal;
-        userClearedValue = nextVal.length === 0;
+        userClearedValue = nextVal.trim() === '';
         const pos = Math.max(0, start - 2);
-        inputEl.setSelectionRange(pos, pos);
+        try { inputEl.setSelectionRange(pos, pos); } catch (_) {}
         if (inputEl.classList.contains('health-input-invalid')) {
           setFieldValidationError(inputEl, '');
         }
