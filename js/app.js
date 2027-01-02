@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.449';
+    const APP_VERSION = '2.450';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -3391,7 +3391,7 @@ function getUserDataFieldValue(id) {
         }
       }
 
-      const selectedWorkout = workoutFilterEl ? workoutFilterEl.value : '__all__';
+      const selectedWorkout = (workoutFilterEl && workoutFilterEl.id === 'journalWorkoutFilter') ? workoutFilterEl.value : '__all__';
       const sortOrder = sortEl ? sortEl.value : 'asc';
 
       const filtered = selectedWorkout === '__all__'
@@ -9803,7 +9803,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.449).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.450).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -12275,9 +12275,12 @@ const calculateDietKbjuForDate = async () => {
         if (cfg.dateTo && iso > cfg.dateTo) visible = false;
       }
       if (visible && filterVal !== '__all__') {
-        const badge = card.querySelector('.badge, .workout-badge, .session-title');
-        const workoutName = badge ? badge.textContent.trim() : '';
-        if (workoutName !== filterVal) visible = false;
+        const normTarget = String(filterVal).replace(/\s+/g, ' ').trim().toLowerCase();
+        const badge = card.querySelector('.badge, .workout-badge, .session-title, .journal-session-workout');
+        const workoutName = (badge ? badge.textContent : '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const cardText = (card.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const matched = workoutName ? (workoutName === normTarget) : cardText.includes(normTarget);
+        if (!matched) visible = false;
       }
       card.style.display = visible ? '' : 'none';
       if (visible) visibleCount += 1;
@@ -12334,6 +12337,7 @@ const calculateDietKbjuForDate = async () => {
           try { renderWorkoutJournal(window.__lastWorkoutJournalPayload); } catch (_) {}
         }
         applyWorkoutJournalFilters();
+        setTimeout(applyWorkoutJournalFilters, 50);
       });
     }
     document.querySelectorAll('[data-workout-subtab="journal"], #btnRefreshWorkout, #journalSortSelect').forEach((el) => {
