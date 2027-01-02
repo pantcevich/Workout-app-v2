@@ -183,7 +183,7 @@ function getUserDataFieldValue(id) {
       if (el) el.value = val == null ? '' : String(val);
     }
 
-    const APP_VERSION = '2.450';
+    const APP_VERSION = '2.451';
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw6GBNE5Ey0s3eWg3dpNSGGor1KrJ2_zNGQNSPCQyLsg0SsvLuV3XwR_d6Xyc-ib-6qrw/exec';
     const HOLD_SAVE_DURATION_MS = 4000;
     const AVG_DAYS_PER_MONTH = 30.4375;
@@ -5496,12 +5496,85 @@ function getUserDataFieldValue(id) {
         }
         htmlOut += '</div>';
       }
+      if (drCfg.showHealth !== false) {
+        const healthEntries = collectDayReportHealthEntries(targetKey, drCfg);
+        htmlOut += '<div>';
+        htmlOut += '<div class="day-report-group-title">Здоровье</div>';
+        if (healthEntries.length) {
+          htmlOut += '<div class="day-report-list">';
+          healthEntries.forEach(h => {
+            htmlOut += `<div class="day-report-item"><span class="day-report-item-main">${esc(h.label)}</span><span class="day-report-item-val">${esc(h.val)}</span></div>`;
+          });
+          htmlOut += '</div>';
+        } else {
+          htmlOut += '<div class="meta-line">Нет данных по здоровью за выбранную дату.</div>';
+        }
+        htmlOut += '</div>';
+      }
       if (!htmlOut) htmlOut = '<div class="meta-line">Все разделы скрыты. Нажмите «настроить отчет», чтобы выбрать данные.</div>';
       box.innerHTML = htmlOut;
     }
 
     
     
+    
+    const DAY_REPORT_HEALTH_FIELDS = [
+      { key: 'sleepDuration', label: 'Сон часов', aliases: ['сон часов', 'сон продолжительность'] },
+      { key: 'sleepDeepPct', label: 'Сон % глубокой фазы', aliases: ['сон % глубокой фазы'] },
+      { key: 'activeCalories', label: 'Активных калорий за день', aliases: ['активных калорий за день'] },
+      { key: 'steps', label: 'Шагов за день', aliases: ['шагов за день'] },
+      { key: 'extraActivity', label: 'Доп. активность', aliases: ['доп. активность', 'доп активность'] },
+      { key: 'extraDuration', label: 'Доп активность часов', aliases: ['доп активность часов'] },
+      { key: 'bloodPressure', label: 'Давление', aliases: ['давление'] },
+      { key: 'pulse', label: 'Пульс', aliases: ['пульс'] },
+      { key: 'spo2', label: 'Сатурация', aliases: ['сатурация'] },
+      { key: 'activityLevel', label: 'Уровень дневной активности', aliases: ['уровень дневной активности'] }
+    ];
+
+    function collectDayReportHealthEntries(targetKey, drCfg) {
+      if (!targetKey) return [];
+      const rows = (typeof window.getHealthRowsForReport === 'function') ? window.getHealthRowsForReport() : [];
+      if (!Array.isArray(rows) || !rows.length) return [];
+
+      const row = rows.find((r) => {
+        if (!r || typeof r !== 'object') return false;
+        const rawDate = r['дата'] !== undefined ? r['дата'] : (r['Дата'] !== undefined ? r['Дата'] : r['date']);
+        return normalizeDayReportDateKey(rawDate) === targetKey;
+      });
+      if (!row) return [];
+
+      const lowerMap = {};
+      Object.keys(row).forEach((k) => {
+        lowerMap[String(k || '').trim().toLowerCase()] = row[k];
+      });
+
+      const defs = Array.isArray(window.HEALTH_REPORT_DEFS) && window.HEALTH_REPORT_DEFS.length
+        ? window.HEALTH_REPORT_DEFS
+        : DAY_REPORT_HEALTH_FIELDS;
+
+      const entries = [];
+      defs.forEach((d) => {
+        if (drCfg && drCfg.health && drCfg.health[d.key] === false) return;
+        const keysToTry = [d.key].concat(Array.isArray(d.aliases) ? d.aliases : []);
+        let rawVal = '';
+        for (let i = 0; i < keysToTry.length; i++) {
+          const k = String(keysToTry[i] || '').trim().toLowerCase();
+          if (k && Object.prototype.hasOwnProperty.call(lowerMap, k)) {
+            rawVal = lowerMap[k];
+            break;
+          }
+        }
+        const txt = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
+        if (txt !== '' && txt !== '—') {
+          const formatted = (typeof window.formatHealthMetricForReport === 'function')
+            ? window.formatHealthMetricForReport(d.key, txt)
+            : txt;
+          entries.push({ key: d.key, label: d.label, val: formatted });
+        }
+      });
+      return entries;
+    }
+
     const DAY_REPORT_MEAS_FIELDS = [
       { key: 'вес', label: 'Вес', unit: 'кг' },
       { key: 'примерный процент жира', label: '% жира', unit: '%' },
@@ -5522,7 +5595,9 @@ function getUserDataFieldValue(id) {
     function getDefaultDayReportConfig() {
       const meas = {};
       DAY_REPORT_MEAS_FIELDS.forEach(f => { meas[f.key] = true; });
-      return { showWorkout: true, showMeasurements: true, showDiet: true, meas };
+      const health = {};
+      DAY_REPORT_HEALTH_FIELDS.forEach(f => { health[f.key] = true; });
+      return { showWorkout: true, showMeasurements: true, showDiet: true, showHealth: true, meas, health };
     }
 
     function loadDayReportConfig() {
@@ -5533,11 +5608,14 @@ function getUserDataFieldValue(id) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return def;
         const meas = Object.assign({}, def.meas, (parsed.meas && typeof parsed.meas === 'object') ? parsed.meas : {});
+        const health = Object.assign({}, def.health, (parsed.health && typeof parsed.health === 'object') ? parsed.health : {});
         return {
           showWorkout: parsed.showWorkout !== false,
           showMeasurements: parsed.showMeasurements !== false,
           showDiet: parsed.showDiet !== false,
-          meas
+          showHealth: parsed.showHealth !== false,
+          meas,
+          health
         };
       } catch (_) {
         return def;
@@ -5574,6 +5652,12 @@ function getUserDataFieldValue(id) {
         <label class="dr-cfg-label" for="drCfgSecDiet" style="font-weight:600;">Раздел: Рацион</label>
         <label class="dr-cfg-box" for="drCfgSecDiet">
           <input id="drCfgSecDiet" type="checkbox" data-dr-section="showDiet" ${cfg.showDiet !== false ? 'checked' : ''} />
+        </label>
+      </div>`;
+      rowsHtml += `<div class="dr-cfg-row">
+        <label class="dr-cfg-label" for="drCfgSecHealth" style="font-weight:600;">Раздел: Здоровье</label>
+        <label class="dr-cfg-box" for="drCfgSecHealth">
+          <input id="drCfgSecHealth" type="checkbox" data-dr-section="showHealth" ${cfg.showHealth !== false ? 'checked' : ''} />
         </label>
       </div>`;
       rowsHtml += `<div class="meta-line" style="margin:6px 0 2px;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em;">Параметры замеров</div>`;
@@ -5627,9 +5711,11 @@ function getUserDataFieldValue(id) {
           const secW = listEl.querySelector('input[data-dr-section="showWorkout"]');
           const secM = listEl.querySelector('input[data-dr-section="showMeasurements"]');
           const secD = listEl.querySelector('input[data-dr-section="showDiet"]');
+          const secH = listEl.querySelector('input[data-dr-section="showHealth"]');
           cfg.showWorkout = Boolean(secW && secW.checked);
           cfg.showMeasurements = Boolean(secM && secM.checked);
           cfg.showDiet = Boolean(secD && secD.checked);
+          cfg.showHealth = Boolean(secH && secH.checked);
           listEl.querySelectorAll('input[data-dr-meas]').forEach(cb => {
             const k = cb.getAttribute('data-dr-meas');
             if (k) cfg.meas[k] = Boolean(cb.checked);
@@ -5749,12 +5835,14 @@ function getUserDataFieldValue(id) {
         .join(', ');
 
       const dietEntry = (typeof collectDayReportDiet === 'function') ? collectDayReportDiet(targetKey) : null;
+      const healthEntries = collectDayReportHealthEntries(targetKey, drCfg);
       return {
         rawDate,
         splitShortLabel,
         workoutItems,
         measEntries,
-        dietEntry
+        dietEntry,
+        healthEntries
       };
     }
 
@@ -5888,7 +5976,19 @@ function getUserDataFieldValue(id) {
         }
       }
 
-      return lines.join('\n');
+      if (drCfg.showHealth !== false) {
+        lines.push('');
+        lines.push('Здоровье');
+        if (Array.isArray(data.healthEntries) && data.healthEntries.length) {
+          data.healthEntries.forEach(h => {
+            lines.push(`• ${h.label}: ${h.val}`);
+          });
+        } else {
+          lines.push('— нет данных по здоровью');
+        }
+      }
+      return lines.join('
+');
     }
 
     async function copyTextWithFallback(text) {
@@ -9803,7 +9903,7 @@ const calculateDietKbjuForDate = async () => {
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-          logMsg('Service Worker зарегистрирован (./sw.js, v2.450).');
+          logMsg('Service Worker зарегистрирован (./sw.js, v2.451).');
           if (reg.waiting && navigator.serviceWorker.controller) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }

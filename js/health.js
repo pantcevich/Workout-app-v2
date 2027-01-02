@@ -1515,6 +1515,14 @@
   renderHealthHistory();
   window.loadHealth = loadHealth;
   window.saveHealth = saveHealth;
+  window.getHealthRowsForReport = function getHealthRowsForReport() {
+    if (Array.isArray(healthRows) && healthRows.length) return healthRows.slice();
+    return readCachedRows();
+  };
+  window.formatHealthMetricForReport = function formatHealthMetricForReport(key, rawVal) {
+    return formatHealthHistoryMetricValue(key, rawVal);
+  };
+  window.HEALTH_REPORT_DEFS = HEALTH_SUMMARY_DEFS.slice();
 
   (function bindHealthModalSwipeGuard() {
     let startY = 0;
